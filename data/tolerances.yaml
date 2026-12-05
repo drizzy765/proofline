@@ -1,0 +1,46 @@
+# Proposed defaults from docs/SPEC.md section 6. Not tuned on recorded data.
+# drift_rel is a fraction. drift_abs is absolute. exact means the fresh value must match.
+version: 1
+metrics:
+  price_usd:
+    max_age_s: 300
+    drift_rel: "0.01"
+  market_cap_usd:
+    max_age_s: 900
+    drift_rel: "0.015"
+  fdv_usd:
+    max_age_s: 900
+    drift_rel: "0.015"
+  pool_liquidity_usd:
+    max_age_s: 600
+    drift_rel: "0.05"
+  holder_share_pct:
+    max_age_s: 3600
+    drift_abs: "0.5"
+    drift_abs_unit: percentage_points
+  top_n_share_pct:
+    max_age_s: 3600
+    drift_abs: "0.5"
+    drift_abs_unit: percentage_points
+  supply:
+    max_age_s: 3600
+    drift_rel: "0.005"
+    applies_to:
+      - circulating
+      - total
+      - max
+  security_flags:
+    max_age_s: 86400
+    drift: exact
+  volume_24h_usd:
+    max_age_s: 900
+    drift_rel: "0.10"
+    memo_line: false
+  holder_count:
+    max_age_s: 3600
+    drift_rel: "0.02"
+    memo_line: false
+  historical_price_point:
+    max_age_s: 86400
+    drift_rel: "0.001"
+    memo_line: false

@@ -1,0 +1,4 @@
+version: 1
+entries: []
+# One entry per cited path, copied from a recorded CoinGecko response.
+# Do not add a JSON pointer that has not been seen in tests/fixtures/recorded/.

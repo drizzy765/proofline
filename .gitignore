@@ -1,0 +1,25 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# Keypairs stay outside the repo. Public anchor keys in anchor-keys.json are allowed.
+*keypair*
+id.json
+
+dist/
+build/
+*.egg-info/
+
+# Bonus hold-out. Its hash file is committed only after a real seal.
+bench/cases/holdout.sealed.json

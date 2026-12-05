@@ -1,0 +1,99 @@
+# DECISIONS (proposals Timi can change)
+
+Format: ID, decision, why, alternatives, status. Status: `proposed` (default, change freely), `accepted`, `open` (needs an answer). When you change something, edit the row and add a dated line at the bottom.
+
+| ID | Decision | Why | Alternatives | Status |
+|---|---|---|---|---|
+| D-01 | **Language**: Python 3.11 | fast to build, strong typing with pydantic, `Decimal`, good Solana/MCP SDKs, Timi's existing tooling | TypeScript (better UI story, weaker Decimal) | proposed |
+| D-02 | **API/UI**: FastAPI + Jinja2 + HTMX, server-rendered | one runtime, no build chain, quick click-to-receipt panels, free to host | Next.js UI (nicer polish, more setup, second runtime) | proposed |
+| D-03 | **HTTP**: `httpx` (async); **models**: pydantic v2 | standard, easy to mock with `respx` | `requests`, dataclasses | proposed |
+| D-04 | **Solana**: `solders` + `solana-py`; Memo program for anchoring | Python-native, no on-chain program to write or audit; Memo is simple and verifiable by anyone | custom Anchor program (more "Solana use", much more risk in the days left); SPL attestation | proposed |
+| D-05 | **Storage**: SQLite with append-only triggers | zero-ops, file-based, ships with Python | Postgres, plain JSONL files | proposed |
+| D-06 | **Hash chains are per run** (`run_id`), not one global chain | a bundle can carry its full contiguous chain, so a judge can verify continuity from the file alone | single global chain (bundles would only hold a subset) | proposed |
+| D-07 | **Canonical JSON**: own "Canonical JSON v1" (sorted keys, no whitespace, exact decimals) | `Decimal`-exact numbers, simple, golden-testable | RFC 8785 JCS (float-based number rules) | proposed |
+| D-08 | **Anchor format**: Memo text `proofline:v1:<bundle_hash>` | human-readable on Explorer, tiny, versioned | binary payload | proposed |
+| D-09 | **Public bundles carry cited excerpts + full-response hash, not full CoinGecko responses** | the hackathon key terms forbid reselling CoinGecko data; republishing complete raw responses may be redistribution. Excerpts of cited fields are the minimum needed for verification | publish full responses (stronger verifiability, higher terms risk) | **open: ask CoinGecko (support@coingecko.com or the builders Telegram group) before publishing full bodies** |
+| D-10 | **Typed claims + system rendering**: the model never writes numbers in prose | closes the prose loophole; makes FW-01 mechanical | post-hoc extraction of numbers from free text | proposed |
+| D-11 | **LLM access**: any OpenAI-compatible endpoint via `LLM_BASE_URL`/`LLM_MODEL` | model-agnostic; the benchmark models are swappable | provider SDKs | proposed |
+| D-12 | **Benchmark models**: 2, names TBD | the third model is cut from Long Tail. Pick two and record exact ids if the bonus benchmark runs | 3 models | open |
+| D-13 | **Proofline MCP server**: not in the Long Tail submission. If it is built later, use the official Python MCP SDK, stdio first | the memo path has to be real first. A server for other agents is a v2 bonus after that path is verified | build it during Long Tail | accepted for Long Tail; deferred |
+| D-14 | **CoinGecko transport**: CoinGecko MCP is the preferred runtime source. REST is the fallback. Both write the same receipts. The Docs MCP is how the coding agent confirms fields before they are coded | the listing points builders at the CoinGecko MCP, and the receipts still exist either way | REST-only; MCP-only with no REST fallback | accepted |
+| D-15 | **Keys**: Demo key first, Analyst key later via env; header auth only (MCP auth stays inside the CoinGecko client) | the Analyst key may arrive late; never block on it | | proposed |
+| D-16 | **Cluster**: devnet first, then mainnet-beta for the one published demo bundle | the judge check has to read a real mainnet memo. One bundle is enough | devnet only; several mainnet reports before the first one works | proposed |
+| D-17 | **Tests**: `pytest`, offline by default, `live` marker; `ruff`, `mypy` | | | proposed |
+| D-18 | **Hosting**: local-only for Long Tail. Judges run from the README. `/proof` is the local page | a free host can sleep and can lose the SQLite file. The hosted demo is cut | Render or another free host serving pre-generated bundles | accepted for Long Tail |
+| D-19 | **Guard / `check_swap`**: not in the Long Tail submission | the submission is the memo. Guard is Later / v2 | ship Guard as the backup product | accepted for Long Tail; deferred |
+| D-20 | **Dependency/versions** are unpinned in the starter `pyproject.toml` | pin after first green run | | proposed |
+| D-21 | **Benchmark**: bonus, only after the judge path works. Keep 10 sealed cases. Do not lead the demo with mutation tests. Two models. Report the completion count beside the grounding rate | a self-authored mutation table is a weak demo. The required pair is one live memo and one baseline that states a number the receipt does not contain | 40-case table as the hero; 3 models | accepted |
+| D-22 | **Licence**: MIT | listing requires a public repo; permissive | | accepted |
+| D-23 | **Long Tail scope is a Solana token due-diligence memo** with the fixed lines in `docs/SPEC.md` section 4. See the note below | a person can paste a mint and get one memo. The earlier "trust layer for any question" does not fit the days before the 11 Dec video | open-ended Q&A; one of the other listing prompts; Guard as the submission | accepted |
+
+## D-23 note (2026-12-05)
+
+The user pastes a Solana mint, or a ticker. Proofline gathers CoinGecko evidence on its own, writes one memo, and returns a `VERIFIED` memo or a `BLOCK` that names the firewall rule. A ticker is resolved through a search receipt. More than one candidate: show the candidates and stop. Never guess.
+
+Fixed lines: price in USD; market cap and FDV, each bound to its own field; best-pool liquidity; top-holder concentration only if the 5 Dec key probe returns it; one security flag only if that probe shows an endpoint for this key. Missing data is rendered exactly `not available from CoinGecko`. No estimates.
+
+VERIFIED, shown on the report page, in the README, and in the video: "VERIFIED means the cited CoinGecko fields, the receipt chain, and the on-chain hash all match. It does not mean the full response was republished or that the price is still current. Freshness is a separate refetch check."
+
+Registry for this submission: `fdv`, `top_n_share`, `liquidity_to_mcap`. The FDV line uses the FDV field when the recorded response has one. It may use `fdv` only when that field is missing and price and supply are both bound on the same subject. It never reuses the market-cap field. `liquidity_to_mcap` is tested and is not a memo headline. `top_n_share` fills the holder line only from holder rows the key actually returned.
+
+An input that parses as a Solana pubkey is a mint. Anything else is a ticker. The CLI takes `--mint` or `--ticker` so the caller states which.
+
+## Later / v2 (Bittensor)
+
+Cut from the Long Tail submission on 2026-12-05. Kept here so the designs are not lost. Do not build them while the memo path is unfinished. The Proofline MCP server is a v2 bonus only after that path is verified (`proofline verify` has printed `VERIFIED` on a real mainnet bundle).
+
+Bittensor Track 3 work stays as in `BUILD_PLAN.md`: a verifier quorum over distinct subnets, a fresh comparison if a benchmark is run, and a README that says what is new. Ask the organizers about reuse before relying on it (`SUBMISSION.md` section 7).
+
+**Proofline Guard / `check_swap`.** Pre-trade check over the same receipts and firewall. Input: input mint, output mint, amount, and a caller-supplied swap quote price (fetching a DEX aggregator quote is optional). Evidence: CoinGecko onchain price, pool liquidity, and token security flags, each a receipt and a bound claim. Calculators: `price_gap_pct` and `liquidity_to_mcap`. Output: `allow` or `block`, and every figure in the reasons is a claim. Any error blocks. An optional later log can compare blocked trades with realized prices and must be marked experimental.
+
+**Wallet connect and portfolio reports.** A connected wallet's holdings turned into a verified portfolio report. Not part of the memo.
+
+**Telegram briefs.** A daily or alert brief. Not part of the memo.
+
+**Third benchmark model.** Long Tail stops at two models if the bonus benchmark runs.
+
+**Charts.** No chart on the report page.
+
+**Large attack-gallery UI.** No gallery site. The demo is one baseline number the receipt does not contain, one Proofline block that names the rule, and the one-digit tamper. Logged runs can still be linked from the README when they exist.
+
+**Hosted demo.** No public host for Long Tail. Local `proofline serve` and `proofline verify` are the judge path.
+
+**Extra calculators.** Not in the Long Tail registry:
+
+| fn | inputs | output | formula |
+|---|---|---|---|
+| `pct_change` | `from`, `to` (same metric, unit, subject) | change_pct, percent | (to - from) / from x 100; `from` must be non-zero |
+| `hhi` | holder-share claims | hhi, points (0 to 10,000) | sum of share^2 (shares in percent) |
+| `price_gap_pct` | `quote_price`, `ref_price` (price_usd, usd, same subject) | price_gap_pct, percent | (quote - ref) / ref x 100 |
+| `runway_months` | `balance` (usd), `monthly_burn` (usd) | runway, months | balance / burn; burn > 0 |
+
+**Open-ended "ask anything" agent.** The Long Tail runner accepts a mint or a ticker and emits the fixed memo. It does not accept a free-form question.
+
+**Proofline MCP server** (stdio, official Python SDK), after the memo path is verified:
+
+| Tool | Input | Output |
+|---|---|---|
+| `get_verified_metric` | `subject {type,id}`, `metric`, `max_age_s?` | `{claim, receipt (without body), freshness, firewall: ok}` or an error. Never an unbound number |
+| `build_report` | `subject`, `sections?`, `anchor?: bool` | the memo result, or `{blocked: true, violations[]}` |
+| `verify_report` | `report_id` or `bundle`, `refetch?: bool` | `VerifyResult` |
+| `get_receipt` | `receipt_id` | receipt plus cited excerpts |
+| `list_metrics` | none | catalog metrics with unit, endpoint, and max age |
+| `check_swap` | Guard inputs above | `{verdict: allow\|block, reasons[], claims[], receipts[]}` |
+
+Example shape, not a live call: `{"subject":{"type":"solana_mint","id":"<mint>"},"metric":"price_usd","max_age_s":300}`.
+
+## Open questions that need the owner
+
+1. D-09: ask CoinGecko about publishing raw response bodies, and copy the attribution wording from their guide.
+2. D-12: which 2 models, and their cost, if the bonus benchmark is reached.
+3. Anchor wallet: who funds it and with how much SOL. Mainnet on 7 Dec depends on this. Measure the fee; do not assume it.
+4. Holders and security: unknown until the 5 Dec probe. If the key does not return them, those lines stay `not available from CoinGecko`.
+5. Bittensor: confirm with organizers that reuse is allowed (draft question in `SUBMISSION.md` section 7).
+6. Which Solana mint is the first recorded memo? Pick one before the 5 Dec probe. Do not invent a sample response.
+
+## Change log
+
+- 2026-12-05: initial proposals written before any code existed.
+- 2026-12-05: D-23 accepted. Long Tail narrowed to the fixed Solana token due-diligence memo. Cuts listed under Later / v2 and not deleted. D-12, D-13, D-14, D-16, D-18, D-19, and D-21 updated to match. Hosted-demo question closed (local-only).

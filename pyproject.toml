@@ -1,0 +1,46 @@
+# Starter only. Versions are intentionally unpinned; pin them once the first green test run happens.
+[project]
+name = "proofline"
+version = "0.1.0"
+description = "A Solana token due-diligence memo where every number has a receipt."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Agoro Oluwatimilehin" }]
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "httpx",
+  "pydantic>=2",
+  "pydantic-settings",
+  "jinja2",
+  "pyyaml",
+  "solders",
+  "solana",
+  "mcp",          # official MCP Python SDK
+  "typer",
+  "rich",
+  "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "respx", "hypothesis", "ruff", "mypy"]
+
+[project.scripts]
+proofline = "proofline.cli:app"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: hits real CoinGecko/Solana; needs keys; excluded by default"]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
