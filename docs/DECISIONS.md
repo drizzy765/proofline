@@ -89,11 +89,24 @@ Example shape, not a live call: `{"subject":{"type":"solana_mint","id":"<mint>"}
 1. D-09: ask CoinGecko about publishing raw response bodies, and copy the attribution wording from their guide.
 2. D-12: which 2 models, and their cost, if the bonus benchmark is reached.
 3. Anchor wallet: who funds it and with how much SOL. Mainnet on 7 Dec depends on this. Measure the fee; do not assume it.
-4. Holders and security: unknown until the 5 Dec probe. If the key does not return them, those lines stay `not available from CoinGecko`.
+4. Holders and security: answered by the 5 Dec probe below. Both came back for the recorded mint.
 5. Bittensor: confirm with organizers that reuse is allowed (draft question in `SUBMISSION.md` section 7).
-6. Which Solana mint is the first recorded memo? Pick one before the 5 Dec probe. Do not invent a sample response.
+6. First recorded mint: Bonk, `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Chosen by the owner on 5 Dec 2026.
+
+## Probe 2026-12-05
+
+Recorded at `2026-12-05T13:24:50Z` by `scripts/record_mint.py` for mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Five calls, each HTTP 200. Files are under `tests/fixtures/recorded/` and are labelled `recorded`. No response values are copied here. `data/field_catalog.yaml` stays empty until Phase 2 copies paths from those files.
+
+- **Token.** `onchain_token` returned `data.attributes.price_usd`, `data.attributes.market_cap_usd`, and `data.attributes.fdv_usd`, each present and separate.
+- **Pools.** `onchain_token_pools` returned a list of pools. The first pool object has `attributes.reserve_in_usd`. That is the best-pool liquidity candidate. The call omitted optional query params, so CoinGecko's documented default sort applies.
+- **Holders.** `onchain_top_holders` returned 10 holder rows. Each row includes `rank`, `address`, `amount`, `percentage`, and `value`. `label` is null on the first row. The holder line can be bound. It is not `not available from CoinGecko`.
+- **Security.** `onchain_token_info` returned non-null `mint_authority`, `freeze_authority`, `is_honeypot`, `gt_score`, `gt_score_details` (`pool`, `transaction`, `creation`, `info`, `holders`), `is_nsfw`, `developer_address`, `developer_holding_percentage`, and `holders.distribution_percentage` (`top_10`, `11_20`, `21_40`, `rest`). A security flag can be bound. The memo still uses one flag. Which field is that flag is chosen in Phase 2 from this list.
+- **Search.** `GET /search` with `query` set to the mint returned empty `coins`, `rwas`, `exchanges`, `icos`, `categories`, and `nfts` lists. A mint is resolved with `onchain_token`, not with `/search`.
+
+The holders endpoint is documented as Analyst plan and above, and this call returned 200. The configured key was accepted for that endpoint.
 
 ## Change log
 
 - 2026-12-05: initial proposals written before any code existed.
 - 2026-12-05: D-23 accepted. Long Tail narrowed to the fixed Solana token due-diligence memo. Cuts listed under Later / v2 and not deleted. D-12, D-13, D-14, D-16, D-18, D-19, and D-21 updated to match. Hosted-demo question closed (local-only).
+- 2026-12-05: Recorded Bonk. Holders and the token-info security fields came back. Search by mint did not. Catalog still empty.

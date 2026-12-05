@@ -25,7 +25,7 @@ The public benchmark is a bonus after this judge path works. Keep 10 sealed case
 - Demo key first. Analyst key if the email has arrived. Never wait for it, and do not leave that check until 12 Dec.
 - Dark Factory setup is outside this repo. It happens on the night of 11 Dec only after the video link opens while logged out. It must not push Proofline work onto 12–14 Dec.
 - Timi works with AI coding agents: each day's items are sized to be handed to an agent with `AGENTS.md`.
-- No code yet. Check a box only when the run is real.
+- Offline foundation is in the tree: config, canonical JSON, and the append-only ledger. `pytest` passed for those on 5 Dec 2026. The mint recording is not done. Check a box only when the run is real.
 
 Legend: [ ] todo.
 
@@ -33,13 +33,13 @@ Legend: [ ] todo.
 
 - [ ] Owner creates the public GitHub repo `proofline` and the first commit, if that is not done. The first-commit date is part of "built during the hackathon".
 - [x] Scaffold from `AGENTS.md` section 4 so `pytest` is green on an empty test. `pyproject.toml` already exists. Add `.env.example` with empty values only. Do not create or commit `.env`.
-- [ ] Pick the one Solana mint (open question in `DECISIONS.md`). Probe the key with live calls for search or token lookup, price, and one pool. The same day, call holders and the security endpoint.
-- [ ] Record sanitized responses in `tests/fixtures/recorded/`. The key never appears in the files. Label them as recorded, with the date.
-- [ ] Write the probe result into `DECISIONS.md`: holders returned or not; security field present or not. Absent lines are `not available from CoinGecko`. Do not invent a field path.
-- [ ] Confirm Analyst-key email status. Note it. Keep going on the Demo key if the Analyst key is missing.
-- [ ] `canonical.py` with golden vectors. `config.py` reads env and does not print secrets.
-- [ ] Ledger: models, SQLite store, append-only triggers, `verify_chain`, tamper test.
-- [ ] Done when: the recorded fixtures exist, the holders/security result is written down, and `pytest` is green.
+- [x] Pick the one Solana mint (open question in `DECISIONS.md`). Probe the key with live calls for search or token lookup, price, and one pool. The same day, call holders and the security endpoint.
+- [x] Record sanitized responses in `tests/fixtures/recorded/`. The key never appears in the files. Label them as recorded, with the date.
+- [x] Write the probe result into `DECISIONS.md`: holders returned or not; security field present or not. Absent lines are `not available from CoinGecko`. Do not invent a field path.
+- [x] Confirm Analyst-key email status. Note it. Keep going on the Demo key if the Analyst key is missing. The owner set the key, and the Analyst-gated holders call returned 200.
+- [x] `canonical.py` with golden vectors. `config.py` reads env and does not print secrets.
+- [x] Ledger: models, SQLite store, append-only triggers, `verify_chain`, tamper test.
+- [x] Done when: the recorded fixtures exist, the holders/security result is written down, and `pytest` is green.
 
 ## 6 Dec (Sun): receipts and the firewall
 

@@ -1,0 +1,11 @@
+{
+  "label": "recorded",
+  "recorded_at": "2026-12-05T13:24:50Z",
+  "endpoint_key": "search",
+  "http_status": 200,
+  "url_path": "/search",
+  "params": {
+    "query": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+  },
+  "body": {"coins":[],"rwas":[],"exchanges":[],"icos":[],"categories":[],"nfts":[]}
+}
