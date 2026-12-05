@@ -43,11 +43,11 @@ Legend: [ ] todo.
 
 ## 6 Dec (Sun): receipts and the firewall
 
-- [ ] `coingecko/client.py`: CoinGecko MCP is the preferred transport, REST is the fallback. Every call, success or failure, appends a receipt. Key-redaction test. Retries respect rate limits.
-- [ ] Field catalog entries only for paths present in the 5 Dec recordings.
-- [ ] Claims, system rendering, and the three calculators (`fdv`, `top_n_share`, `liquidity_to_mcap`).
-- [ ] Firewall rules in `docs/SPEC.md` section 5, including the exact unavailable sentence and the fixed memo lines. One failing test per rule.
-- [ ] Done when: a hand-built memo from the recorded data passes, and the same memo with one invented or mislabeled figure is blocked with the rule id.
+- [x] `coingecko/client.py` REST `call()` appends a receipt for success and failure, redacts the key, and retries HTTP 429. The MCP client stays a stub. Tool names are recorded in `docs/DECISIONS.md`. Wiring `execute` is later.
+- [x] Field catalog entries only for paths present in the 5 Dec recordings.
+- [x] Claims, system rendering, and the three calculators (`fdv`, `top_n_share`, `liquidity_to_mcap`).
+- [x] Firewall rules in `docs/SPEC.md` section 5, including the exact unavailable sentence and the fixed memo lines. One failing test per rule.
+- [x] Done when: a hand-built memo from the recorded data passes, and the same memo with one invented or mislabeled figure is blocked with the rule id.
 
 ## 7 Dec (Mon): devnet, then mainnet
 

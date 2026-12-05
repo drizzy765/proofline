@@ -95,18 +95,35 @@ Example shape, not a live call: `{"subject":{"type":"solana_mint","id":"<mint>"}
 
 ## Probe 2026-12-05
 
-Recorded at `2026-12-05T13:24:50Z` by `scripts/record_mint.py` for mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Five calls, each HTTP 200. Files are under `tests/fixtures/recorded/` and are labelled `recorded`. No response values are copied here. `data/field_catalog.yaml` stays empty until Phase 2 copies paths from those files.
+Recorded at `2026-12-05T13:24:50Z` by `scripts/record_mint.py` for mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Five calls, each HTTP 200. Files are under `tests/fixtures/recorded/` and are labelled `recorded`. No response values are copied here. `data/field_catalog.yaml` has the six cited paths from those files. Supply, volume, GT score, and holder-distribution paths stay out of the catalog.
 
-- **Token.** `onchain_token` returned `data.attributes.price_usd`, `data.attributes.market_cap_usd`, and `data.attributes.fdv_usd`, each present and separate.
-- **Pools.** `onchain_token_pools` returned a list of pools. The first pool object has `attributes.reserve_in_usd`. That is the best-pool liquidity candidate. The call omitted optional query params, so CoinGecko's documented default sort applies.
-- **Holders.** `onchain_top_holders` returned 10 holder rows. Each row includes `rank`, `address`, `amount`, `percentage`, and `value`. `label` is null on the first row. The holder line can be bound. It is not `not available from CoinGecko`.
-- **Security.** `onchain_token_info` returned non-null `mint_authority`, `freeze_authority`, `is_honeypot`, `gt_score`, `gt_score_details` (`pool`, `transaction`, `creation`, `info`, `holders`), `is_nsfw`, `developer_address`, `developer_holding_percentage`, and `holders.distribution_percentage` (`top_10`, `11_20`, `21_40`, `rest`). A security flag can be bound. The memo still uses one flag. Which field is that flag is chosen in Phase 2 from this list.
-- **Search.** `GET /search` with `query` set to the mint returned empty `coins`, `rwas`, `exchanges`, `icos`, `categories`, and `nfts` lists. A mint is resolved with `onchain_token`, not with `/search`.
+- **Token.** `onchain_token` returned `data.attributes.price_usd`, `data.attributes.market_cap_usd`, and `data.attributes.fdv_usd`, each present and separate. The hand-built memo binds FDV to `/data/attributes/fdv_usd`. The `fdv` calculator is not used on this memo.
+- **Pools.** `onchain_token_pools` returned a list of pools. Each cited row has `attributes.reserve_in_usd`. The best pool is the unique greatest `reserve_in_usd`. On this file that row is not index 0. The call omitted optional query params, so CoinGecko's documented default sort applies, and that sort is not a liquidity sort. The pool claim subject is `solana_pool`. The receipt subject stays the queried mint.
+- **Holders.** `onchain_top_holders` returned 10 holder rows. Each row includes `rank`, `address`, `amount`, `percentage`, and `value`. `label` is null on the first row. Percentages are on a 0–100 scale, so conversion is identity. `top_holder_concentration` is `top_n_share` of those ten claims. `as_of` is `/data/attributes/last_updated_at`. The holder catalog entry omits `subject_echo_path`.
+- **Security.** `onchain_token_info` returned non-null `mint_authority`, `freeze_authority`, `is_honeypot`, `gt_score`, `gt_score_details` (`pool`, `transaction`, `creation`, `info`, `holders`), `is_nsfw`, `developer_address`, `developer_holding_percentage`, and `holders.distribution_percentage` (`top_10`, `11_20`, `21_40`, `rest`). The one security flag is `is_honeypot`, bound as an entity. The catalog label for the recorded word is `unknown`. The line stays bound.
+- **Search.** `GET /search` with `query` set to the mint returned empty `coins`, `rwas`, `exchanges`, `icos`, `categories`, and `nfts` lists. A mint is resolved with `onchain_token`. The search receipt is stored and cited by nothing. Resolution status is `mint_given`.
 
 The holders endpoint is documented as Analyst plan and above, and this call returned 200. The configured key was accepted for that endpoint.
+
+`ReceiptDraft.http_status` is an integer or null. Null means the transport failed before a status arrived. The SPEC example stays `200`.
+
+## CoinGecko MCP tool names (2026-12-05)
+
+Checked [CoinGecko MCP tools](https://docs.coingecko.com/ai-integration/mcp-tools) on 2026-12-05. The page names two tools, `search_docs` and `execute`. The five recorded calls appear there as SDK methods the `execute` tool can run:
+
+| Recorded endpoint | SDK method |
+|---|---|
+| `search` | `search.get()` |
+| `onchain_token` | `onchain.networks.tokens.getAddress()` |
+| `onchain_token_pools` | `onchain.networks.tokens.pools.get()` |
+| `onchain_top_holders` | `onchain.networks.tokens.topHolders.get()` |
+| `onchain_token_info` | `onchain.networks.tokens.info.get()` |
+
+`src/proofline/coingecko/mcp_client.py` stays an unimplemented stub. The `mcp` package is not installed. No live MCP call was made.
 
 ## Change log
 
 - 2026-12-05: initial proposals written before any code existed.
 - 2026-12-05: D-23 accepted. Long Tail narrowed to the fixed Solana token due-diligence memo. Cuts listed under Later / v2 and not deleted. D-12, D-13, D-14, D-16, D-18, D-19, and D-21 updated to match. Hosted-demo question closed (local-only).
 - 2026-12-05: Recorded Bonk. Holders and the token-info security fields came back. Search by mint did not. Catalog still empty.
+- 2026-12-05: Phase 2 filled the six catalog rows, the receipt-producing REST client, and the firewall. The security flag is `is_honeypot`. MCP tool names are recorded above. `mcp_client.py` is still a stub.

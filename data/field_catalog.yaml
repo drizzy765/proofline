@@ -1,4 +1,64 @@
 version: 1
-entries: []
-# One entry per cited path, copied from a recorded CoinGecko response.
-# Do not add a JSON pointer that has not been seen in tests/fixtures/recorded/.
+entries:
+  - endpoint_key: onchain_token
+    path: /data/attributes/price_usd
+    metric: price_usd
+    unit: usd
+    value_type: numeric_string
+    conversion: identity
+    subject_type: solana_mint
+    subject_echo_path: /data/attributes/address
+    live: true
+    binding: claim
+  - endpoint_key: onchain_token
+    path: /data/attributes/market_cap_usd
+    metric: market_cap_usd
+    unit: usd
+    value_type: numeric_string
+    conversion: identity
+    subject_type: solana_mint
+    subject_echo_path: /data/attributes/address
+    live: true
+    binding: claim
+  - endpoint_key: onchain_token
+    path: /data/attributes/fdv_usd
+    metric: fdv_usd
+    unit: usd
+    value_type: numeric_string
+    conversion: identity
+    subject_type: solana_mint
+    subject_echo_path: /data/attributes/address
+    live: true
+    binding: claim
+  - endpoint_key: onchain_token_pools
+    path: /data/{index}/attributes/reserve_in_usd
+    metric: pool_liquidity_usd
+    unit: usd
+    value_type: numeric_string
+    conversion: identity
+    subject_type: solana_pool
+    subject_echo_path: /data/{index}/attributes/address
+    live: true
+    binding: claim
+  - endpoint_key: onchain_top_holders
+    path: /data/attributes/holders/{index}/percentage
+    metric: holder_share_pct
+    unit: percent
+    value_type: numeric_string
+    conversion: identity
+    subject_type: solana_mint
+    live: true
+    provider_timestamp_path: /data/attributes/last_updated_at
+    binding: claim
+  - endpoint_key: onchain_token_info
+    path: /data/attributes/is_honeypot
+    metric: is_honeypot
+    unit: enum
+    value_type: enum
+    conversion: identity
+    subject_type: solana_mint
+    subject_echo_path: /data/attributes/address
+    live: true
+    binding: entity
+    labels:
+      unknown: unknown

@@ -69,6 +69,3 @@ def test_env_example_has_empty_key() -> None:
     assert keys == ["COINGECKO_API_KEY="]
 
 
-def test_field_catalog_has_no_entries() -> None:
-    text = (ROOT / "data" / "field_catalog.yaml").read_text(encoding="utf-8")
-    assert "entries: []" in text
