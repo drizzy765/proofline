@@ -1,1 +1,1 @@
-"""Append-only receipt ledger. Not implemented."""
+"""Append-only receipt ledger."""

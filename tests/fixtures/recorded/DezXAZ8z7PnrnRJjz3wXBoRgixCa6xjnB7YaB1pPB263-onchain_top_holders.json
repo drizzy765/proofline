@@ -1,0 +1,9 @@
+{
+  "label": "recorded",
+  "recorded_at": "2026-12-05T13:24:50Z",
+  "endpoint_key": "onchain_top_holders",
+  "http_status": 200,
+  "url_path": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/top_holders",
+  "params": {},
+  "body": {"data":{"id":"solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263","type":"top_holder","attributes":{"last_updated_at":"2026-12-05T13:11:26.328Z","holders":[{"rank":1,"address":"51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j","label":null,"amount":"9147095173273.732","percentage":"10.3951","value":"14954095.53"},{"rank":2,"address":"9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM","label":"Wallet 3","amount":"8346946754592.07","percentage":"9.4858","value":"13645975.77"},{"rank":3,"address":"5LnceirzvTMr1Knv2gnw71iM96q35PEGeRZ7iRiXYzA7","label":null,"amount":"5310783022158.614","percentage":"6.0354","value":"8682314.46"},{"rank":4,"address":"3B7XAQrLoEMDEGvX8569F9GRb9PcXXocJmj5wvhhei9z","label":null,"amount":"2666259756970.93","percentage":"3.03","value":"4358925.14"},{"rank":5,"address":"8Mm46CsqxiyAputDUp2cXHg41HE3BfynTeMBDwzrMZQH","label":null,"amount":"2597511406342.3955","percentage":"2.9519","value":"4246532.15"},{"rank":6,"address":"DDrxSAP14UxBJ9Xz2EaqM9WSTuavX6SuBNtsDpiVhGr6","label":null,"amount":"2205333574888.82","percentage":"2.5062","value":"3605381.64"},{"rank":7,"address":"AVPKzX2QZ8E23SWR728yhMTnnqr9UjAZdgemfaE3qHg5","label":null,"amount":"1781757000604.9482","percentage":"2.0249","value":"2912899.0"},{"rank":8,"address":"2Ejnns2Fd5gsZdFJbnkZmQEwbrgoiMc2ikKcS2z2Ps3e","label":null,"amount":"1571823667758.14","percentage":"1.7863","value":"2569690.25"},{"rank":9,"address":"Am8MAEorCMAKxphqjAz3Ff59NEwPm4W2eS3DQLi2B4hg","label":null,"amount":"1161741520437.0654","percentage":"1.3202","value":"1899268.93"},{"rank":10,"address":"1tjoQzWg21ceMAhyLVs4s2Zc1Pm27mLTcJ9EfEFu7km","label":null,"amount":"1093922415477.8933","percentage":"1.2432","value":"1788395.11"}]}}}
+}
