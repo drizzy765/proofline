@@ -22,6 +22,10 @@ class ChainError(Exception):
     """The chain cannot be checked, for example because it is empty."""
 
 
+class LedgerError(Exception):
+    """A receipt cannot be stored, or a response body is missing."""
+
+
 class Subject(BaseModel):
     """Token the receipt is about. A ticker is not a valid subject."""
 
@@ -46,7 +50,7 @@ class ReceiptDraft(BaseModel):
     plan: Literal["analyst", "demo"]
     fetched_at: str
     latency_ms: int
-    http_status: int
+    http_status: int | None
     response_sha256: str = Field(pattern=_HEX64)
     response_bytes: int
     provider_timestamp: str | None

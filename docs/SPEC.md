@@ -57,8 +57,9 @@ The CLI takes `--mint` or `--ticker`. The caller states which. On the single UI 
 - `source` is `mcp` or `rest`. Long Tail prefers `mcp`. REST is the fallback when the MCP call errors. For MCP, `endpoint_key` and `params` come from the tool name and arguments, and `url_path` is the tool name. Both sources append a receipt before the model sees the result.
 - `response_sha256 = sha256_hex(canonical_json(parsed_response_body))`.
 - The key, auth headers, and cookies are never present. `url_path` has no host and no query string. Query params go in `params`. The key is not a param and not a tool argument stored on the receipt.
-- Failures also get receipts (`http_status` not 2xx, or `error` set). A failed receipt cannot back a claim (FW-12).
-- The full response body is stored locally (SQLite blob, keyed by `response_sha256`). Public bundles carry cited excerpts only (section 7 and D-09).
+- Failures also get receipts (`http_status` not 2xx, `http_status` null, or `error` set). A failed receipt cannot back a claim (FW-12).
+- `http_status` is an integer, or JSON `null` when the transport failed before an HTTP status arrived. The example above is a completed response (`200`).
+- The full response body is stored locally in the append-only SQLite table `responses` (`response_sha256`, `body_json`), written in the same transaction as the receipt. Public bundles carry cited excerpts only (section 7 and D-09).
 
 Paths in examples elsewhere in this file are shapes. Copy a path into the catalog only from a recorded response.
 
@@ -92,6 +93,8 @@ Best pool: among pools in that one receipt, the pool whose liquidity figure is t
 `top_n_share` is the binding for `top_holder_concentration` when holder-share claims exist. N and the input claim ids are part of the calc binding. `liquidity_to_mcap` is in the registry and has tests. It is not a memo line and must not appear as an extra headline.
 
 A security value that the catalog types as boolean or enum is an entity binding, not a numeric claim. The system renders the catalog's label for that value. A numeric security field is a normal claim. Either way it is bound to the recorded path.
+
+A bound line carries exactly one of `claim_id` or `entity_id`. An unavailable line carries neither. When the flag is an enum, the bound line is `{"line_id": "security_flag", "status": "bound", "claim_id": null, "entity_id": "e1"}`. The example below shows the unavailable shape, which is what the memo uses when the probe did not return that line.
 
 ```json
 {
@@ -141,7 +144,8 @@ A security value that the catalog types as boolean or enum is an entity binding,
 `resolution.status` is `mint_given`, `resolved`, `ambiguous`, or `unresolved`. For `ambiguous` and `unresolved`, `lines`, `claims`, and `unavailable` are empty, and `subject` is null. `candidates` carry display fields from the search receipt only.
 
 - `field_path` is a JSON Pointer (RFC 6901) into the parsed body of that receipt.
-- Display strings are not stored on the claim. `render.py` formats them from `value` and `unit`: USD compact, percent with 2 decimals, token amounts with grouping. The firewall renders again and compares (FW-13).
+- Display strings are not stored on the claim. `render.py` formats them from `value` and `unit` and does not write the formatted text back onto the claim. Percent values use two decimal places and a `%` suffix. USD amounts at or above 1000 use a `K`, `M`, `B`, or `T` suffix with two decimal places. Smaller USD amounts use two decimal places. Token amounts use thousands separators. Rounding is `ROUND_HALF_EVEN` and applies only to display text.
+- FW-01 scans that template while `{{claim:id}}` and `{{entity:id}}` are still unreplaced. Digits inside a placeholder are not prose. When the caller supplies a rendered string, FW-13 requires it to equal `display(memo)`. Unused claims are warnings. A warning does not make the firewall fail.
 - `{{entity:ID}}` may insert a bound name so a name that contains digits stays legal. Entities are not metrics.
 - The system template is the six lines in order and nothing else. The model cannot add a line.
 
@@ -165,19 +169,19 @@ A released memo has passed this check and then passed on-chain read-back (sectio
 
 | Rule | Check | Blocks |
 |---|---|---|
-| FW-01 | The rendered memo, outside claim and entity placeholders, contains no numeric token. Detect ASCII and Unicode digits, separators (`1,234.5`, `1 234`, `1.234,5`), magnitude suffixes (`1.5M`, `2k`, `3bn`), percent and currency forms, ranges, and number words (`one`..`ninety`, `hundred`, `thousand`, `million`, `billion`, `trillion`, `half`, `double`, `triple`). Numbered list markers are disallowed. | invention in prose |
+| FW-01 | The memo template, outside claim and entity placeholders, contains no numeric token. Detect ASCII and Unicode digits, separators (`1,234.5`, `1 234`, `1.234,5`), magnitude suffixes (`1.5M`, `2k`, `3bn`), percent and currency forms, ranges, and number words (`one`..`ninety`, `hundred`, `thousand`, `million`, `billion`, `trillion`, `half`, `double`, `triple`). Numbered list markers are disallowed. Placeholders may contain digits. | invention in prose |
 | FW-02 | Every placeholder resolves to a claim or entity that exists. No claim is rendered twice with different values. Unused claims are a warning only. | dangling references |
 | FW-03 | `receipt_id` exists in this run's chain and `verify_chain` passes through it. | fake or altered receipt |
 | FW-04 | `field_path` resolves in the stored response (or the bundle excerpt) and the node is a number, or a string the catalog says is numeric. | wrong or invented path |
 | FW-05 | `claim.value` equals the resolved value after the catalog's declared conversion (identity, or x100 for ratio-to-percent). No rounding in claims. | altered value |
 | FW-06 | `(endpoint_key, path pattern)` is in the catalog and its `metric` equals `claim.metric`. A path that is not in the catalog is blocked. Market cap and FDV must not share a path. | real number, wrong field |
 | FW-07 | `claim.unit` equals the catalog unit. Only listed conversions are allowed. | wrong unit |
-| FW-08 | `claim.subject` equals the receipt's subject and, where the catalog gives `subject_echo_path`, equals what the response says about itself. A ticker is rejected as a subject. | wrong token |
+| FW-08 | For a non-pool claim, `claim.subject` equals the receipt's subject. Where that catalog entry gives `subject_echo_path`, the resolved echo equals `claim.subject.id`. A pool claim's subject is `solana_pool` and its id equals the row echo (`subject_echo_path` with `{index}` filled). The pools receipt subject stays the queried mint. Holder entries omit `subject_echo_path` when no field equals the bare mint. A ticker is rejected as a subject. | wrong token |
 | FW-09 | `as_of` is not after `receipt.fetched_at`. For a live metric it equals the provider timestamp if the catalog names one, otherwise `fetched_at`. Age at memo time (`now - as_of`) is within `max_age_s`. | stale data, time travel |
 | FW-10 | Calc binding: `fn` is one of the three names and `fn_version` matches. Every input is a claim in this memo that itself passes FW-03..09 or FW-10. Metrics, units, and subjects match the signature. The recomputed output equals `claim.value`. `fdv` is rejected when an FDV field for this subject is already bound. `liquidity_to_mcap` is rejected if it is attached to a memo line. | unverifiable math, or a calc used to relabel a field |
 | FW-11 | A null, missing, or unreturned source field has no claim. The line is in `unavailable` and its `text` is exactly `not available from CoinGecko`. | estimated numbers, or a softened gap |
 | FW-12 | A receipt with a non-2xx status, `error` set, or an incomplete body cannot back a claim. | backing by a failed call |
-| FW-13 | The system re-render of each claim equals the rendered memo. The model cannot supply display text. | smuggled display |
+| FW-13 | When a rendered string is supplied, it equals `display(memo)`. The model cannot supply display text the system did not render. Omitting the string skips this comparison. | smuggled display |
 | FW-14 | Strict schema. Unknown fields are rejected. `value` is a decimal string. `claim_id` is unique. `resolution.status` matches the claims: `ambiguous` and `unresolved` have zero claims. | schema abuse, guessed ticker |
 | FW-15 | `lines` is exactly the six ids in section 4, in that order, each `bound` or `unavailable`. No extra line. A bound line has one claim of the metric in the table. An unavailable line has no claim and the exact sentence. | a free-form answer, or a seventh figure |
 | FW-99 | Any exception inside the firewall. | everything (fail closed) |
@@ -341,18 +345,6 @@ Every HTML page that shows CoinGecko data includes CoinGecko attribution.
 
 ## 11. Data files
 
-`data/field_catalog.yaml` maps a confirmed endpoint and path to a metric and a unit. Entries are copied from recorded responses. The sketch below shows the file shape. Its paths are not confirmed and must not be copied into the catalog.
-
-```yaml
-version: 1
-entries: []
-# After the 5 Dec probe, one entry per cited path, for example:
-# - endpoint_key: <key used on the receipt>
-#   path: <JSON pointer present in the recorded body>
-#   metric: price_usd
-#   unit: usd
-#   subject_echo_path: <pointer, if the body echoes the mint or coin id>
-#   live: true
-```
+`data/field_catalog.yaml` maps a confirmed endpoint and path to a metric and a unit. Version 1 has six entries copied from the 5 Dec Bonk recordings: `price_usd`, `market_cap_usd`, `fdv_usd`, `pool_liquidity_usd`, `holder_share_pct`, and `is_honeypot`. Market cap and FDV do not share a path. `is_honeypot` is an enum entity whose catalog label for the recorded word is `unknown`. A new path is added only when `recordings_cover` resolves it in a recorded body.
 
 `data/tolerances.yaml`: the table in section 6, keyed by metric.

@@ -6,7 +6,8 @@ import sqlite3
 
 import pytest
 
-from proofline.ledger.models import ReceiptDraft
+from proofline.canonical import canonical_json, sha256_hex
+from proofline.ledger.models import LedgerError, ReceiptDraft
 from proofline.ledger.store import Ledger
 
 
@@ -75,3 +76,74 @@ def test_corrupted_entry_hash_fails_verify(tmp_path) -> None:
 
     assert report.ok is False
     assert report.failing_seq == 0
+
+
+def _with_body(body: str, **overrides: object) -> ReceiptDraft:
+    encoded = body.encode("utf-8")
+    draft = _draft()
+    changes: dict[str, object] = {
+        "response_sha256": sha256_hex(encoded),
+        "response_bytes": len(encoded),
+    }
+    changes.update(overrides)
+    return draft.model_copy(update=changes)
+
+
+def test_append_stores_the_body_with_the_receipt(tmp_path) -> None:
+    body = canonical_json({"z": 1, "a": "1.50"}).decode("utf-8")
+    ledger = Ledger(tmp_path / "ledger.sqlite")
+
+    saved = ledger.append(_with_body(body), body_json=body)
+
+    assert ledger.get_body(saved.response_sha256) == body
+    assert ledger.get(saved.receipt_id).http_status == 200
+
+
+def test_body_hash_mismatch_writes_nothing(tmp_path) -> None:
+    ledger = Ledger(tmp_path / "ledger.sqlite")
+
+    with pytest.raises(LedgerError, match="does not match"):
+        ledger.append(_draft(), body_json="null")
+
+    with pytest.raises(Exception, match="empty chain"):
+        ledger.verify_chain("run-1")
+
+
+def test_missing_body_raises(tmp_path) -> None:
+    ledger = Ledger(tmp_path / "ledger.sqlite")
+
+    with pytest.raises(LedgerError, match="missing"):
+        ledger.get_body("ab" * 32)
+
+
+def test_null_http_status_seals(tmp_path) -> None:
+    body = "null"
+    ledger = Ledger(tmp_path / "ledger.sqlite")
+
+    saved = ledger.append(
+        _with_body(body, http_status=None, error="request failed"),
+        body_json=body,
+    )
+
+    assert saved.http_status is None
+    assert saved.error == "request failed"
+    assert ledger.verify_chain("run-1").ok is True
+
+
+def test_response_update_and_delete_are_aborted(tmp_path) -> None:
+    path = tmp_path / "ledger.sqlite"
+    body = "null"
+    ledger = Ledger(path)
+    saved = ledger.append(_with_body(body), body_json=body)
+
+    raw = sqlite3.connect(path)
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        raw.execute(
+            "UPDATE responses SET body_json = ? WHERE response_sha256 = ?",
+            ("[]", saved.response_sha256),
+        )
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        raw.execute("DELETE FROM responses WHERE response_sha256 = ?", (saved.response_sha256,))
+    raw.close()
+
+    assert ledger.get_body(saved.response_sha256) == body
