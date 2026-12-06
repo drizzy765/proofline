@@ -77,7 +77,7 @@ Tag **@coingecko_api** and **@superteam**. Post a progress thread during the bui
 - [ ] Placeholder grep clean (command in `BUILD_PLAN.md`). README has no scaffold banner and no `TBD`, because a fresh clone has printed `VERIFIED`.
 - [ ] Repo is public. README renders, including the mermaid diagram.
 - [ ] Fresh-clone run from the README works on Windows (PowerShell) and Linux/WSL.
-- [ ] `proofline verify examples/bundles/<file>` prints `VERIFIED` against mainnet. A one-digit edit prints `TAMPERED`. No CoinGecko key used.
+- [x] `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` printed `VERIFIED` on 2026-12-06. A one-digit edit printed `TAMPERED`. No CoinGecko key used.
 - [ ] `/proof` on the local server lists the anchored memo. The Explorer link opens.
 - [ ] The VERIFIED sentence is on the report page, in the README, and in the video.
 - [ ] Attribution is visible on the UI and in the README.

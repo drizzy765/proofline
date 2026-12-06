@@ -52,12 +52,6 @@ def test_one_digit_copy_is_tampered_and_the_file_is_unchanged() -> None:
     assert _BUNDLE.read_bytes() == before
 
 
-def test_examples_bundles_has_no_bundle() -> None:
-    folder = _ROOT / "examples" / "bundles"
-    found = list(folder.glob("*.json")) if folder.exists() else []
-    assert found == []
-
-
 def _bump_excerpt(document: dict) -> None:
     for receipt in document["receipts"]:
         for excerpt in receipt.get("excerpts") or []:
