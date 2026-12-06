@@ -51,8 +51,8 @@ Legend: [ ] todo.
 
 ## 7 Dec (Mon): devnet, then mainnet
 
-- [ ] `solana/anchor.py` and `readback.py`. Anchor the one memo on **devnet**. Save the real memo-tx JSON from that run as a fixture. Tests: match, mismatch, missing memo, wrong signer, RPC down returns `UNVERIFIED`.
-- [ ] Fund the anchor wallet with a small amount the owner approves. Write the public key to `anchor-keys.json`. The keypair stays outside the repo (`ANCHOR_KEYPAIR_PATH`).
+- [x] `solana/anchor.py` and `readback.py`. Anchor the one memo on **devnet**. Save the real memo-tx JSON from that run as a fixture. Tests: match, mismatch, missing memo, wrong signer, RPC down returns `UNVERIFIED`.
+- [x] Devnet faucet funded the anchor wallet. Public key is in `anchor-keys.json`. The keypair stays outside the repo (`ANCHOR_KEYPAIR_PATH`). Mainnet SOL is not sent yet.
 - [ ] Anchor that bundle on **mainnet-beta**. Save it with the CLI under `examples/bundles/`. Do not hand-edit the file.
 - [ ] `proofline verify` on that file prints `VERIFIED` only after the read-back. A one-digit edit prints `TAMPERED`. The judge check uses no CoinGecko key.
 - [ ] If the wallet is unfunded, stop and ask. Do not invent a signature.

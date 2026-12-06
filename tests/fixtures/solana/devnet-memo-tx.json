@@ -1,0 +1,74 @@
+{
+  "label": "recorded",
+  "cluster": "devnet",
+  "signature": "3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy",
+  "memo": "proofline:v1:e68a3a505f0d0610a354e864f64751acb5a584488ca3a192544c739e24182dbd",
+  "bundle_hash": "e68a3a505f0d0610a354e864f64751acb5a584488ca3a192544c739e24182dbd",
+  "signer": "GdCnP3gKKrymijKTnww99RNJQvUb7UHdPYDPnporcgrY",
+  "slot": 530195216,
+  "block_time": 1796582313,
+  "fee_lamports": 5000,
+  "transaction": {
+    "blockTime": 1796582313,
+    "meta": {
+      "computeUnitsConsumed": 28899,
+      "costUnits": 29962,
+      "err": null,
+      "fee": 5000,
+      "innerInstructions": [],
+      "logMessages": [
+        "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr invoke [1]",
+        "Program log: Memo (len 77): \"proofline:v1:e68a3a505f0d0610a354e864f64751acb5a584488ca3a192544c739e24182dbd\"",
+        "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr consumed 28899 of 200000 compute units",
+        "Program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr success"
+      ],
+      "postBalances": [
+        2499995000,
+        41509619334
+      ],
+      "postTokenBalances": [],
+      "preBalances": [
+        2500000000,
+        41509619334
+      ],
+      "preTokenBalances": [],
+      "rewards": [],
+      "status": {
+        "Ok": null
+      }
+    },
+    "slot": 530195216,
+    "transaction": {
+      "message": {
+        "accountKeys": [
+          {
+            "pubkey": "GdCnP3gKKrymijKTnww99RNJQvUb7UHdPYDPnporcgrY",
+            "signer": true,
+            "source": "transaction",
+            "writable": true
+          },
+          {
+            "pubkey": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+            "signer": false,
+            "source": "transaction",
+            "writable": false
+          }
+        ],
+        "instructions": [
+          {
+            "parsed": "proofline:v1:e68a3a505f0d0610a354e864f64751acb5a584488ca3a192544c739e24182dbd",
+            "program": "spl-memo",
+            "programId": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+            "stackHeight": 1
+          }
+        ],
+        "recentBlockhash": "F1yFiE57FbxSWY3SbLkUWkcma2f5oHek94UjVszi3kGG"
+      },
+      "signatures": [
+        "3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy"
+      ]
+    },
+    "transactionIndex": 5,
+    "version": "legacy"
+  }
+}
