@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 2 is complete and merged. The devnet memo is already on chain. This plan does not send another transaction and does not spend mainnet SOL.
+Phase 2 is complete and merged. The devnet memo is already on chain. `proofline verify` printed `VERIFIED` for that memo on 2026-12-06. This plan does not send another transaction and does not spend mainnet SOL.
 
 Recorded devnet run, written by `scripts/anchor_devnet.py`:
 
@@ -48,42 +48,42 @@ Mainnet anchoring is the phase after this one. It starts only after this command
 
 ### Phase A: Bundle file and local checks
 
-- [ ] Task 1: Attach the recorded anchor without changing the hash
-- [ ] Task 2: V1 schema and V2 bundle hash
-- [ ] Task 3: V3 receipt chain on the bundle
+- [x] Task 1: Attach the recorded anchor without changing the hash
+- [x] Task 2: V1 schema and V2 bundle hash
+- [x] Task 3: V3 receipt chain on the bundle
 
 ### Checkpoint: Local checks
 
-- [ ] Offline tests for Tasks 1–3 pass
-- [ ] A one-digit edit fails V2 with `TAMPERED`
-- [ ] No network call
+- [x] Offline tests for Tasks 1–3 pass
+- [x] A one-digit edit fails V2 with `TAMPERED`
+- [x] No network call
 
 ### Phase B: Excerpt check and chain read-back
 
-- [ ] Task 4: V4 excerpt and calculator check
-- [ ] Task 5: V5 read-back and the `VERIFIED` rule
+- [x] Task 4: V4 excerpt and calculator check
+- [x] Task 5: V5 read-back and the `VERIFIED` rule
 
 ### Checkpoint: Verify function
 
-- [ ] A fake finalized memo plus a clean bundle returns `VERIFIED`
-- [ ] RPC failure returns `UNVERIFIED` and never `VERIFIED`
-- [ ] `classify_readback` still does not return `VERIFIED`
+- [x] A fake finalized memo plus a clean bundle returns `VERIFIED`
+- [x] RPC failure returns `UNVERIFIED` and never `VERIFIED`
+- [x] `classify_readback` still does not return `VERIFIED`
 
 ### Phase C: Command and the real devnet file
 
-- [ ] Task 6: `proofline verify` CLI and exit codes
-- [ ] Task 7: Devnet fixture replay and the one-digit copy
+- [x] Task 6: `proofline verify` CLI and exit codes
+- [x] Task 7: Devnet fixture replay and the one-digit copy
 
 ### Checkpoint: Judge command
 
-- [ ] `proofline verify` on the devnet bundle prints `VERIFIED` after a real read-back
-- [ ] The one-digit copy prints `TAMPERED`
-- [ ] The saved bundle file is unchanged
-- [ ] The command does not read the CoinGecko key
+- [x] `proofline verify` on the devnet bundle prints `VERIFIED` after a real read-back
+- [x] The one-digit copy prints `TAMPERED`
+- [x] The saved bundle file is unchanged
+- [x] The command does not read the CoinGecko key
 
 ### Phase D: Docs
 
-- [ ] Task 8: Record what is done and leave mainnet unchecked
+- [x] Task 8: Record what is done and leave mainnet unchecked
 
 ## Out of this phase
 
@@ -99,11 +99,11 @@ Mainnet anchoring is the phase after this one. It starts only after this command
 | Risk | Impact | Mitigation |
 |---|---|---|
 | V4 cannot see full bodies | A judge could not rerun the old firewall | Check excerpts and calculators. Do not embed response bodies in the bundle |
-| `typer` is not installed | The console command cannot start | Install `typer` only. Do not install the full extra set |
-| Saved bundle has no anchor | Verify would return `UNANCHORED` | Task 1 writes the anchor from the tx fixture |
+| `typer` is not installed | The console command cannot start | `typer` 0.29.3 is installed. The full extra set stays uninstalled |
+| Saved bundle has no anchor | Verify would return `UNANCHORED` | The devnet bundle now has the anchor copied from the tx fixture |
 | Printing the bundle | Claim values would land in the chat or the docs | Tests assert status words and rule ids. They do not print excerpts |
 | Mainnet started early | Real SOL would be spent | This plan does not send a mainnet transaction |
 
 ## Open questions
 
-- None for this phase. Mainnet funding stays at a little more than `0.000005` SOL, sent by the owner to `GdCnP3gKKrymijKTnww99RNJQvUb7UHdPYDPnporcgrY`, after `VERIFIED` works on devnet.
+- None for this phase. Devnet verify has printed `VERIFIED`. Mainnet funding stays at a little more than `0.000005` SOL, sent by the owner to `GdCnP3gKKrymijKTnww99RNJQvUb7UHdPYDPnporcgrY`.

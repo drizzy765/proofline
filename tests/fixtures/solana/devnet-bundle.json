@@ -557,5 +557,12 @@
     "version": "0.1.0",
     "git_commit": "7dfc70563887"
   },
-  "bundle_hash": "e68a3a505f0d0610a354e864f64751acb5a584488ca3a192544c739e24182dbd"
+  "bundle_hash": "e68a3a505f0d0610a354e864f64751acb5a584488ca3a192544c739e24182dbd",
+  "anchor": {
+    "cluster": "devnet",
+    "signature": "3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy",
+    "slot": 530195216,
+    "block_time": 1796582313,
+    "signer": "GdCnP3gKKrymijKTnww99RNJQvUb7UHdPYDPnporcgrY"
+  }
 }

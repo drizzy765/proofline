@@ -88,7 +88,7 @@ Example shape, not a live call: `{"subject":{"type":"solana_mint","id":"<mint>"}
 
 1. D-09: ask CoinGecko about publishing raw response bodies, and copy the attribution wording from their guide.
 2. D-12: which 2 models, and their cost, if the bonus benchmark is reached.
-3. Anchor wallet: the devnet memo fee was 5000 lamports (0.000005 SOL), measured on 2026-12-06. Mainnet still needs the owner to send a little more than that to the public key in `anchor-keys.json`. Do not send 0.5 or 2 SOL. The keypair stays outside the repo.
+3. Anchor wallet: the devnet memo fee was 5000 lamports (0.000005 SOL). `proofline verify` printed `VERIFIED` for signature `3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy` on 2026-12-06. Mainnet still needs the owner to send a little more than 0.000005 SOL to the public key in `anchor-keys.json`. Do not send 0.5 or 2 SOL. The keypair stays outside the repo.
 4. Holders and security: answered by the 5 Dec probe below. Both came back for the recorded mint.
 5. Bittensor: confirm with organizers that reuse is allowed (draft question in `SUBMISSION.md` section 7).
 6. First recorded mint: Bonk, `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Chosen by the owner on 5 Dec 2026.
@@ -128,3 +128,4 @@ Checked [CoinGecko MCP tools](https://docs.coingecko.com/ai-integration/mcp-tool
 - 2026-12-05: Recorded Bonk. Holders and the token-info security fields came back. Search by mint did not. Catalog still empty.
 - 2026-12-05: Phase 2 filled the six catalog rows, the receipt-producing REST client, and the firewall. The security flag is `is_honeypot`. MCP tool names are recorded above. `mcp_client.py` is still a stub.
 - 2026-12-06: One Bonk bundle hash was anchored on devnet and read back. Fee 5000 lamports. Signer public key is in `anchor-keys.json`. D-04 now records `solders` plus `httpx`, not `solana-py`. `proofline verify` is not built. No mainnet transaction was sent.
+- 2026-12-06: `proofline verify` printed `VERIFIED` for devnet signature `3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy`. Fee 5000 lamports. V4 on a public bundle checks excerpts, the catalog, and the calculators. A one-digit copy printed `TAMPERED`. No mainnet transaction was sent.

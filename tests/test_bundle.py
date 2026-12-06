@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
-from proofline.bundle import bundle_document, bundle_hash
+import json
+from pathlib import Path
+
+from proofline.bundle import (
+    anchor_from_recorded_tx,
+    attach_anchor,
+    bundle_document,
+    bundle_hash,
+)
 from proofline.claims.assemble import assemble_recorded_memo
 from proofline.coingecko.catalog import load_catalog
 from proofline.ledger.store import Ledger
 
 _MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
-_ROOT_RECORDED = __import__("pathlib").Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "recorded"
+_ROOT = Path(__file__).resolve().parents[1]
+_ROOT_RECORDED = _ROOT / "tests" / "fixtures" / "recorded"
+_DEVNET_BUNDLE = _ROOT / "tests" / "fixtures" / "solana" / "devnet-bundle.json"
+_DEVNET_TX = _ROOT / "tests" / "fixtures" / "solana" / "devnet-memo-tx.json"
 
 
 def test_anchor_field_does_not_change_the_bundle_hash(tmp_path) -> None:
@@ -16,6 +27,28 @@ def test_anchor_field_does_not_change_the_bundle_hash(tmp_path) -> None:
     stored = document["bundle_hash"]
     document["anchor"] = {"cluster": "devnet", "signature": "sig", "slot": 1, "signer": "signer"}
     assert bundle_hash(document) == stored
+
+
+def test_recorded_preimage_matches_the_stored_hash() -> None:
+    document = json.loads(_DEVNET_BUNDLE.read_text(encoding="utf-8"))
+    tx = json.loads(_DEVNET_TX.read_text(encoding="utf-8"))
+    bare = {key: value for key, value in document.items() if key != "anchor"}
+    assert "anchor" not in bare
+    assert bare["bundle_hash"] == tx["bundle_hash"]
+    assert bundle_hash(bare) == bare["bundle_hash"]
+
+
+def test_recorded_anchor_leaves_the_bundle_hash_unchanged() -> None:
+    document = json.loads(_DEVNET_BUNDLE.read_text(encoding="utf-8"))
+    tx = json.loads(_DEVNET_TX.read_text(encoding="utf-8"))
+    bare = {key: value for key, value in document.items() if key != "anchor"}
+    anchor = anchor_from_recorded_tx(tx)
+    attached = attach_anchor(bare, anchor)
+    assert attached["bundle_hash"] == bare["bundle_hash"]
+    assert bundle_hash(attached) == bare["bundle_hash"]
+    assert attached["anchor"]["signature"] == tx["signature"]
+    assert attached["anchor"]["signer"] == tx["signer"]
+    assert attached["anchor"]["cluster"] == tx["cluster"]
 
 
 def test_changing_an_excerpt_changes_the_bundle_hash(tmp_path) -> None:

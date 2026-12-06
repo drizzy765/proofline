@@ -201,7 +201,7 @@ Steps (each is `ok`, `fail`, or `skipped`):
 | V1 schema | bundle matches `proofline.bundle/v1` |
 | V2 bundle_hash | recomputed bundle hash equals `bundle_hash` |
 | V3 chain | each receipt's `entry_hash` recomputes, the chain is contiguous, `head_hash` matches |
-| V4 firewall | firewall replay passes with zero violations |
+| V4 excerpts | on a public bundle, each receipt-bound claim matches its excerpt, path, and catalog unit, and each calc claim matches its calculator; a local memo that still has the ledger can replay the firewall |
 | V5 anchor | read the Memo transaction from chain at `finalized`. The program is Memo, the transaction has no error, the memo text equals `proofline:v1:<bundle_hash>`, the fee payer equals `anchor.signer` and is in the published anchor-key list, and `blockTime` is not before the latest `fetched_at` |
 | V6 drift | only with `--refetch`. Re-fetch each cited endpoint and compare using the tolerance table |
 
