@@ -7,7 +7,7 @@ Format: ID, decision, why, alternatives, status. Status: `proposed` (default, ch
 | D-01 | **Language**: Python 3.11 | fast to build, strong typing with pydantic, `Decimal`, good Solana/MCP SDKs, Timi's existing tooling | TypeScript (better UI story, weaker Decimal) | proposed |
 | D-02 | **API/UI**: FastAPI + Jinja2 + HTMX, server-rendered | one runtime, no build chain, quick click-to-receipt panels, free to host | Next.js UI (nicer polish, more setup, second runtime) | proposed |
 | D-03 | **HTTP**: `httpx` (async); **models**: pydantic v2 | standard, easy to mock with `respx` | `requests`, dataclasses | proposed |
-| D-04 | **Solana**: `solders` + `solana-py`; Memo program for anchoring | Python-native, no on-chain program to write or audit; Memo is simple and verifiable by anyone | custom Anchor program (more "Solana use", much more risk in the days left); SPL attestation | proposed |
+| D-04 | **Solana**: `solders` plus a small `httpx` JSON-RPC client; Memo program for anchoring. The PyPI `solana` package is not used on this path | Python-native, no on-chain program to write or audit; Memo is simple and verifiable by anyone | custom Anchor program (more "Solana use", much more risk in the days left); SPL attestation; `solana-py` | proposed |
 | D-05 | **Storage**: SQLite with append-only triggers | zero-ops, file-based, ships with Python | Postgres, plain JSONL files | proposed |
 | D-06 | **Hash chains are per run** (`run_id`), not one global chain | a bundle can carry its full contiguous chain, so a judge can verify continuity from the file alone | single global chain (bundles would only hold a subset) | proposed |
 | D-07 | **Canonical JSON**: own "Canonical JSON v1" (sorted keys, no whitespace, exact decimals) | `Decimal`-exact numbers, simple, golden-testable | RFC 8785 JCS (float-based number rules) | proposed |
@@ -88,7 +88,7 @@ Example shape, not a live call: `{"subject":{"type":"solana_mint","id":"<mint>"}
 
 1. D-09: ask CoinGecko about publishing raw response bodies, and copy the attribution wording from their guide.
 2. D-12: which 2 models, and their cost, if the bonus benchmark is reached.
-3. Anchor wallet: who funds it and with how much SOL. Mainnet on 7 Dec depends on this. Measure the fee; do not assume it.
+3. Anchor wallet: the devnet memo fee was 5000 lamports (0.000005 SOL), measured on 2026-12-06. Mainnet still needs the owner to send a little more than that to the public key in `anchor-keys.json`. Do not send 0.5 or 2 SOL. The keypair stays outside the repo.
 4. Holders and security: answered by the 5 Dec probe below. Both came back for the recorded mint.
 5. Bittensor: confirm with organizers that reuse is allowed (draft question in `SUBMISSION.md` section 7).
 6. First recorded mint: Bonk, `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Chosen by the owner on 5 Dec 2026.
@@ -127,3 +127,4 @@ Checked [CoinGecko MCP tools](https://docs.coingecko.com/ai-integration/mcp-tool
 - 2026-12-05: D-23 accepted. Long Tail narrowed to the fixed Solana token due-diligence memo. Cuts listed under Later / v2 and not deleted. D-12, D-13, D-14, D-16, D-18, D-19, and D-21 updated to match. Hosted-demo question closed (local-only).
 - 2026-12-05: Recorded Bonk. Holders and the token-info security fields came back. Search by mint did not. Catalog still empty.
 - 2026-12-05: Phase 2 filled the six catalog rows, the receipt-producing REST client, and the firewall. The security flag is `is_honeypot`. MCP tool names are recorded above. `mcp_client.py` is still a stub.
+- 2026-12-06: One Bonk bundle hash was anchored on devnet and read back. Fee 5000 lamports. Signer public key is in `anchor-keys.json`. D-04 now records `solders` plus `httpx`, not `solana-py`. `proofline verify` is not built. No mainnet transaction was sent.

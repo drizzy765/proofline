@@ -1,0 +1,561 @@
+{
+  "schema": "proofline.bundle/v1",
+  "bundle_id": "hand-built",
+  "created_at": "2026-12-05T13:24:50Z",
+  "report": {
+    "schema": "proofline.memo/v1",
+    "report_id": "hand-built",
+    "run_id": "devnet-anchor",
+    "created_at": "2026-12-05T13:24:50Z",
+    "input": {
+      "kind": "solana_mint",
+      "raw": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+    },
+    "resolution": {
+      "status": "mint_given",
+      "search_receipt_id": null,
+      "candidates": []
+    },
+    "subject": {
+      "type": "solana_mint",
+      "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+    },
+    "model": {
+      "name": "hand-built",
+      "provider": "proofline"
+    },
+    "lines": [
+      {
+        "line_id": "price_usd",
+        "status": "bound",
+        "claim_id": "c1",
+        "entity_id": null
+      },
+      {
+        "line_id": "market_cap_usd",
+        "status": "bound",
+        "claim_id": "c2",
+        "entity_id": null
+      },
+      {
+        "line_id": "fdv_usd",
+        "status": "bound",
+        "claim_id": "c3",
+        "entity_id": null
+      },
+      {
+        "line_id": "pool_liquidity_usd",
+        "status": "bound",
+        "claim_id": "c4",
+        "entity_id": null
+      },
+      {
+        "line_id": "top_holder_concentration",
+        "status": "bound",
+        "claim_id": "c5",
+        "entity_id": null
+      },
+      {
+        "line_id": "security_flag",
+        "status": "bound",
+        "claim_id": null,
+        "entity_id": "e1"
+      }
+    ],
+    "claims": [
+      {
+        "claim_id": "c1",
+        "metric": "price_usd",
+        "value": "0.000001634846391",
+        "unit": "usd",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:24:50Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:1",
+          "field_path": "/data/attributes/price_usd"
+        }
+      },
+      {
+        "claim_id": "c2",
+        "metric": "market_cap_usd",
+        "value": "143857103.342992",
+        "unit": "usd",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:24:50Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:1",
+          "field_path": "/data/attributes/market_cap_usd"
+        }
+      },
+      {
+        "claim_id": "c3",
+        "metric": "fdv_usd",
+        "value": "143857103.342894",
+        "unit": "usd",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:24:50Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:1",
+          "field_path": "/data/attributes/fdv_usd"
+        }
+      },
+      {
+        "claim_id": "c4",
+        "metric": "pool_liquidity_usd",
+        "value": "165227.9255",
+        "unit": "usd",
+        "subject": {
+          "type": "solana_pool",
+          "id": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777"
+        },
+        "as_of": "2026-12-05T13:24:50Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:2",
+          "field_path": "/data/1/attributes/reserve_in_usd"
+        }
+      },
+      {
+        "claim_id": "h1",
+        "metric": "holder_share_pct",
+        "value": "10.3951",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/0/percentage"
+        }
+      },
+      {
+        "claim_id": "h2",
+        "metric": "holder_share_pct",
+        "value": "9.4858",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/1/percentage"
+        }
+      },
+      {
+        "claim_id": "h3",
+        "metric": "holder_share_pct",
+        "value": "6.0354",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/2/percentage"
+        }
+      },
+      {
+        "claim_id": "h4",
+        "metric": "holder_share_pct",
+        "value": "3.03",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/3/percentage"
+        }
+      },
+      {
+        "claim_id": "h5",
+        "metric": "holder_share_pct",
+        "value": "2.9519",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/4/percentage"
+        }
+      },
+      {
+        "claim_id": "h6",
+        "metric": "holder_share_pct",
+        "value": "2.5062",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/5/percentage"
+        }
+      },
+      {
+        "claim_id": "h7",
+        "metric": "holder_share_pct",
+        "value": "2.0249",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/6/percentage"
+        }
+      },
+      {
+        "claim_id": "h8",
+        "metric": "holder_share_pct",
+        "value": "1.7863",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/7/percentage"
+        }
+      },
+      {
+        "claim_id": "h9",
+        "metric": "holder_share_pct",
+        "value": "1.3202",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/8/percentage"
+        }
+      },
+      {
+        "claim_id": "h10",
+        "metric": "holder_share_pct",
+        "value": "1.2432",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:3",
+          "field_path": "/data/attributes/holders/9/percentage"
+        }
+      },
+      {
+        "claim_id": "c5",
+        "metric": "top_n_share_pct",
+        "value": "40.779",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "as_of": "2026-12-05T13:11:26.328Z",
+        "binding": {
+          "kind": "calc",
+          "fn": "top_n_share",
+          "fn_version": "v1",
+          "inputs": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "h7",
+            "h8",
+            "h9",
+            "h10"
+          ],
+          "roles": [
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share"
+          ],
+          "n": 10
+        }
+      }
+    ],
+    "entities": [
+      {
+        "entity_id": "e1",
+        "name": "unknown",
+        "subject": {
+          "type": "solana_mint",
+          "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "devnet-anchor:4",
+          "field_path": "/data/attributes/is_honeypot"
+        }
+      }
+    ],
+    "unavailable": []
+  },
+  "receipts": [
+    {
+      "run_id": "devnet-anchor",
+      "source": "rest",
+      "endpoint_key": "search",
+      "method": "GET",
+      "url_path": "/search",
+      "params": {
+        "query": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "subject": {
+        "type": "solana_mint",
+        "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-05T13:24:50Z",
+      "latency_ms": 0,
+      "http_status": 200,
+      "response_sha256": "638b55fa2207f8670b5c36cad23d326f8e4e7a5e71db7d1b64e2b7dbaff17b98",
+      "response_bytes": 73,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "devnet-anchor:0",
+      "seq": 0,
+      "prev_hash": "eb3d05aba1a82a8ac7764e088935b481a163cc104d2b72ddbd004428e4606a60",
+      "entry_hash": "a52cae7e0d40dd57fa177248f7c7d89ceed49a0c1eb74b926d0eef491acf7a01",
+      "excerpts": []
+    },
+    {
+      "run_id": "devnet-anchor",
+      "source": "rest",
+      "endpoint_key": "onchain_token",
+      "method": "GET",
+      "url_path": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "params": {},
+      "subject": {
+        "type": "solana_mint",
+        "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-05T13:24:50Z",
+      "latency_ms": 0,
+      "http_status": 200,
+      "response_sha256": "593476ea87e66079baefd046165863010774ba8582e5c371fd797c78de04dc2c",
+      "response_bytes": 976,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "devnet-anchor:1",
+      "seq": 1,
+      "prev_hash": "a52cae7e0d40dd57fa177248f7c7d89ceed49a0c1eb74b926d0eef491acf7a01",
+      "entry_hash": "8b30e8e9ffeebcbcfe7c4df8de50bc85e0e3e4b22dd5606e88c4708f3828d5e0",
+      "excerpts": [
+        {
+          "path": "/data/attributes/price_usd",
+          "value": "0.000001634846391"
+        },
+        {
+          "path": "/data/attributes/market_cap_usd",
+          "value": "143857103.342992"
+        },
+        {
+          "path": "/data/attributes/fdv_usd",
+          "value": "143857103.342894"
+        }
+      ]
+    },
+    {
+      "run_id": "devnet-anchor",
+      "source": "rest",
+      "endpoint_key": "onchain_token_pools",
+      "method": "GET",
+      "url_path": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/pools",
+      "params": {},
+      "subject": {
+        "type": "solana_mint",
+        "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-05T13:24:50Z",
+      "latency_ms": 0,
+      "http_status": 200,
+      "response_sha256": "3f5edacaa09ad2db3585bd780deec6e85eac94ffa9f68d0f2d66006b84ede30f",
+      "response_bytes": 32716,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "devnet-anchor:2",
+      "seq": 2,
+      "prev_hash": "8b30e8e9ffeebcbcfe7c4df8de50bc85e0e3e4b22dd5606e88c4708f3828d5e0",
+      "entry_hash": "22ac20f35ac1535bae7052e3a0f4d5e5ca8acaad1d17699395ac1f43949001bf",
+      "excerpts": [
+        {
+          "path": "/data/1/attributes/reserve_in_usd",
+          "value": "165227.9255"
+        }
+      ]
+    },
+    {
+      "run_id": "devnet-anchor",
+      "source": "rest",
+      "endpoint_key": "onchain_top_holders",
+      "method": "GET",
+      "url_path": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/top_holders",
+      "params": {},
+      "subject": {
+        "type": "solana_mint",
+        "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-05T13:24:50Z",
+      "latency_ms": 0,
+      "http_status": 200,
+      "response_sha256": "3cb5a664b633ddcc9eae489cbf459fc92de4ef7458a9151d48f9fd6493f393d3",
+      "response_bytes": 1697,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "devnet-anchor:3",
+      "seq": 3,
+      "prev_hash": "22ac20f35ac1535bae7052e3a0f4d5e5ca8acaad1d17699395ac1f43949001bf",
+      "entry_hash": "ef2cc9798deabe9157fc76598ef7600c4d3650fd5f27ab90843bc53d529cff20",
+      "excerpts": [
+        {
+          "path": "/data/attributes/holders/0/percentage",
+          "value": "10.3951"
+        },
+        {
+          "path": "/data/attributes/holders/1/percentage",
+          "value": "9.4858"
+        },
+        {
+          "path": "/data/attributes/holders/2/percentage",
+          "value": "6.0354"
+        },
+        {
+          "path": "/data/attributes/holders/3/percentage",
+          "value": "3.03"
+        },
+        {
+          "path": "/data/attributes/holders/4/percentage",
+          "value": "2.9519"
+        },
+        {
+          "path": "/data/attributes/holders/5/percentage",
+          "value": "2.5062"
+        },
+        {
+          "path": "/data/attributes/holders/6/percentage",
+          "value": "2.0249"
+        },
+        {
+          "path": "/data/attributes/holders/7/percentage",
+          "value": "1.7863"
+        },
+        {
+          "path": "/data/attributes/holders/8/percentage",
+          "value": "1.3202"
+        },
+        {
+          "path": "/data/attributes/holders/9/percentage",
+          "value": "1.2432"
+        }
+      ]
+    },
+    {
+      "run_id": "devnet-anchor",
+      "source": "rest",
+      "endpoint_key": "onchain_token_info",
+      "method": "GET",
+      "url_path": "/onchain/networks/solana/tokens/DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263/info",
+      "params": {},
+      "subject": {
+        "type": "solana_mint",
+        "id": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-05T13:24:50Z",
+      "latency_ms": 0,
+      "http_status": 200,
+      "response_sha256": "61333794899e5d20c5c410c31828739855f7a21981688af01c1dc6936298542b",
+      "response_bytes": 3897,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "devnet-anchor:4",
+      "seq": 4,
+      "prev_hash": "ef2cc9798deabe9157fc76598ef7600c4d3650fd5f27ab90843bc53d529cff20",
+      "entry_hash": "1fb4c5a2f9e74beea1eafe6c4795060258aee0485fc759fd097fede012c6b50a",
+      "excerpts": [
+        {
+          "path": "/data/attributes/is_honeypot",
+          "value": "unknown"
+        }
+      ]
+    }
+  ],
+  "chain": {
+    "run_id": "devnet-anchor",
+    "first_seq": 0,
+    "last_seq": 4,
+    "head_hash": "1fb4c5a2f9e74beea1eafe6c4795060258aee0485fc759fd097fede012c6b50a"
+  },
+  "catalog_sha256": "0e6a8c1ab35922aacef5bff0d103c98af0e36777f8028e7fdfeabe8d35eb5e14",
+  "tolerances_sha256": "e332c1e639ca074bc3105182d0a46357c71880dc06292144875a04d04a8adfdb",
+  "software": {
+    "name": "proofline",
+    "version": "0.1.0",
+    "git_commit": "7dfc70563887"
+  },
+  "bundle_hash": "e68a3a505f0d0610a354e864f64751acb5a584488ca3a192544c739e24182dbd"
+}
