@@ -8,15 +8,15 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 **Acceptance criteria:**
 
-- [ ] Attaching an anchor object leaves `bundle_hash` unchanged.
-- [ ] A bundle with no `anchor` is still a valid preimage and its hash matches the stored `bundle_hash`.
-- [ ] The helper reads the signature and signer from `tests/fixtures/solana/devnet-memo-tx.json` and does not invent them.
+- [x] Attaching an anchor object leaves `bundle_hash` unchanged.
+- [x] A bundle with no `anchor` is still a valid preimage and its hash matches the stored `bundle_hash`.
+- [x] The helper reads the signature and signer from `tests/fixtures/solana/devnet-memo-tx.json` and does not invent them.
 
 **Verification:**
 
-- [ ] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_bundle.py`
-- [ ] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/bundle.py tests/test_bundle.py`
-- [ ] Manual check: the test does not open a socket and does not print excerpt values.
+- [x] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_bundle.py`
+- [x] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/bundle.py tests/test_bundle.py`
+- [x] Manual check: the test does not open a socket and does not print excerpt values.
 
 **Dependencies:** None
 
@@ -33,15 +33,15 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 **Acceptance criteria:**
 
-- [ ] A bundle whose recomputed hash equals `bundle_hash` passes V2.
-- [ ] Changing one digit in a claim excerpt or report value, without updating `bundle_hash`, returns `TAMPERED`.
-- [ ] An unknown schema or a missing `bundle_hash` returns `INVALID`.
+- [x] A bundle whose recomputed hash equals `bundle_hash` passes V2.
+- [x] Changing one digit in a claim excerpt or report value, without updating `bundle_hash`, returns `TAMPERED`.
+- [x] An unknown schema or a missing `bundle_hash` returns `INVALID`.
 
 **Verification:**
 
-- [ ] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_hash.py`
-- [ ] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/verifier/verify.py tests/test_verify_hash.py`
-- [ ] Manual check: the one-digit fixture is built in memory from the devnet bundle. The file on disk is not modified.
+- [x] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_hash.py`
+- [x] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/verifier/verify.py tests/test_verify_hash.py`
+- [x] Manual check: the one-digit fixture is built in memory from the devnet bundle. The file on disk is not modified.
 
 **Dependencies:** Task 1
 
@@ -58,15 +58,15 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 **Acceptance criteria:**
 
-- [ ] The receipts in `tests/fixtures/solana/devnet-bundle.json` pass V3 in order.
-- [ ] Changing one receipt `entry_hash` fails V3 at that seq with `TAMPERED`.
-- [ ] Excerpts are not part of the hashed receipt body.
+- [x] The receipts in `tests/fixtures/solana/devnet-bundle.json` pass V3 in order.
+- [x] Changing one receipt `entry_hash` fails V3 at that seq with `TAMPERED`.
+- [x] Excerpts are not part of the hashed receipt body.
 
 **Verification:**
 
-- [ ] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_chain.py`
-- [ ] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/verifier/verify.py tests/test_verify_chain.py`
-- [ ] Manual check: the chain check does not open the response-body table and does not call CoinGecko.
+- [x] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_chain.py`
+- [x] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/verifier/verify.py tests/test_verify_chain.py`
+- [x] Manual check: the chain check does not open the response-body table and does not call CoinGecko.
 
 **Dependencies:** Task 2
 
@@ -79,9 +79,9 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 ## Checkpoint: After Tasks 1-3
 
-- [ ] `.\.venv\Scripts\python.exe -m pytest tests/test_bundle.py tests/test_verify_hash.py tests/test_verify_chain.py` passes
-- [ ] A one-digit edit is `TAMPERED`
-- [ ] No network call
+- [x] `.\.venv\Scripts\python.exe -m pytest tests/test_bundle.py tests/test_verify_hash.py tests/test_verify_chain.py` passes
+- [x] A one-digit edit is `TAMPERED`
+- [x] No network call
 
 ## Task 4: V4 excerpt and calculator check
 
@@ -89,16 +89,16 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 **Acceptance criteria:**
 
-- [ ] The devnet bundle passes V4 with zero violations.
-- [ ] An excerpt value that differs from the claim is `INVALID`.
-- [ ] A `top_n_share` value that differs from the sum of its inputs is `INVALID`.
-- [ ] The check does not call CoinGecko and does not read `.env`.
+- [x] The devnet bundle passes V4 with zero violations.
+- [x] An excerpt value that differs from the claim is `INVALID`.
+- [x] A `top_n_share` value that differs from the sum of its inputs is `INVALID`.
+- [x] The check does not call CoinGecko and does not read `.env`.
 
 **Verification:**
 
-- [ ] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_excerpts.py`
-- [ ] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/verifier tests/test_verify_excerpts.py`
-- [ ] Manual check: failure assertions name `INVALID` and do not print the excerpt value.
+- [x] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_excerpts.py`
+- [x] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/verifier tests/test_verify_excerpts.py`
+- [x] Manual check: failure assertions name `INVALID` and do not print the excerpt value.
 
 **Dependencies:** Task 3
 
@@ -116,17 +116,17 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 **Acceptance criteria:**
 
-- [ ] A fake RPC that returns the expected memo, signer, and slot makes `verify` return `VERIFIED`.
-- [ ] An RPC exception returns `UNVERIFIED`. The result is not `VERIFIED`.
-- [ ] A memo text that differs by one character returns `TAMPERED`.
-- [ ] A signer that is not in `anchor-keys.json` returns `TAMPERED`.
-- [ ] `classify_readback` still returns `ok` for a match and never returns `VERIFIED`.
+- [x] A fake RPC that returns the expected memo, signer, and slot makes `verify` return `VERIFIED`.
+- [x] An RPC exception returns `UNVERIFIED`. The result is not `VERIFIED`.
+- [x] A memo text that differs by one character returns `TAMPERED`.
+- [x] A signer that is not in `anchor-keys.json` returns `TAMPERED`.
+- [x] `classify_readback` still returns `ok` for a match and never returns `VERIFIED`.
 
 **Verification:**
 
-- [ ] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_status.py tests/test_solana_readback.py`
-- [ ] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/verifier tests/test_verify_status.py`
-- [ ] Manual check: the fake RPC is in-memory. This task does not call `api.devnet.solana.com`.
+- [x] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_status.py tests/test_solana_readback.py`
+- [x] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/verifier tests/test_verify_status.py`
+- [x] Manual check: the fake RPC is in-memory. This task does not call `api.devnet.solana.com`.
 
 **Dependencies:** Task 4
 
@@ -140,9 +140,9 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 ## Checkpoint: After Tasks 4-5
 
-- [ ] A clean in-memory bundle and a fake memo return `VERIFIED`
-- [ ] RPC failure returns `UNVERIFIED`
-- [ ] `.\.venv\Scripts\python.exe -m pytest tests/test_verify_status.py tests/test_solana_readback.py` passes
+- [x] A clean in-memory bundle and a fake memo return `VERIFIED`
+- [x] RPC failure returns `UNVERIFIED`
+- [x] `.\.venv\Scripts\python.exe -m pytest tests/test_verify_status.py tests/test_solana_readback.py` passes
 
 ## Task 6: proofline verify CLI and exit codes
 
@@ -150,16 +150,16 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 **Acceptance criteria:**
 
-- [ ] `proofline verify <file> --offline` prints `UNVERIFIED` and exits 2.
-- [ ] `--json` prints a `VerifyResult` with `status` and `steps`.
-- [ ] `--rpc` overrides the cluster URL. Devnet's default URL is `https://api.devnet.solana.com`.
-- [ ] Importing the CLI module does not read `.env` and does not print `COINGECKO_API_KEY`.
+- [x] `proofline verify <file> --offline` prints `UNVERIFIED` and exits 2.
+- [x] `--json` prints a `VerifyResult` with `status` and `steps`.
+- [x] `--rpc` overrides the cluster URL. Devnet's default URL is `https://api.devnet.solana.com`.
+- [x] Importing the CLI module does not read `.env` and does not print `COINGECKO_API_KEY`.
 
 **Verification:**
 
-- [ ] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_cli_verify.py`
-- [ ] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/cli.py tests/test_cli_verify.py`
-- [ ] Manual check: `pip install typer` is the only new install. The full `[dev]` extra is not installed.
+- [x] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_cli_verify.py`
+- [x] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src/proofline/cli.py tests/test_cli_verify.py`
+- [x] Manual check: `pip install typer` is the only new install. The full `[dev]` extra is not installed.
 
 **Dependencies:** Task 5
 
@@ -177,16 +177,16 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 **Acceptance criteria:**
 
-- [ ] The anchored file's `bundle_hash` equals the hash already stored in `devnet-memo-tx.json`.
-- [ ] Replaying the saved transaction JSON returns `VERIFIED` with no network.
-- [ ] A temp copy with one digit changed returns `TAMPERED`. The original file's bytes are unchanged after the test.
-- [ ] The manual command `proofline verify tests/fixtures/solana/devnet-bundle.json --cluster devnet` prints `VERIFIED`.
+- [x] The anchored file's `bundle_hash` equals the hash already stored in `devnet-memo-tx.json`.
+- [x] Replaying the saved transaction JSON returns `VERIFIED` with no network.
+- [x] A temp copy with one digit changed returns `TAMPERED`. The original file's bytes are unchanged after the test.
+- [x] The manual command `proofline verify tests/fixtures/solana/devnet-bundle.json --cluster devnet` prints `VERIFIED`.
 
 **Verification:**
 
-- [ ] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_devnet.py`
-- [ ] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src tests/test_verify_devnet.py`
-- [ ] Manual check: run the verify command once against devnet. Confirm the explorer link still opens. Do not send a new transaction.
+- [x] Tests pass: `.\.venv\Scripts\python.exe -m pytest tests/test_verify_devnet.py`
+- [x] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src tests/test_verify_devnet.py`
+- [x] Manual check: run the verify command once against devnet. Confirm the explorer link still opens. Do not send a new transaction.
 
 **Dependencies:** Tasks 1 and 6
 
@@ -200,12 +200,12 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 ## Checkpoint: Judge command
 
-- [ ] Offline replay prints `VERIFIED`
-- [ ] One-digit copy prints `TAMPERED`
-- [ ] Real devnet read-back prints `VERIFIED`
-- [ ] `tests/fixtures/solana/devnet-bundle.json` is unchanged by the tamper test
-- [ ] No file exists under `examples/bundles/`
-- [ ] Secret search of the diff finds no live CoinGecko key
+- [x] Offline replay prints `VERIFIED`
+- [x] One-digit copy prints `TAMPERED`
+- [x] Real devnet read-back prints `VERIFIED`
+- [x] `tests/fixtures/solana/devnet-bundle.json` is unchanged by the tamper test
+- [x] No file exists under `examples/bundles/`
+- [x] Secret search of the diff finds no live CoinGecko key
 
 ## Task 8: Record what is done and leave mainnet unchecked
 
@@ -213,15 +213,15 @@ Phase 2 is complete. Do these tasks in order. Do not send a mainnet transaction.
 
 **Acceptance criteria:**
 
-- [ ] `docs/DECISIONS.md` records the devnet signature, the fee of 5000 lamports, and that V4 on a bundle uses excerpts.
-- [ ] `docs/BUILD_PLAN.md` checks the devnet anchor and the verify read-back only after the manual `VERIFIED` run. The mainnet checkbox stays open.
-- [ ] The docs do not claim a mainnet signature and do not paste claim values.
+- [x] `docs/DECISIONS.md` records the devnet signature, the fee of 5000 lamports, and that V4 on a bundle uses excerpts.
+- [x] `docs/BUILD_PLAN.md` checks the devnet anchor and the verify read-back only after the manual `VERIFIED` run. The mainnet checkbox stays open.
+- [x] The docs do not claim a mainnet signature and do not paste claim values.
 
 **Verification:**
 
-- [ ] Tests pass: no new test. `.\.venv\Scripts\python.exe -m pytest` still passes offline.
-- [ ] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src tests`
-- [ ] Manual check: `git diff` of the docs contains the signature and does not contain `COINGECKO_API_KEY=` followed by a value.
+- [x] Tests pass: no new test. `.\.venv\Scripts\python.exe -m pytest` still passes offline.
+- [x] Build succeeds: `.\.venv\Scripts\python.exe -m ruff check src tests`
+- [x] Manual check: `git diff` of the docs contains the signature and does not contain `COINGECKO_API_KEY=` followed by a value.
 
 **Dependencies:** Task 7
 

@@ -53,6 +53,7 @@ Legend: [ ] todo.
 
 - [x] `solana/anchor.py` and `readback.py`. Anchor the one memo on **devnet**. Save the real memo-tx JSON from that run as a fixture. Tests: match, mismatch, missing memo, wrong signer, RPC down returns `UNVERIFIED`.
 - [x] Devnet faucet funded the anchor wallet. Public key is in `anchor-keys.json`. The keypair stays outside the repo (`ANCHOR_KEYPAIR_PATH`). Mainnet SOL is not sent yet.
+- [x] `proofline verify tests/fixtures/solana/devnet-bundle.json --cluster devnet` printed `VERIFIED` on 2026-12-06. Signature `3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy`. A one-digit copy printed `TAMPERED`. No new transaction was sent.
 - [ ] Anchor that bundle on **mainnet-beta**. Save it with the CLI under `examples/bundles/`. Do not hand-edit the file.
 - [ ] `proofline verify` on that file prints `VERIFIED` only after the read-back. A one-digit edit prints `TAMPERED`. The judge check uses no CoinGecko key.
 - [ ] If the wallet is unfunded, stop and ask. Do not invent a signature.
@@ -60,7 +61,7 @@ Legend: [ ] todo.
 
 ## 8 Dec (Tue): verify CLI and the report page
 
-- [ ] `proofline verify` exit codes match `docs/SPEC.md` section 9.
+- [x] `proofline verify` exit codes match `docs/SPEC.md` section 9.
 - [ ] Report page `/r/{id}`: every number opens its receipt (endpoint, field, unit, token, as-of). The page shows the VERIFIED sentence from D-23 verbatim.
 - [ ] Missing lines show exactly `not available from CoinGecko`.
 - [ ] CoinGecko attribution on every data screen, using the guide's required wording once that wording has been copied.
