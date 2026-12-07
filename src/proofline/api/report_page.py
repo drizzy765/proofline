@@ -21,7 +21,8 @@ VERIFIED_SENTENCE = (
     "on-chain hash all match. It does not mean the full response was republished "
     "or that the price is still current. Freshness is a separate refetch check."
 )
-ATTRIBUTION_TEXT = "Powered by Coingecko API"
+ATTRIBUTION_TEXT = "Powered by CoinGecko API"
+_UNKNOWN_SECURITY = "unknown (as reported by CoinGecko)"
 ATTRIBUTION_URL = "https://www.coingecko.com/en/api/"
 
 _LABELS = {
@@ -225,12 +226,15 @@ def _entity_line(memo, line_id, label, entity_id: str, receipts, catalog: Catalo
         fetched_at=fetched_at,
         value=entity.name,
     )
+    button_text = entity.name
+    if line_id == "security_flag" and entity.name == "unknown":
+        button_text = _UNKNOWN_SECURITY
     return LineView(
         line_id=line_id,
         label=label,
         status="bound",
         kind="entity",
-        button_text=entity.name,
+        button_text=button_text,
         receipt=detail,
     )
 

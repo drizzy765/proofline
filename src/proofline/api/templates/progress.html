@@ -1,0 +1,10 @@
+<section id="progress" class="progress"{% if auto %} hx-post="/runs/{{ run.id }}/advance" hx-trigger="load" hx-swap="outerHTML"{% endif %}>
+  <ol class="steps">
+    {% for step in steps %}
+    <li{% if step.state == "current" %} class="is-current"{% elif step.state == "done" %} class="is-done"{% endif %}>{{ step.name }}</li>
+    {% endfor %}
+  </ol>
+  {% if run.message %}
+  <p>{{ run.message }}</p>
+  {% endif %}
+</section>

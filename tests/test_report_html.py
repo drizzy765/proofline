@@ -23,7 +23,12 @@ def test_report_page_shows_the_sentence_and_attribution() -> None:
     assert response.status_code == 200
     assert VERIFIED_SENTENCE in response.text
     assert 'href="https://www.coingecko.com/en/api/"' in response.text
-    assert "Powered by Coingecko API" in response.text
+    assert "Powered by CoinGecko API" in response.text
+    assert "Coingecko" not in response.text
+    assert "/static/coingecko-combination-light.png" in response.text
+    assert "/static/coingecko-combination-dark.png" in response.text
+    assert "unknown (as reported by CoinGecko)" in response.text
+    assert "0.000001635" in response.text
     for word in _FORBIDDEN:
         assert word not in response.text.lower()
     for line_id in (
@@ -63,6 +68,7 @@ def test_each_bound_line_opens_its_receipt() -> None:
         assert detail.unit in response.text
         assert detail.subject_id in response.text
         assert detail.as_of in response.text
+        assert detail.value in response.text
     assert _BUNDLE.read_bytes() == before
 
 

@@ -1,5 +1,5 @@
 <h3>Receipt {{ item.receipt_id }}</h3>
-<dl>
+<dl class="fields">
   <dt>Endpoint</dt>
   <dd>{{ item.endpoint_key }}</dd>
   <dt>Field</dt>
@@ -13,5 +13,5 @@
   <dt>Fetched</dt>
   <dd>{{ item.fetched_at }}</dd>
   <dt>Value</dt>
-  <dd>{{ item.value }}</dd>
+  <dd class="raw">{{ item.value }}</dd>
 </dl>

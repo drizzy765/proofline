@@ -37,7 +37,12 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-proofline = ["ledger/migrations/*.sql", "api/templates/*.html", "api/static/*"]
+proofline = [
+  "ledger/migrations/*.sql",
+  "api/templates/*.html",
+  "api/static/*",
+  "api/static/fonts/*",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

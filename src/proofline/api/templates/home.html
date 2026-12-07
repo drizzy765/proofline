@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proofline</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/report.css">
+  <script src="/static/htmx.min.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="banner">
+      {% include "brand.html" %}
+    </header>
+    <h1>Run a memo</h1>
+    <form class="run-form" hx-post="/runs" hx-target="#progress" hx-swap="outerHTML" hx-disabled-elt="find button">
+      <label for="query">Solana mint or ticker</label>
+      <input id="query" name="query" type="text" autocomplete="off" spellcheck="false" required>
+      <button type="submit">Run memo</button>
+      <label class="replay" for="replay">
+        <input id="replay" name="replay" type="checkbox" value="on">
+        Replay recorded data
+      </label>
+      <p class="hint">Replay uses saved receipts. No CoinGecko key and no model key.</p>
+    </form>
+    <section id="progress"></section>
+    <h2>Past runs</h2>
+    {% if runs %}
+    <ol class="runs">
+      {% for run in runs %}
+      <li>
+        {% if run.outcome %}
+        <a href="/r/{{ run.id }}">{{ run.id }}</a>
+        {% else %}
+        <span>{{ run.id }}</span>
+        {% endif %}
+        <span>{{ run.subject_id or run.query }}</span>
+        <time datetime="{{ run.created_at }}">{{ run.created_at }}</time>
+        <span>{{ run.outcome or run.stage }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="hint">No runs yet.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

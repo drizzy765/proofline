@@ -70,9 +70,34 @@ def assemble_recorded_memo(
     Receipt order follows ``mint_calls``. Every receipt subject is the queried
     mint. The pool claim subject is the pool address on the chosen row.
     """
+    recorded_at = append_recorded_receipts(
+        recorded_dir,
+        ledger,
+        mint=mint,
+        run_id=run_id,
+        plan=plan,
+    )
+    memo = memo_from_ledger(
+        ledger,
+        catalog,
+        mint=mint,
+        run_id=run_id,
+        recorded_at=recorded_at,
+    )
+    return AssembledMemo(memo=memo, recorded_at=recorded_at)
+
+
+def append_recorded_receipts(
+    recorded_dir: Path,
+    ledger: Ledger,
+    *,
+    mint: str,
+    run_id: str,
+    plan: str = "analyst",
+) -> str:
+    """Store one receipt per recorded call. Returns the shared ``recorded_at``."""
     if plan not in {"analyst", "demo"}:
         raise AssembleError("plan is not analyst or demo")
-    stored: dict[str, tuple[Receipt, dict[str, object]]] = {}
     stamps: list[str] = []
     subject = Subject(type="solana_mint", id=mint)
     for endpoint_key, path_params, query in mint_calls(mint):
@@ -80,7 +105,7 @@ def assemble_recorded_memo(
         stamp, body = _checked_document(document, endpoint_key, path_params, query)
         stamps.append(stamp)
         encoded = canonical_json(body)
-        receipt = ledger.append(
+        ledger.append(
             ReceiptDraft(
                 run_id=run_id,
                 source="rest",
@@ -100,10 +125,27 @@ def assemble_recorded_memo(
             ),
             body_json=encoded.decode("utf-8"),
         )
-        stored[endpoint_key] = (receipt, body)
-    recorded_at = _one_stamp(stamps)
-    memo = _memo(stored, catalog, mint=mint, run_id=run_id, recorded_at=recorded_at)
-    return AssembledMemo(memo=memo, recorded_at=recorded_at)
+    return _one_stamp(stamps)
+
+
+def memo_from_ledger(
+    ledger: Ledger,
+    catalog: Catalog,
+    *,
+    mint: str,
+    run_id: str,
+    recorded_at: str,
+) -> Memo:
+    """Build the six-line memo from receipts already stored for ``run_id``."""
+    stored: dict[str, tuple[Receipt, dict[str, object]]] = {}
+    for receipt in ledger.list_run(run_id):
+        parsed = loads(ledger.get_body(receipt.response_sha256))
+        if not isinstance(parsed, dict):
+            raise AssembleError("recording body is not an object")
+        stored[receipt.endpoint_key] = (receipt, parsed)
+    if not stored:
+        raise AssembleError("receipts are missing")
+    return _memo(stored, catalog, mint=mint, run_id=run_id, recorded_at=recorded_at)
 
 
 def _memo(
@@ -125,9 +167,7 @@ def _memo(
     market_cap = _field_claim(
         "c2", _entry(catalog, "market_cap_usd"), token_body, token_receipt, mint_subject
     )
-    fdv = _field_claim(
-        "c3", _entry(catalog, "fdv_usd"), token_body, token_receipt, mint_subject
-    )
+    fdv = _field_claim("c3", _entry(catalog, "fdv_usd"), token_body, token_receipt, mint_subject)
     pool_entry = _entry(catalog, "pool_liquidity_usd")
     pool_claim = _pool_claim(pool_entry, pools_body, pools_receipt)
     holder_entry = _entry(catalog, "holder_share_pct")
@@ -150,7 +190,12 @@ def _memo(
                 {"line_id": "fdv_usd", "status": "bound", "claim_id": "c3"},
                 {"line_id": "pool_liquidity_usd", "status": "bound", "claim_id": "c4"},
                 {"line_id": "top_holder_concentration", "status": "bound", "claim_id": "c5"},
-                {"line_id": "security_flag", "status": "bound", "claim_id": None, "entity_id": "e1"},
+                {
+                    "line_id": "security_flag",
+                    "status": "bound",
+                    "claim_id": None,
+                    "entity_id": "e1",
+                },
             ],
             "claims": [price, market_cap, fdv, pool_claim, *holder_claims, share],
             "entities": [entity],

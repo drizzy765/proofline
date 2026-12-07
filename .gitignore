@@ -23,3 +23,9 @@ build/
 
 # Bonus hold-out. Its hash file is committed only after a real seal.
 bench/cases/holdout.sealed.json
+
+# Front-door runs. The runner writes these. Do not commit them.
+data/runs/
+
+# Local browser captures.
+.playwright-mcp/

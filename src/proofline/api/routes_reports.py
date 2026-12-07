@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -22,13 +23,23 @@ from proofline.coingecko.catalog import load_catalog
 _TEMPLATES = Path(__file__).resolve().parent / "templates"
 
 
-def register_report_routes(app: FastAPI, bundles_dir: Path) -> None:
-    """Add ``GET /r/{id}`` and the receipt fragment. Neither route calls out."""
+def register_report_routes(
+    app: FastAPI,
+    bundles_dir: Path,
+    *,
+    run_report: Callable[[Request, str], HTMLResponse | None] | None = None,
+    run_line: Callable[[Request, str, str], HTMLResponse | None] | None = None,
+) -> None:
+    """Add ``GET /r/{id}`` and the receipt fragment. Bundle reads do not call out."""
     catalog = load_catalog()
     templates = Jinja2Templates(directory=_TEMPLATES)
 
     @app.get("/r/{report_id}", response_class=HTMLResponse)
     def report_page(request: Request, report_id: str) -> HTMLResponse:
+        if run_report is not None:
+            early = run_report(request, report_id)
+            if early is not None:
+                return early
         try:
             report = load_report(report_id, bundles_dir, catalog)
         except ReportNotFound:
@@ -52,6 +63,10 @@ def register_report_routes(app: FastAPI, bundles_dir: Path) -> None:
 
     @app.get("/r/{report_id}/lines/{line_id}", response_class=HTMLResponse)
     def line_receipt(request: Request, report_id: str, line_id: str) -> HTMLResponse:
+        if run_line is not None:
+            early = run_line(request, report_id, line_id)
+            if early is not None:
+                return early
         try:
             report = load_report(report_id, bundles_dir, catalog)
             line = bound_line(report, line_id)

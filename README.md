@@ -110,7 +110,7 @@ Endpoint paths below are the ones the design expects. They are confirmed from re
 | One security flag | the info or security field the probe actually returns. Otherwise the same unavailable sentence |
 | Transport | CoinGecko MCP preferred, REST fallback. Docs MCP is used while building, to confirm fields |
 
-The Demo key is the starting plan. The hackathon Analyst key, when the email arrives, is selected with `COINGECKO_PLAN` and `COINGECKO_API_KEY` in `.env`. CoinGecko attribution will be on every screen that shows CoinGecko data. The required wording is `Powered by Coingecko API`, linked to `https://www.coingecko.com/en/api/`.
+The Demo key is the starting plan. The hackathon Analyst key, when the email arrives, is selected with `COINGECKO_PLAN` and `COINGECKO_API_KEY` in `.env`. CoinGecko attribution will be on every screen that shows CoinGecko data. The required wording is `Powered by CoinGecko API`, linked to `https://www.coingecko.com/en/api/`, with the official combination mark in that link.
 
 ## How Solana is used
 
