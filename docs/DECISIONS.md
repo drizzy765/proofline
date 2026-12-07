@@ -86,7 +86,7 @@ Example shape, not a live call: `{"subject":{"type":"solana_mint","id":"<mint>"}
 
 ## Open questions that need the owner
 
-1. D-09: ask CoinGecko about publishing raw response bodies, and copy the attribution wording from their guide.
+1. D-09: ask CoinGecko about publishing raw response bodies. The attribution wording is recorded below.
 2. D-12: which 2 models, and their cost, if the bonus benchmark is reached.
 3. Anchor wallet: the devnet memo fee was 5000 lamports (0.000005 SOL). `proofline verify` printed `VERIFIED` for devnet signature `3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy` on 2026-12-06. The same command printed `VERIFIED` for mainnet-beta signature `pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR` the same day. Fee 5000 lamports. Bundle file: `examples/bundles/hand-built.json`. A one-digit copy printed `TAMPERED`. The keypair stays outside the repo. Do not send 0.5 or 2 SOL.
 4. Holders and security: answered by the 5 Dec probe below. Both came back for the recorded mint.
@@ -121,6 +121,12 @@ Checked [CoinGecko MCP tools](https://docs.coingecko.com/ai-integration/mcp-tool
 
 `src/proofline/coingecko/mcp_client.py` stays an unimplemented stub. The `mcp` package is not installed. No live MCP call was made.
 
+## Attribution (2026-12-07)
+
+The report page shows `Powered by Coingecko API`, linked to `https://www.coingecko.com/en/api/`. That is the on-chain wording from the CoinGecko attribution guide at `https://brand.coingecko.com/resources/attribution-guide`. One line on the memo. No logo, and none of the words partner, collaboration, recommends, or endorsed. Opening the page does not re-read the chain, so the page shows the VERIFIED sentence and does not show a live VERIFIED badge.
+
+The page uses FastAPI 0.165.2 (MIT), Jinja2 3.1.6 (BSD-3-Clause from the installed `LICENSE.txt`; the package metadata License field is empty), and uvicorn 0.56.0 (BSD-3-Clause). HTMX 2.0.4 is the file `src/proofline/api/static/htmx.min.js`. Its license file starts `Zero-Clause BSD`. The `mcp` package and the PyPI `solana` package are not installed.
+
 ## Change log
 
 - 2026-12-05: initial proposals written before any code existed.
@@ -130,3 +136,4 @@ Checked [CoinGecko MCP tools](https://docs.coingecko.com/ai-integration/mcp-tool
 - 2026-12-06: One Bonk bundle hash was anchored on devnet and read back. Fee 5000 lamports. Signer public key is in `anchor-keys.json`. D-04 now records `solders` plus `httpx`, not `solana-py`. `proofline verify` is not built. No mainnet transaction was sent.
 - 2026-12-06: `proofline verify` printed `VERIFIED` for devnet signature `3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy`. Fee 5000 lamports. V4 on a public bundle checks excerpts, the catalog, and the calculators. A one-digit copy printed `TAMPERED`. No mainnet transaction was sent.
 - 2026-12-06: One Bonk bundle hash was anchored on mainnet-beta and read back. Signature `pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR`. Slot `478345387`. Block time `2026-12-06T22:11:02Z`. Fee 5000 lamports. `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` printed `VERIFIED`. A one-digit copy printed `TAMPERED`.
+- 2026-12-07: The local report page reads `examples/bundles/hand-built.json`. Each bound line opens its receipt. Attribution wording is recorded above. The README scaffold banner stays.

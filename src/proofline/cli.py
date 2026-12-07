@@ -1,7 +1,6 @@
-"""Typer entry point. ``verify`` reads a bundle and does not load the CoinGecko key.
+"""Typer entry point. ``verify`` and ``serve`` do not load the CoinGecko key.
 
-Importing this module does not read ``.env``. Report, serve, and ledger are
-not implemented.
+Importing this module does not read ``.env``. Report and ledger are not implemented.
 """
 
 from __future__ import annotations
@@ -87,3 +86,16 @@ def verify(
     else:
         typer.echo(result.status)
     raise typer.Exit(code=EXIT_CODES[result.status])
+
+
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option("--host")] = "127.0.0.1",
+    port: Annotated[int, typer.Option("--port")] = 8000,
+) -> None:
+    """Serve the local report page. Does not read the CoinGecko key."""
+    import uvicorn
+
+    from proofline.api.app import create_app
+
+    uvicorn.run(create_app(), host=host, port=port)

@@ -1,0 +1,101 @@
+"""The report page and receipt fragments. No CoinGecko or Solana call."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from proofline.api.app import create_app
+from proofline.api.report_page import VERIFIED_SENTENCE, load_report
+from proofline.coingecko.catalog import load_catalog
+
+_ROOT = Path(__file__).resolve().parents[1]
+_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_FORBIDDEN = ("partner", "collaboration", "recommends", "endorsed")
+
+
+def test_report_page_shows_the_sentence_and_attribution() -> None:
+    before = _BUNDLE.read_bytes()
+    client = TestClient(create_app(_BUNDLE.parent))
+    response = client.get("/r/hand-built")
+    assert response.status_code == 200
+    assert VERIFIED_SENTENCE in response.text
+    assert 'href="https://www.coingecko.com/en/api/"' in response.text
+    assert "Powered by Coingecko API" in response.text
+    for word in _FORBIDDEN:
+        assert word not in response.text.lower()
+    for line_id in (
+        "price_usd",
+        "market_cap_usd",
+        "fdv_usd",
+        "pool_liquidity_usd",
+        "top_holder_concentration",
+        "security_flag",
+    ):
+        assert f'id="line-{line_id}"' in response.text
+    assert _BUNDLE.read_bytes() == before
+
+
+def test_each_bound_line_opens_its_receipt() -> None:
+    before = _BUNDLE.read_bytes()
+    view = load_report("hand-built", _BUNDLE.parent, load_catalog())
+    client = TestClient(create_app(_BUNDLE.parent))
+    for line in view.lines:
+        response = client.get(f"/r/hand-built/lines/{line.line_id}")
+        assert response.status_code == 200
+        if line.kind == "calc":
+            assert "top_n_share" in response.text
+            assert ">v1<" in response.text or "Version v1" in response.text
+            for item in line.inputs:
+                assert item.receipt_id in response.text
+                assert item.endpoint_key in response.text
+                assert item.field_path in response.text
+                assert item.unit in response.text
+                assert item.subject_id in response.text
+                assert item.as_of in response.text
+            continue
+        detail = line.receipt
+        assert detail is not None
+        assert detail.endpoint_key in response.text
+        assert detail.field_path in response.text
+        assert detail.unit in response.text
+        assert detail.subject_id in response.text
+        assert detail.as_of in response.text
+    assert _BUNDLE.read_bytes() == before
+
+
+def test_missing_report_has_no_figures() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).get("/r/missing")
+    assert response.status_code == 404
+    assert "No report with that id." in response.text
+    assert VERIFIED_SENTENCE not in response.text
+
+
+def test_unavailable_line_is_rendered_from_a_copy(tmp_path: Path) -> None:
+    document = json.loads(_BUNDLE.read_text(encoding="utf-8"))
+    document["report"]["lines"][0]["status"] = "unavailable"
+    document["report"]["lines"][0]["claim_id"] = None
+    document["report"]["unavailable"] = [
+        {"line_id": "price_usd", "text": "not available from CoinGecko"}
+    ]
+    (tmp_path / "hand-built.json").write_text(json.dumps(document), encoding="utf-8")
+    response = TestClient(create_app(tmp_path)).get("/r/hand-built")
+    assert response.status_code == 200
+    assert "not available from CoinGecko" in response.text
+    assert response.text.count("<button") == 5
+
+
+def test_a_wrong_unavailable_sentence_is_not_shown(tmp_path: Path) -> None:
+    document = json.loads(_BUNDLE.read_text(encoding="utf-8"))
+    document["report"]["lines"][0]["status"] = "unavailable"
+    document["report"]["lines"][0]["claim_id"] = None
+    document["report"]["unavailable"] = [
+        {"line_id": "price_usd", "text": "estimated from nearby pools"}
+    ]
+    (tmp_path / "hand-built.json").write_text(json.dumps(document), encoding="utf-8")
+    response = TestClient(create_app(tmp_path)).get("/r/hand-built")
+    assert response.status_code == 422
+    assert response.text == "report cannot be shown"
+    assert "estimated from nearby pools" not in response.text
