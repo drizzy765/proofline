@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Token memo</title>
+  <script src="/static/htmx.min.js"></script>
+  <style>
+    :root { color: #1a1a1a; background: #f6f5f2; }
+    body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 0.5rem; }
+    p { margin: 0 0 1rem; }
+    .mint, .recorded { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+    .definition { margin: 1.25rem 0; }
+    ol { list-style: none; margin: 0; padding: 0; }
+    li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: baseline; padding: 0.7rem 0; border-top: 1px solid #1a1a1a; }
+    .label { font-weight: 650; }
+    button { font: inherit; color: inherit; background: #fff; border: 1px solid #1a1a1a; padding: 0.35rem 0.6rem; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+    #receipt { margin-top: 1.5rem; min-height: 4rem; }
+    footer { margin-top: 2rem; }
+    a { color: inherit; }
+    h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+    h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
+    dl { display: grid; grid-template-columns: 7rem 1fr; gap: 0.2rem 0.75rem; margin: 0 0 1rem; }
+    dt { font-weight: 650; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Token memo</h1>
+    {% if report.subject_id %}
+    <p class="mint">{{ report.subject_id }}</p>
+    {% endif %}
+    <p class="recorded">Recorded {{ report.created_at }}</p>
+    <p class="definition">{{ sentence }}</p>
+    <ol>
+      {% for line in report.lines %}
+      <li id="line-{{ line.line_id }}">
+        <span class="label">{{ line.label }}</span>
+        {% if line.status == "bound" %}
+        <button type="button" hx-get="/r/{{ report.report_id }}/lines/{{ line.line_id }}" hx-target="#receipt" hx-swap="innerHTML">{{ line.button_text }}</button>
+        {% else %}
+        <span>{{ line.button_text }}</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    <section id="receipt" aria-live="polite">
+      <p>Select a line to open its receipt.</p>
+    </section>
+    <footer>
+      <a href="{{ attribution_url }}">{{ attribution_text }}</a>
+    </footer>
+  </main>
+</body>
+</html>

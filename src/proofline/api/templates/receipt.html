@@ -1,0 +1,14 @@
+<article>
+  <h2>{{ line.label }}</h2>
+  {% if line.kind == "calc" %}
+  <p>Calculator {{ line.fn }}</p>
+  <p>Version {{ line.fn_version }}</p>
+  <p>Shown as {{ line.button_text }}</p>
+  {% for item in line.inputs %}
+  {% include "receipt_fields.html" %}
+  {% endfor %}
+  {% else %}
+  {% set item = line.receipt %}
+  {% include "receipt_fields.html" %}
+  {% endif %}
+</article>

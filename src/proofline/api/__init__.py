@@ -1,1 +1,1 @@
-"""Local FastAPI app. Not implemented."""
+"""Local FastAPI app for the report page."""
