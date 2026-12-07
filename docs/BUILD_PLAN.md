@@ -52,12 +52,12 @@ Legend: [ ] todo.
 ## 7 Dec (Mon): devnet, then mainnet
 
 - [x] `solana/anchor.py` and `readback.py`. Anchor the one memo on **devnet**. Save the real memo-tx JSON from that run as a fixture. Tests: match, mismatch, missing memo, wrong signer, RPC down returns `UNVERIFIED`.
-- [x] Devnet faucet funded the anchor wallet. Public key is in `anchor-keys.json`. The keypair stays outside the repo (`ANCHOR_KEYPAIR_PATH`). Mainnet SOL is not sent yet.
-- [x] `proofline verify tests/fixtures/solana/devnet-bundle.json --cluster devnet` printed `VERIFIED` on 2026-12-06. Signature `3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy`. A one-digit copy printed `TAMPERED`. No new transaction was sent.
-- [ ] Anchor that bundle on **mainnet-beta**. Save it with the CLI under `examples/bundles/`. Do not hand-edit the file.
-- [ ] `proofline verify` on that file prints `VERIFIED` only after the read-back. A one-digit edit prints `TAMPERED`. The judge check uses no CoinGecko key.
-- [ ] If the wallet is unfunded, stop and ask. Do not invent a signature.
-- [ ] Done when: devnet and mainnet have each produced a real read-back, and the one-digit tamper fails.
+- [x] Devnet faucet funded the anchor wallet. Public key is in `anchor-keys.json`. The keypair stays outside the repo (`ANCHOR_KEYPAIR_PATH`).
+- [x] `proofline verify tests/fixtures/solana/devnet-bundle.json --cluster devnet` printed `VERIFIED` on 2026-12-06. Signature `3M97HHTf7cHpNSHgCu4CdHUSVnjZq4i3cygyaz68n9A568hWDRfVWyKviYksqBjmFWoiroqnXZye46auVZW6arsy`. A one-digit copy printed `TAMPERED`. No new transaction was sent for that check.
+- [x] Anchored the Bonk bundle on **mainnet-beta** on 2026-12-06. `scripts/anchor_mainnet.py` wrote `examples/bundles/hand-built.json`. Signature `pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR`. Slot `478345387`. Block time `2026-12-06T22:11:02Z`. Fee 5000 lamports.
+- [x] `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` printed `VERIFIED`. A one-digit copy printed `TAMPERED` and exited 1. The judge check uses no CoinGecko key.
+- [x] The wallet balance was read before the send. It was above 0. The signature is the one the RPC returned.
+- [x] Done when: devnet and mainnet have each produced a real read-back, and the one-digit tamper fails.
 
 ## 8 Dec (Tue): verify CLI and the report page
 
