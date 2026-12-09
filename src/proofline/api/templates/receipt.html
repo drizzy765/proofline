@@ -1,9 +1,9 @@
-<article>
+<article class="receipt">
   <h2>{{ line.label }}</h2>
   {% if line.kind == "calc" %}
-  <p>Calculator {{ line.fn }}</p>
-  <p>Version {{ line.fn_version }}</p>
-  <p>Shown as {{ line.button_text }}</p>
+  <p class="calc">Calculator {{ line.fn }}</p>
+  <p class="calc">Version {{ line.fn_version }}</p>
+  <p class="calc">Shown as <span class="figure">{{ line.button_text }}</span></p>
   {% for item in line.inputs %}
   {% include "receipt_fields.html" %}
   {% endfor %}

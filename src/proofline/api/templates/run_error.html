@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proofline run</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/report.css">
+</head>
+<body>
+  <main class="page">
+    <header class="banner">
+      {% include "brand.html" %}
+    </header>
+    <h1>This run did not finish.</h1>
+    {% if run.message %}
+    <p>{{ run.message }}</p>
+    {% endif %}
+  </main>
+</body>
+</html>

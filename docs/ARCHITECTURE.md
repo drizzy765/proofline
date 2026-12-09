@@ -81,7 +81,7 @@ Local only. There is no hosted demo in this submission.
 - **Report page** `/r/{id}`: the fixed lines, in order. Every number is a button that opens a side panel with the claim binding, the receipt (endpoint, time, hash), the cited excerpt, and the firewall verdict for that claim. Unavailable lines show exactly `not available from CoinGecko`. The VERIFIED sentence from section 2 is on the page.
 - **Tamper demo:** a control edits a copy of the bundle by one digit. The UI calls the verifier and shows the failing step. The stored bundle is unchanged.
 - **/proof:** the anchored memo, its Solana Explorer link, and the CLI command for that file.
-- **Attribution:** footer and per-panel wording from CoinGecko's attribution guide, once that wording is copied. Until then the guide is still unchecked (`SUBMISSION.md`).
+- **Attribution:** the report footer shows `Powered by CoinGecko API`, linked to `https://www.coingecko.com/en/api/`, with the official combination mark. The wording is recorded in `docs/DECISIONS.md`.
 
 No charts. No attack-gallery page.
 

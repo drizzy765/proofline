@@ -44,7 +44,7 @@ def test_hand_built_lines_match_the_bundle() -> None:
         if line.kind == "entity":
             entity = document["report"]["entities"][0]
             assert line.receipt is not None
-            assert line.button_text == entity["name"]
+            assert line.button_text == "unknown (as reported by CoinGecko)"
             assert line.receipt.value == entity["name"]
             assert line.receipt.unit == "enum"
             assert line.receipt.endpoint_key == "onchain_token_info"
@@ -57,6 +57,29 @@ def test_hand_built_lines_match_the_bundle() -> None:
         assert line.receipt is not None
         _assert_receipt(line.receipt, claims[cited["claim_id"]], receipts)
         assert line.button_text == format_value(line.receipt.value, line.receipt.unit)
+
+
+def test_market_cap_and_fdv_are_different_fields() -> None:
+    view = load_report("hand-built", _BUNDLE.parent, load_catalog())
+    lines = {line.line_id: line for line in view.lines}
+    market = lines["market_cap_usd"].receipt
+    fdv = lines["fdv_usd"].receipt
+    assert market is not None and fdv is not None
+    assert market.field_path == "/data/attributes/market_cap_usd"
+    assert fdv.field_path == "/data/attributes/fdv_usd"
+    assert market.value == "143857103.342992"
+    assert fdv.value == "143857103.342894"
+    assert market.value != fdv.value
+    assert lines["market_cap_usd"].button_text == "143.86M"
+    assert lines["fdv_usd"].button_text == "143.86M"
+
+
+def test_sub_dollar_price_rounds_on_the_button_only() -> None:
+    view = load_report("hand-built", _BUNDLE.parent, load_catalog())
+    price = next(line for line in view.lines if line.line_id == "price_usd")
+    assert price.receipt is not None
+    assert price.receipt.value == "0.000001634846391"
+    assert price.button_text == "0.000001635"
 
 
 def test_unknown_report_is_not_found(tmp_path: Path) -> None:

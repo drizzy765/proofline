@@ -3,8 +3,9 @@
 The template keeps ``{{claim:id}}`` and ``{{entity:id}}`` placeholders. Display
 text rounds with ``ROUND_HALF_EVEN`` and does not write the rounded value back
 onto the claim. USD at or above 1000 uses a K, M, B, or T suffix with two
-decimals. Smaller USD amounts and percents use two decimals. Token amounts use
-grouping and keep their fractional digits.
+decimals. USD from 1 up to 1000, and every percent, uses two decimals. USD
+below 1 uses four significant figures. Token amounts use grouping and keep
+their fractional digits.
 """
 
 from __future__ import annotations
@@ -79,10 +80,23 @@ def _unavailable_text(memo: Memo, line_id: str) -> str:
 def _format_usd(number: Decimal) -> str:
     sign = "-" if number < 0 else ""
     magnitude = abs(number)
+    if magnitude < 1:
+        return sign + _four_significant_figures(magnitude)
     for scale, suffix in _SCALES:
         if magnitude >= scale:
             return sign + _two_decimals(magnitude / scale) + suffix
     return sign + _two_decimals(magnitude)
+
+
+def _four_significant_figures(magnitude: Decimal) -> str:
+    """Four significant figures for a non-negative USD amount below 1."""
+    if magnitude == 0:
+        return "0"
+    quantum = Decimal(1).scaleb(magnitude.adjusted() - 3)
+    quantized = magnitude.quantize(quantum, rounding=ROUND_HALF_EVEN)
+    if quantized >= 1:
+        return _two_decimals(quantized)
+    return format(quantized, "f")
 
 
 def _format_percent(number: Decimal) -> str:

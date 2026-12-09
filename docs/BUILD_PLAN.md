@@ -64,7 +64,7 @@ Legend: [ ] todo.
 - [x] `proofline verify` exit codes match `docs/SPEC.md` section 9.
 - [x] Report page `/r/{id}`: every number opens its receipt (endpoint, field, unit, token, as-of). The page shows the VERIFIED sentence from D-23 verbatim. Checked in a browser on 2026-12-07 at `http://127.0.0.1:8000/r/hand-built`. The six clicks stayed on this machine.
 - [x] Missing lines show exactly `not available from CoinGecko`. The recorded Bonk memo has no missing line. The HTML test covers a fixture that uses that sentence, and a different sentence is not shown.
-- [x] CoinGecko attribution on the report page: `Powered by Coingecko API`, linked to `https://www.coingecko.com/en/api/`.
+- [x] CoinGecko attribution on the report page: `Powered by CoinGecko API`, linked to `https://www.coingecko.com/en/api/`, with the official combination mark in that link.
 - [x] Done when: a local page opens a receipt for each bound number on the recorded memo. Done on 2026-12-07. `/proof` and the tamper control stay on 10 Dec.
 
 ## 9 Dec (Wed): the demo pair

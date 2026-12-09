@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proofline candidates</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/report.css">
+  <script src="/static/htmx.min.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="banner">
+      {% include "brand.html" %}
+    </header>
+    <h1>More than one coin</h1>
+    <p class="definition">The search receipt names these coins. No coin was selected.</p>
+    {% if run.label == "synthetic" %}
+    <p>This search receipt is synthetic.</p>
+    {% endif %}
+    <p class="hint">Search receipt {{ run.search_receipt_id }}</p>
+    <ul class="candidates">
+      {% for coin in run.candidates %}
+      <li>
+        <span>{{ coin.name }}</span>
+        <span>{{ coin.symbol }}</span>
+        <span>{{ coin.coin_id }}</span>
+        {% if coin.solana_mint %}
+        <form hx-post="/runs" hx-target="#progress" hx-swap="outerHTML">
+          <input type="hidden" name="query" value="{{ coin.solana_mint }}">
+          {% if run.replay %}<input type="hidden" name="replay" value="on">{% endif %}
+          <button type="submit">Run {{ coin.solana_mint }}</button>
+        </form>
+        {% else %}
+        <span>No Solana mint in the receipt.</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <section id="progress"></section>
+    {% include "credit.html" %}
+  </main>
+</body>
+</html>

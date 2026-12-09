@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proofline block</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/report.css">
+</head>
+<body>
+  <main class="page">
+    <header class="banner">
+      {% include "brand.html" %}
+    </header>
+    <h1>Blocked</h1>
+    <p class="definition">The firewall stopped this memo.</p>
+    {% for item in run.blocks %}
+    <article class="block">
+      <h2>Rule {{ item.rule }}</h2>
+      <dl class="fields">
+        {% if item.claim_id %}
+        <dt>Claim</dt>
+        <dd>{{ item.claim_id }}{% if item.metric %} {{ item.metric }}{% endif %}</dd>
+        <dt>Memo said</dt>
+        <dd class="raw">{{ item.claim_value }}</dd>
+        {% endif %}
+        {% if item.receipt_id %}
+        <dt>Receipt</dt>
+        <dd>{{ item.receipt_id }}</dd>
+        <dt>Field</dt>
+        <dd>{{ item.field_path }}</dd>
+        <dt>Receipt says</dt>
+        <dd class="raw">{{ item.receipt_value }}</dd>
+        {% endif %}
+      </dl>
+      <p>{{ item.detail }}</p>
+    </article>
+    {% endfor %}
+    {% include "credit.html" %}
+  </main>
+</body>
+</html>
