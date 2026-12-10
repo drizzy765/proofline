@@ -1,0 +1,30 @@
+{
+  "label": "synthetic",
+  "body": {
+    "coins": [
+      {
+        "id": "alpha",
+        "name": "Alpha",
+        "api_symbol": "alpha",
+        "symbol": "ALP",
+        "market_cap_rank": 424242,
+        "thumb": "https://example.invalid/alpha-thumb.png",
+        "large": "https://example.invalid/alpha-large.png"
+      },
+      {
+        "id": "beta",
+        "name": "Beta",
+        "api_symbol": "beta",
+        "symbol": "BET",
+        "market_cap_rank": 424243,
+        "thumb": "https://example.invalid/beta-thumb.png",
+        "large": "https://example.invalid/beta-large.png"
+      }
+    ],
+    "rwas": [],
+    "exchanges": [],
+    "icos": [],
+    "categories": [],
+    "nfts": []
+  }
+}

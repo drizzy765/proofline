@@ -1,0 +1,21 @@
+{
+  "label": "synthetic",
+  "body": {
+    "coins": [
+      {
+        "id": "alpha",
+        "name": "Alpha",
+        "api_symbol": "alpha",
+        "symbol": "ALP",
+        "market_cap_rank": 424242,
+        "thumb": "https://example.invalid/alpha-thumb.png",
+        "large": "https://example.invalid/alpha-large.png"
+      }
+    ],
+    "rwas": [],
+    "exchanges": [],
+    "icos": [],
+    "categories": [],
+    "nfts": []
+  }
+}
