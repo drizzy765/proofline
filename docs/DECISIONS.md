@@ -127,6 +127,14 @@ The report page shows `Powered by Coingecko API`, linked to `https://www.coingec
 
 The page uses FastAPI 0.165.2 (MIT), Jinja2 3.1.6 (BSD-3-Clause from the installed `LICENSE.txt`; the package metadata License field is empty), and uvicorn 0.56.0 (BSD-3-Clause). HTMX 2.0.4 is the file `src/proofline/api/static/htmx.min.js`. Its license file starts `Zero-Clause BSD`. The `mcp` package and the PyPI `solana` package are not installed.
 
+## Tamper control (2026-12-10)
+
+`/proof` lists each saved bundle that has an anchor: report id, subject, bundle hash, signature, cluster, the Solana Explorer link, and `proofline verify examples/bundles/<file> --cluster <cluster>`. A mainnet Explorer URL has no cluster query. A devnet URL adds `?cluster=devnet`.
+
+The tamper button is rendered only when the process environment variable `PROOFLINE_ENABLE_TAMPER_DEMO` is the string `true`. `proofline serve` reads that variable from the process environment. It does not read `.env` and it does not load the CoinGecko key. With the flag off, `POST /api/demo/tamper` returns 404 and does not call an RPC.
+
+The control edits a copy. It flips one digit in the first receipt-bound claim whose metric is not `holder_share_pct`, and the excerpt with the same receipt id and field path, then recomputes that copy's bundle hash. The anchor is unchanged, so the on-screen result is `TAMPERED` at step V5 with detail `memo mismatch`, checked against the saved mainnet transaction in `tests/fixtures/solana/mainnet-memo-tx.json`. `examples/bundles/hand-built.json` is not written. An RPC failure stays `UNVERIFIED`.
+
 ## Change log
 
 - 2026-12-05: initial proposals written before any code existed.
@@ -138,3 +146,4 @@ The page uses FastAPI 0.165.2 (MIT), Jinja2 3.1.6 (BSD-3-Clause from the install
 - 2026-12-06: One Bonk bundle hash was anchored on mainnet-beta and read back. Signature `pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR`. Slot `478345387`. Block time `2026-12-06T22:11:02Z`. Fee 5000 lamports. `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` printed `VERIFIED`. A one-digit copy printed `TAMPERED`.
 - 2026-12-07: The local report page reads `examples/bundles/hand-built.json`. Each bound line opens its receipt. Attribution wording is recorded above. The README scaffold banner stays.
 - 2026-12-09: The offline memo runner uses `MAX_ATTEMPTS = 3`. The CoinGecko search schema read on this day has no Solana mint on a coin (`id`, `name`, `api_symbol`, `symbol`, `market_cap_rank`, `thumb`, `large`), so a ticker returns `ambiguous` or `unresolved` and does not call the model. A ticker search receipt uses subject `{type: coingecko_id, id: search}` because a ticker is not a subject and the memo subject stays null. No live model call was made.
+- 2026-12-10: `/proof` lists the anchored memo, the Explorer link, and the verify command. The tamper flag is `PROOFLINE_ENABLE_TAMPER_DEMO`. The on-screen failure is V5 against the saved mainnet transaction. The stored bundle is not edited. The README scaffold banner stays.

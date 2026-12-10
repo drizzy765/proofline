@@ -77,10 +77,10 @@ Legend: [ ] todo.
 
 ## 10 Dec (Thu): tamper on screen and `/proof`
 
-- [ ] Tamper control edits a copy of the bundle by one digit and shows the failing step, ending in the on-chain mismatch. It does not mutate the stored bundle.
-- [ ] `/proof` lists the anchored memo with the Solana Explorer link and the `proofline verify` command.
+- [x] Tamper control edits a copy of the bundle by one digit and shows the failing step, ending in the on-chain mismatch. It does not mutate the stored bundle.
+- [x] `/proof` lists the anchored memo with the Solana Explorer link and the `proofline verify` command.
 - [ ] Ambiguous-ticker screen shows candidates and no market figures, if a real ambiguous search has been recorded. If it has not, do not fake one.
-- [ ] Done when: a person can click a number, tamper one digit, and open the Explorer row from this machine.
+- [x] Done when: a person can click a number, tamper one digit, and open the Explorer row from this machine.
 
 ## 11 Dec (Fri): screenshots and the video
 
