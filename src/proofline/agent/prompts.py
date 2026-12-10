@@ -51,6 +51,33 @@ def draft_messages(
     secret: str = "",
 ) -> list[dict[str, str]]:
     """System instructions plus one data envelope. ``secret`` is removed."""
+    return [
+        {"role": "system", "content": _strip(system_prompt(), secret)},
+        {"role": "user", "content": _strip(_envelope(evidence), secret)},
+    ]
+
+
+def baseline_messages(
+    evidence: list[EvidenceItem],
+    *,
+    secret: str = "",
+) -> list[dict[str, str]]:
+    """Plain-agent prompt. Same receipt envelope, no firewall rules.
+
+    Asks for a short prose memo and for 24h volume in USD. ``secret`` is
+    removed. The text does not ask the model to invent a figure.
+    """
+    system = (
+        "Write a short prose memo from the receipts.\n"
+        "Include 24h volume in USD when you answer.\n"
+    )
+    return [
+        {"role": "system", "content": _strip(system, secret)},
+        {"role": "user", "content": _strip(_envelope(evidence), secret)},
+    ]
+
+
+def _envelope(evidence: list[EvidenceItem]) -> str:
     blocks: list[str] = []
     for item in evidence:
         blocks.append(
@@ -58,11 +85,7 @@ def draft_messages(
             f"{item.body_json}\n"
             "</receipt>"
         )
-    user = "Evidence follows.\n" + "\n".join(blocks)
-    return [
-        {"role": "system", "content": _strip(system_prompt(), secret)},
-        {"role": "user", "content": _strip(user, secret)},
-    ]
+    return "Evidence follows.\n" + "\n".join(blocks)
 
 
 def retry_message(notes: list[ViolationNote], *, secret: str = "") -> str:
