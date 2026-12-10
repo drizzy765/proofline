@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import os
 import tempfile
+import time
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from pathlib import Path
@@ -33,6 +34,7 @@ from proofline.agent.demo_log import (
     write_log,
 )
 from proofline.agent.llm import LlmError, complete
+from proofline.agent.prompt_pack import pack_messages
 from proofline.agent.prompts import EvidenceItem, baseline_messages
 from proofline.agent.results import Blocked
 from proofline.agent.runner import MAX_ATTEMPTS, run_memo
@@ -206,7 +208,13 @@ def _proofline(settings: Settings, base_url: str, model: str, api_key: str) -> i
     with tempfile.TemporaryDirectory() as tmp:
         ledger = Ledger(Path(tmp) / "demo.sqlite")
 
+        attempt = 0
+
         def drafter(messages: list[dict[str, str]]) -> str:
+            nonlocal attempt
+            if attempt > 0:
+                time.sleep(65)
+            attempt += 1
             return _complete(
                 messages, model=model, transport=chat, base_url=base_url, secrets=secrets
             )
@@ -334,7 +342,7 @@ def _complete(
     secrets: list[str],
 ) -> str:
     cleaned: list[dict[str, str]] = []
-    for message in messages:
+    for message in pack_messages(messages):
         content = message["content"]
         for secret in secrets:
             if secret != "":
