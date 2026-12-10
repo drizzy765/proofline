@@ -13,12 +13,16 @@
     p { margin: 0 0 1rem; }
     .mint, .recorded { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
     .definition { margin: 1.25rem 0; }
-    ol { list-style: none; margin: 0; padding: 0; }
-    li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: baseline; padding: 0.7rem 0; border-top: 1px solid #1a1a1a; }
+    ol.lines { list-style: none; margin: 0; padding: 0; }
+    ol.lines li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: baseline; padding: 0.7rem 0; border-top: 1px solid #1a1a1a; }
+    #tamper ol { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+    #tamper li { display: grid; grid-template-columns: 4rem 4rem 1fr; gap: 0.75rem; padding: 0.35rem 0; border-top: 1px solid #1a1a1a; }
     .label { font-weight: 650; }
     button { font: inherit; color: inherit; background: #fff; border: 1px solid #1a1a1a; padding: 0.35rem 0.6rem; cursor: pointer; }
     button:focus-visible, a:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
     #receipt { margin-top: 1.5rem; min-height: 4rem; }
+    form { margin-top: 1.5rem; }
+    #tamper { margin-top: 1rem; min-height: 2rem; }
     footer { margin-top: 2rem; }
     a { color: inherit; }
     h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
@@ -36,7 +40,7 @@
     {% endif %}
     <p class="recorded">Recorded {{ report.created_at }}</p>
     <p class="definition">{{ sentence }}</p>
-    <ol>
+    <ol class="lines">
       {% for line in report.lines %}
       <li id="line-{{ line.line_id }}">
         <span class="label">{{ line.label }}</span>
@@ -51,6 +55,13 @@
     <section id="receipt" aria-live="polite">
       <p>Select a line to open its receipt.</p>
     </section>
+    {% if tamper_enabled %}
+    <form hx-post="/api/demo/tamper" hx-target="#tamper" hx-swap="innerHTML">
+      <input type="hidden" name="report_id" value="{{ report.report_id }}">
+      <button type="submit">Tamper one digit</button>
+    </form>
+    <section id="tamper" aria-live="polite"></section>
+    {% endif %}
     <footer>
       <a href="{{ attribution_url }}">{{ attribution_text }}</a>
     </footer>

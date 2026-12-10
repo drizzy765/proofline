@@ -1,0 +1,12 @@
+<section>
+  <p>{{ status }}</p>
+  <ol>
+    {% for step in steps %}
+    <li>
+      <span>{{ step.id }}</span>
+      <span>{{ step.status }}</span>
+      <span>{{ step.detail }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>

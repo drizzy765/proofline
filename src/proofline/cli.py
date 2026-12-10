@@ -6,6 +6,8 @@ Importing this module does not read ``.env``. Report and ledger are not implemen
 from __future__ import annotations
 
 import json
+import os
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Annotated
 
@@ -88,6 +90,17 @@ def verify(
     raise typer.Exit(code=EXIT_CODES[result.status])
 
 
+def tamper_demo_enabled(environ: Mapping[str, str] | None = None) -> bool:
+    """Return whether the tamper control is on.
+
+    True only when ``PROOFLINE_ENABLE_TAMPER_DEMO`` is the string ``true``.
+    This reads the mapping it is given, or the process environment. It does
+    not read ``.env`` and it does not load the CoinGecko key.
+    """
+    source = os.environ if environ is None else environ
+    return source.get("PROOFLINE_ENABLE_TAMPER_DEMO") == "true"
+
+
 @app.command()
 def serve(
     host: Annotated[str, typer.Option("--host")] = "127.0.0.1",
@@ -98,4 +111,4 @@ def serve(
 
     from proofline.api.app import create_app
 
-    uvicorn.run(create_app(), host=host, port=port)
+    uvicorn.run(create_app(tamper_enabled=tamper_demo_enabled()), host=host, port=port)
