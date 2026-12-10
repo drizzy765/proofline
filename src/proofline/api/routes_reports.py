@@ -22,7 +22,9 @@ from proofline.coingecko.catalog import load_catalog
 _TEMPLATES = Path(__file__).resolve().parent / "templates"
 
 
-def register_report_routes(app: FastAPI, bundles_dir: Path) -> None:
+def register_report_routes(
+    app: FastAPI, bundles_dir: Path, *, tamper_enabled: bool = False
+) -> None:
     """Add ``GET /r/{id}`` and the receipt fragment. Neither route calls out."""
     catalog = load_catalog()
     templates = Jinja2Templates(directory=_TEMPLATES)
@@ -47,6 +49,7 @@ def register_report_routes(app: FastAPI, bundles_dir: Path) -> None:
                 "sentence": VERIFIED_SENTENCE,
                 "attribution_text": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
+                "tamper_enabled": tamper_enabled,
             },
         )
 

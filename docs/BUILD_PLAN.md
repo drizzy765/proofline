@@ -20,7 +20,7 @@ The public benchmark is a bonus after this judge path works. Keep 10 sealed case
 
 - **5–7 Dec:** step 1 through step 3 (receipts, firewall, one real memo, devnet anchor, then mainnet).
 - **8–11 Dec:** judge path. Verify CLI, click-to-receipt, tamper on screen, 2–4 real screenshots, and the demo video **finished on 11 Dec**.
-- **11 Dec start:** finish the remaining page first. `/proof` and the tamper control are built on pull request #9 and are not on `main`. The report page is already on `main`. Deploy stays local (`proofline serve` at `http://127.0.0.1:8000`), per D-18. A public host is not scheduled. Screenshots and the video come after that page is on `main`.
+- **11 Dec start:** `/proof` and the tamper control are on `main` through pull request #9. The report page is on `main`. Deploy stays local (`proofline serve` at `http://127.0.0.1:8000`), per D-18. A public host is not scheduled. Screenshots and the video are the remaining work today.
 - **12–13 Dec:** blocked. HackerRank Orchestrate. No Proofline work planned.
 - **14 Dec:** polish and submit. The feature freeze is already in effect.
 - Demo key first. Analyst key if the email has arrived. Never wait for it, and do not leave that check until 12 Dec.
@@ -78,20 +78,20 @@ Legend: [ ] todo.
 
 ## 10 Dec (Thu): tamper on screen and `/proof`
 
-- [ ] Tamper control edits a copy of the bundle by one digit and shows the failing step, ending in the on-chain mismatch. It does not mutate the stored bundle.
-- [ ] `/proof` lists the anchored memo with the Solana Explorer link and the `proofline verify` command.
+- [x] Tamper control edits a copy of the bundle by one digit and shows the failing step, ending in the on-chain mismatch. It does not mutate the stored bundle.
+- [x] `/proof` lists the anchored memo with the Solana Explorer link and the `proofline verify` command.
 - [ ] Ambiguous-ticker screen shows candidates and no market figures, if a real ambiguous search has been recorded. If it has not, do not fake one.
-- [ ] Done when: a person can click a number, tamper one digit, and open the Explorer row from this machine.
+- [x] Done when: a person can click a number, tamper one digit, and open the Explorer row from this machine.
 
 ## 11 Dec (Fri): screenshots and the video
 
-Start here. The report page is on `main`. Finish the remaining page before any screenshot, video, or README rewrite. 12–13 Dec are blocked, so this page does not slip past 11 Dec.
+Start here. The report page, `/proof`, and the tamper control are on `main`. 12–13 Dec are blocked, so screenshots and the video do not slip past 11 Dec.
 
-- [ ] Land `/proof` and the tamper control from pull request #9 (`proof-page`, https://github.com/drizzy765/proofline/pull/9). They are built. They are not on `main`. Merge only when the owner asks.
+- [x] Land `/proof` and the tamper control from pull request #9 (`proof-page`, https://github.com/drizzy765/proofline/pull/9). Merged on `main`.
 - [ ] Leave the ambiguous-ticker screen out. No real ambiguous search has been recorded.
 - [ ] `origin/memo-front-door` (`bfab3a4`, local home that replays saved receipts) is not part of this start. Do not fold it in unless the owner says it is in scope.
 - [ ] Deploy is local, per D-18: `proofline serve` at `http://127.0.0.1:8000`. A public host is not in this plan. 14 Dec is README and submit, not a new host.
-- Demo-pair logs are on disk: `logs/demo/proofline.jsonl` and `logs/demo/baseline.jsonl`. The proofline run is a firewall block. Do not hand-write a passing memo. Screenshots of that run wait until `/proof` is on `main`.
+- Demo-pair logs are `logs/demo/proofline.jsonl` and `logs/demo/baseline.jsonl`. The proofline run is a firewall block. Do not hand-write a passing memo. Pull request #10 merged the script. This branch adds the pack and the logs.
 - [ ] Capture 2–4 screenshots or GIFs from the real runs. Commit them under `docs/media/`. No mock-ups.
 - [ ] Record the 3-minute video (`docs/SUBMISSION.md` section 4). Upload it. Open the link while logged out.
 - [ ] Fresh clone in a new folder: install, then `proofline verify` on the mainnet bundle prints `VERIFIED`.
