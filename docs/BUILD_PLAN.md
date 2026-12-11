@@ -92,7 +92,7 @@ Start here. The report page, `/proof`, and the tamper control are on `main`. 12�
 - [ ] `origin/memo-front-door` (`bfab3a4`, local home that replays saved receipts) is not part of this start. Do not fold it in unless the owner says it is in scope.
 - [ ] Deploy is local, per D-18: `proofline serve` at `http://127.0.0.1:8000`. A public host is not in this plan. 14 Dec is README and submit, not a new host.
 - Demo-pair logs are `logs/demo/proofline.jsonl` and `logs/demo/baseline.jsonl`. The proofline run is a firewall block. Do not hand-write a passing memo. Pull request #10 merged the script. This branch adds the pack and the logs.
-- [ ] Capture 2–4 screenshots or GIFs from the real runs. Commit them under `docs/media/`. No mock-ups.
+- [x] Capture 2–4 screenshots or GIFs from the real runs. Commit them under `docs/media/`. No mock-ups.
 - [ ] Record the 3-minute video (`docs/SUBMISSION.md` section 4). Upload it. Open the link while logged out.
 - [ ] Fresh clone in a new folder: install, then `proofline verify` on the mainnet bundle prints `VERIFIED`.
 - [ ] **Feature freeze when the video link works.** After this, only a broken judge path, README text, and docs.
