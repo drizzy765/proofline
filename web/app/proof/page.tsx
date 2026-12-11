@@ -23,6 +23,9 @@ export default async function ProofPage() {
       apiGet<ProofRow[]>("/api/proof"),
       apiGet<Meta>("/api/meta"),
     ]);
+    if (!Array.isArray(proof.body)) {
+      throw new Error("The API did not return a proof list.");
+    }
     rows = proof.body;
     meta = landing.body;
   } catch (err) {

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   // landing and memo data until a rebuild.
   cacheComponents: false,
   agentRules: false,
+  // No next/image. Dropping sharp keeps LGPL libvips out of the lockfile.
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

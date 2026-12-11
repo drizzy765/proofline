@@ -15,7 +15,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
-from proofline.api.json_api import verify_payload, wants_json
+from proofline.api.json_api import html_or_json, verify_payload, wants_json
 from proofline.api.proof_page import (
     ProofPageError,
     ProofRow,
@@ -63,18 +63,18 @@ def register_proof_routes(
     @app.post("/api/demo/tamper", response_model=None)
     async def demo_tamper(request: Request) -> HTMLResponse | JSONResponse:
         if not tamper_enabled:
-            return HTMLResponse("not found", status_code=404)
+            return html_or_json(request, "not found", 404)
         report_id = await _report_id(request)
         if report_id is None:
-            return HTMLResponse("not found", status_code=404)
+            return html_or_json(request, "not found", 404)
         try:
             document = load_document(report_id, bundles_dir)
         except ProofPageError:
-            return HTMLResponse("not found", status_code=404)
+            return html_or_json(request, "not found", 404)
         try:
             copied = tamper_copy(document)
         except TamperError:
-            return HTMLResponse("report cannot be shown", status_code=422)
+            return html_or_json(request, "report cannot be shown", 422)
         client, owned = _open_rpc(document, rpc)
         try:
             result = verify(copied, client)
@@ -93,11 +93,11 @@ def register_proof_routes(
     async def check_chain(request: Request) -> HTMLResponse | JSONResponse:
         report_id = await _report_id(request)
         if report_id is None:
-            return HTMLResponse("not found", status_code=404)
+            return html_or_json(request, "not found", 404)
         try:
             document = load_document(report_id, bundles_dir)
         except ProofPageError:
-            return HTMLResponse("not found", status_code=404)
+            return html_or_json(request, "not found", 404)
         client, owned = _open_rpc(document, rpc)
         try:
             result = verify(document, client)

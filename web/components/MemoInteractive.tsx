@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { apiGet, apiHref, apiPost } from "@/lib/api";
 import type { FreshnessPayload, LineView, MemoPayload, ReceiptPayload, VerifyPayload } from "@/lib/types";
@@ -15,17 +15,23 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
   const [freshness, setFreshness] = useState<FreshnessPayload | null>(null);
   const [tamper, setTamper] = useState<VerifyPayload | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const wantedLine = useRef<string | null>(null);
+  const reportId = memo.report.report_id;
 
   async function openLine(line: LineView) {
     if (line.status !== "bound") {
       return;
     }
+    wantedLine.current = line.line_id;
     setBusy(line.line_id);
     setReceiptError(null);
     try {
       const { status, body } = await apiGet<ReceiptPayload>(
-        `/api/reports/${memo.report.report_id}/lines/${line.line_id}`,
+        `/api/reports/${reportId}/lines/${line.line_id}`,
       );
+      if (wantedLine.current !== line.line_id) {
+        return;
+      }
       if (status !== 200 || body.kind !== "receipt") {
         setReceiptError("That receipt is not available.");
         setReceipt(null);
@@ -33,10 +39,15 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
       }
       setReceipt(body.line);
     } catch (err) {
+      if (wantedLine.current !== line.line_id) {
+        return;
+      }
       setReceiptError(err instanceof Error ? err.message : "Receipt request failed.");
       setReceipt(null);
     } finally {
-      setBusy(null);
+      if (wantedLine.current === line.line_id) {
+        setBusy(null);
+      }
     }
   }
 
@@ -44,7 +55,7 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
     setBusy("freshness");
     try {
       const { body } = await apiPost<FreshnessPayload>(
-        `/api/reports/${memo.report.report_id}/freshness`,
+        `/api/reports/${reportId}/freshness`,
         {},
       );
       setFreshness(body);
@@ -60,7 +71,7 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
     setBusy("tamper");
     try {
       const { status, body } = await apiPost<VerifyPayload>("/api/demo/tamper", {
-        report_id: memo.report.report_id,
+        report_id: reportId,
       });
       if (status === 404) {
         setReceiptError("The tamper control is off on this API.");

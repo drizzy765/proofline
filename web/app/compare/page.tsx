@@ -55,7 +55,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
           </p>
         </header>
         <div className="sheet stack-sheet">
-          <ComparePicker a={a} b={b} />
+          <ComparePicker key={`${a}:${b}`} a={a} b={b} />
         </div>
         {apiError ? (
           <p className="alert" role="alert">
@@ -71,11 +71,11 @@ export default async function ComparePage({ searchParams }: PageProps) {
           <div className="compare">
             <article className="sheet">
               <h2>{labelFor(payload.a.report.report_id)}</h2>
-              <MemoInteractive memo={payload.a} />
+              <MemoInteractive key={payload.a.report.report_id} memo={payload.a} />
             </article>
             <article className="sheet">
               <h2>{labelFor(payload.b.report.report_id)}</h2>
-              <MemoInteractive memo={payload.b} />
+              <MemoInteractive key={payload.b.report.report_id} memo={payload.b} />
             </article>
           </div>
         ) : null}

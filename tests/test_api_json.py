@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -204,3 +205,99 @@ def test_live_json_without_passcode() -> None:
     assert response.status_code == 400
     assert response.json()["kind"] == "error"
     assert "passcode" in response.json()["error"]
+
+
+def test_cors_allows_vercel_preview() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).options(
+        "/api/meta",
+        headers={
+            "Origin": "https://proofline-abc123.vercel.app",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert response.status_code == 200
+    assert (
+        response.headers.get("access-control-allow-origin") == "https://proofline-abc123.vercel.app"
+    )
+
+
+def test_tamper_off_json_is_error() -> None:
+    response = TestClient(create_app(_BUNDLE.parent, tamper_enabled=False)).post(
+        "/api/demo/tamper",
+        json={"report_id": "hand-built"},
+        headers=_JSON,
+    )
+    assert response.status_code == 404
+    assert response.json()["kind"] == "error"
+
+
+def test_verify_missing_json_is_error() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).post(
+        "/api/proof/verify",
+        json={"report_id": "no-such"},
+        headers=_JSON,
+    )
+    assert response.status_code == 404
+    assert response.json()["kind"] == "error"
+
+
+def test_freshness_missing_json_is_error() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).post(
+        "/api/reports/no-such/freshness",
+        headers=_JSON,
+    )
+    assert response.status_code == 404
+    assert response.json()["kind"] == "error"
+
+
+def test_compare_blocked_is_error(tmp_path: Path) -> None:
+    shutil.copy(_BUNDLE, tmp_path / "hand-built.json")
+    (tmp_path / "blocked-1.json").write_text(
+        '{"blocked": true, "report_id": "blocked-1", "rule": "FW-01",'
+        ' "claim_id": "c1", "detail": "template contains a number",'
+        ' "claim_value": "9", "receipt_value": "8"}\n',
+        encoding="utf-8",
+    )
+    response = TestClient(create_app(tmp_path)).get(
+        "/api/compare",
+        params={"a": "hand-built", "b": "blocked-1"},
+        headers=_JSON,
+    )
+    assert response.status_code == 400
+    assert response.json()["kind"] == "error"
+
+
+def test_create_report_json_then_get(tmp_path: Path) -> None:
+    client = TestClient(create_app(tmp_path))
+    created = client.post(
+        "/api/reports",
+        json={"query": RECORDED_MINT, "mode": "replay"},
+        headers=_JSON,
+    )
+    assert created.status_code == 200
+    report_id = created.json()["report_id"]
+    fetched = client.get(f"/api/reports/{report_id}", headers=_JSON)
+    assert fetched.status_code == 200
+    assert fetched.json()["kind"] == "memo"
+    assert fetched.json()["report"]["report_id"] == report_id
+
+
+def test_create_report_json_mint_alias(tmp_path: Path) -> None:
+    response = TestClient(create_app(tmp_path)).post(
+        "/api/reports",
+        json={"mint": RECORDED_MINT, "mode": "replay"},
+        headers=_JSON,
+    )
+    assert response.status_code == 200
+    assert response.json()["kind"] == "memo"
+
+
+def test_create_report_rejects_anchor() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).post(
+        "/api/reports",
+        json={"query": RECORDED_MINT, "mode": "replay", "anchor": "true"},
+        headers=_JSON,
+    )
+    assert response.status_code == 400
+    assert response.json()["kind"] == "error"
+    assert "anchor" in response.json()["error"]

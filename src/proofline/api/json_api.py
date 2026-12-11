@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
@@ -38,6 +38,18 @@ def cors_origins() -> list[str]:
     """Allowed browser origins. Default is local Next.js."""
     raw = os.environ.get("PROOFLINE_CORS_ORIGINS", "http://localhost:3000")
     return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def cors_origin_regex() -> str:
+    """Vercel preview and production hosts until the exact origin is in env."""
+    return r"https://[a-z0-9.-]+\.vercel\.app"
+
+
+def html_or_json(request: Request, message: str, status_code: int) -> HTMLResponse | JSONResponse:
+    """HTML error for HTMX; JSON error when the client asked for JSON."""
+    if wants_json(request):
+        return error_payload(message, status_code=status_code)
+    return HTMLResponse(message, status_code=status_code)
 
 
 def meta_payload(*, tamper_enabled: bool) -> dict[str, Any]:
@@ -178,15 +190,15 @@ def compare_payload(
     if left_id == right_id:
         return error_payload("compare needs two different reports")
     left = report_json_response(left_id, directory, catalog, tamper_enabled=tamper_enabled)
+    left_body = json.loads(left.body)
     if left.status_code != 200:
         return left
+    if left_body.get("kind") != "memo":
+        return error_payload("compare needs two saved memos")
     right = report_json_response(right_id, directory, catalog, tamper_enabled=tamper_enabled)
+    right_body = json.loads(right.body)
     if right.status_code != 200:
         return right
-    return JSONResponse(
-        {
-            "kind": "compare",
-            "a": json.loads(left.body),
-            "b": json.loads(right.body),
-        }
-    )
+    if right_body.get("kind") != "memo":
+        return error_payload("compare needs two saved memos")
+    return JSONResponse({"kind": "compare", "a": left_body, "b": right_body})

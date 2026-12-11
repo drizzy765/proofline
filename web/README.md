@@ -28,7 +28,9 @@ Open http://localhost:3000. FastAPI must already allow `http://localhost:3000` i
 
 1. Import `drizzy765/proofline`.
 2. Set Root Directory to `web`.
-3. Set `NEXT_PUBLIC_API_URL` to `https://proofline-55q3.onrender.com`.
-4. On Render, set `PROOFLINE_CORS_ORIGINS` to the Vercel origin (`https://<project>.vercel.app`).
+3. Set `NEXT_PUBLIC_API_URL` to `https://proofline-55q3.onrender.com`. The build fails without this env var (`VERCEL` is set).
+4. On Render, `*.vercel.app` is allowed by CORS regex. Set `PROOFLINE_CORS_ORIGINS` to the exact Vercel origin when it is known.
+
+This app does not use `next/image`. Next's optional `sharp` is overridden to MIT `ms` so LGPL libvips never enters the lockfile.
 
 HTML templates on Render stay until cutover. Judges should use this Next.js URL once it is live.

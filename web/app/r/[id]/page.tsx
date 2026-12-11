@@ -50,7 +50,7 @@ export default async function ReportPage({ params }: PageProps) {
         {payload?.kind === "memo" ? (
           <article className="sheet">
             <h1>Token memo</h1>
-            <MemoInteractive memo={payload} />
+            <MemoInteractive key={payload.report.report_id} memo={payload} />
           </article>
         ) : null}
         {payload?.kind === "blocked" ? <BlockedView payload={payload} /> : null}

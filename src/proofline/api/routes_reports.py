@@ -17,6 +17,7 @@ from proofline.api.json_api import (
     created_payload,
     error_payload,
     freshness_payload,
+    html_or_json,
     meta_payload,
     receipt_json_response,
     report_json_response,
@@ -169,11 +170,11 @@ def register_report_routes(
             path = find_bundle_path(report_id, bundles_dir)
             document = json.loads(path.read_text(encoding="utf-8"))
         except ReportNotFound:
-            return HTMLResponse("report not found", status_code=404)
+            return html_or_json(request, "report not found", 404)
         except (OSError, UnicodeError, json.JSONDecodeError, ReportPageError):
-            return HTMLResponse("report cannot be shown", status_code=422)
+            return html_or_json(request, "report cannot be shown", 422)
         if not isinstance(document, dict):
-            return HTMLResponse("report cannot be shown", status_code=422)
+            return html_or_json(request, "report cannot be shown", 422)
         result = verify_bundle(document, offline=True, refetch=True)
         report = document.get("report")
         created_at = report.get("created_at") if isinstance(report, dict) else None
@@ -194,9 +195,16 @@ def register_report_routes(
     async def create_report(request: Request) -> HTMLResponse | JSONResponse | RedirectResponse:
         fields = await _form(request)
         query = fields.get("query", "").strip()
+        if query == "":
+            query = fields.get("mint", "").strip() or fields.get("ticker", "").strip()
         mode = fields.get("mode", "replay")
         passcode = fields.get("passcode", "")
         json_out = wants_json(request)
+        anchor = fields.get("anchor", "").strip().lower()
+        if anchor not in {"", "false", "0", "no"}:
+            if json_out:
+                return error_payload("web never anchors")
+            return _home_error(request, templates, "web never anchors")
         if query == "":
             if json_out:
                 return error_payload("mint or ticker is empty")
@@ -300,11 +308,15 @@ async def _form(request: Request) -> dict[str, str]:
             return {}
         if not isinstance(payload, dict):
             return {}
-        return {
-            key: value
-            for key, value in payload.items()
-            if isinstance(key, str) and isinstance(value, str)
-        }
+        parsed: dict[str, str] = {}
+        for key, value in payload.items():
+            if not isinstance(key, str):
+                continue
+            if isinstance(value, str):
+                parsed[key] = value
+            elif key == "anchor" and value is True:
+                parsed[key] = "true"
+        return parsed
     if "application/x-www-form-urlencoded" not in content_type:
         return {}
     try:
