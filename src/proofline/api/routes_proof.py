@@ -12,9 +12,10 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
+from proofline.api.json_api import verify_payload, wants_json
 from proofline.api.proof_page import (
     ProofPageError,
     ProofRow,
@@ -59,8 +60,8 @@ def register_proof_routes(
     def proof_json() -> list[ProofRow]:
         return _rows(bundles_dir)
 
-    @app.post("/api/demo/tamper", response_class=HTMLResponse)
-    async def demo_tamper(request: Request) -> HTMLResponse:
+    @app.post("/api/demo/tamper", response_model=None)
+    async def demo_tamper(request: Request) -> HTMLResponse | JSONResponse:
         if not tamper_enabled:
             return HTMLResponse("not found", status_code=404)
         report_id = await _report_id(request)
@@ -80,14 +81,16 @@ def register_proof_routes(
         finally:
             if owned is not None:
                 owned.close()
+        if wants_json(request):
+            return JSONResponse(verify_payload(result))
         return templates.TemplateResponse(
             request,
             "tamper.html",
             {"status": result.status, "steps": result.steps},
         )
 
-    @app.post("/api/proof/verify", response_class=HTMLResponse)
-    async def check_chain(request: Request) -> HTMLResponse:
+    @app.post("/api/proof/verify", response_model=None)
+    async def check_chain(request: Request) -> HTMLResponse | JSONResponse:
         report_id = await _report_id(request)
         if report_id is None:
             return HTMLResponse("not found", status_code=404)
@@ -101,6 +104,8 @@ def register_proof_routes(
         finally:
             if owned is not None:
                 owned.close()
+        if wants_json(request):
+            return JSONResponse(verify_payload(result))
         return templates.TemplateResponse(
             request,
             "tamper.html",

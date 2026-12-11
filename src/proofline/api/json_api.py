@@ -1,0 +1,192 @@
+"""JSON payloads for the Next.js app. HTML templates stay in place."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Any
+
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+from proofline.api.report_page import (
+    ATTRIBUTION_TEXT,
+    ATTRIBUTION_URL,
+    VERIFIED_SENTENCE,
+    ReportNotFound,
+    ReportPageError,
+    bound_line,
+    bundle_cluster,
+    find_bundle_path,
+    load_blocked,
+    load_report,
+    verify_command,
+)
+from proofline.coingecko.catalog import Catalog
+from proofline.paths import RECORDED_MINT
+from proofline.verifier.verify import VerifyResult
+
+
+def wants_json(request: Request) -> bool:
+    """True when the client asks for JSON and not HTML (HTMX keeps HTML)."""
+    accept = request.headers.get("accept", "").lower()
+    return "application/json" in accept and "text/html" not in accept
+
+
+def cors_origins() -> list[str]:
+    """Allowed browser origins. Default is local Next.js."""
+    raw = os.environ.get("PROOFLINE_CORS_ORIGINS", "http://localhost:3000")
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def meta_payload(*, tamper_enabled: bool) -> dict[str, Any]:
+    """Landing config. No secrets."""
+    return {
+        "recorded_id": "hand-built",
+        "recorded_mint": RECORDED_MINT,
+        "sentence": VERIFIED_SENTENCE,
+        "attribution_text": ATTRIBUTION_TEXT,
+        "attribution_url": ATTRIBUTION_URL,
+        "tamper_enabled": tamper_enabled,
+        "github": "https://github.com/drizzy765/proofline",
+    }
+
+
+def memo_payload(
+    report_id: str,
+    directory: Path,
+    catalog: Catalog,
+    *,
+    tamper_enabled: bool,
+) -> dict[str, Any]:
+    """One saved memo for the Next.js report page."""
+    report = load_report(report_id, directory, catalog)
+    path = find_bundle_path(report_id, directory)
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(document, dict):
+        raise ReportPageError("bundle is not an object")
+    cluster = bundle_cluster(document)
+    return {
+        "kind": "memo",
+        "sentence": VERIFIED_SENTENCE,
+        "attribution_text": ATTRIBUTION_TEXT,
+        "attribution_url": ATTRIBUTION_URL,
+        "tamper_enabled": tamper_enabled,
+        "share_path": f"/r/{report.report_id}",
+        "bundle_href": f"/r/{report.report_id}/bundle.json",
+        "verify_command": verify_command(path.name, cluster),
+        "report": report.model_dump(mode="json"),
+    }
+
+
+def report_json_response(
+    report_id: str,
+    directory: Path,
+    catalog: Catalog,
+    *,
+    tamper_enabled: bool,
+) -> JSONResponse:
+    """Memo, blocked, or missing JSON."""
+    try:
+        return JSONResponse(
+            memo_payload(report_id, directory, catalog, tamper_enabled=tamper_enabled)
+        )
+    except ReportNotFound:
+        try:
+            blocked = load_blocked(report_id, directory)
+        except ReportNotFound:
+            return JSONResponse(
+                {"kind": "missing", "error": "No report with that id."}, status_code=404
+            )
+        except ReportPageError:
+            return JSONResponse(
+                {"kind": "error", "error": "report cannot be shown"}, status_code=422
+            )
+        return JSONResponse(
+            {
+                "kind": "blocked",
+                "blocked": blocked.model_dump(mode="json"),
+                "attribution_text": ATTRIBUTION_TEXT,
+                "attribution_url": ATTRIBUTION_URL,
+            }
+        )
+    except ReportPageError:
+        return JSONResponse({"kind": "error", "error": "report cannot be shown"}, status_code=422)
+
+
+def receipt_json_response(
+    report_id: str,
+    line_id: str,
+    directory: Path,
+    catalog: Catalog,
+) -> JSONResponse:
+    """One bound line and its receipt."""
+    try:
+        report = load_report(report_id, directory, catalog)
+        line = bound_line(report, line_id)
+    except ReportNotFound:
+        return JSONResponse({"kind": "missing", "error": "receipt not found"}, status_code=404)
+    except ReportPageError:
+        return JSONResponse({"kind": "error", "error": "report cannot be shown"}, status_code=422)
+    return JSONResponse({"kind": "receipt", "line": line.model_dump(mode="json")})
+
+
+def freshness_payload(result: VerifyResult, created_at: str | None) -> dict[str, Any]:
+    """Refetch panel. Never a VERIFIED status."""
+    return {
+        "kind": "freshness",
+        "created_at": created_at,
+        "claims": [{"id": row.claim_id, "status": row.status} for row in result.freshness],
+        "note": (
+            "This check is not VERIFIED. Freshness is a separate refetch. "
+            "Public bundles carry excerpts, so each cited claim stays not_checked "
+            "and CoinGecko is not called."
+        ),
+    }
+
+
+def verify_payload(result: VerifyResult) -> dict[str, Any]:
+    """Check chain now or tamper. Status is the verifier status."""
+    return {
+        "status": result.status,
+        "steps": [step.model_dump(mode="json") for step in result.steps],
+    }
+
+
+def error_payload(message: str, status_code: int = 400) -> JSONResponse:
+    """Form or live-run failure."""
+    return JSONResponse({"kind": "error", "error": message}, status_code=status_code)
+
+
+def created_payload(*, kind: str, report_id: str) -> dict[str, Any]:
+    """JSON stand-in for the HTML 303 to /r/{id}."""
+    return {"kind": kind, "report_id": report_id, "share_path": f"/r/{report_id}"}
+
+
+def compare_payload(
+    left_id: str,
+    right_id: str,
+    directory: Path,
+    catalog: Catalog,
+    *,
+    tamper_enabled: bool,
+) -> JSONResponse:
+    """Two saved memos. Disk only."""
+    if left_id == "" or right_id == "":
+        return error_payload("compare needs two report ids")
+    if left_id == right_id:
+        return error_payload("compare needs two different reports")
+    left = report_json_response(left_id, directory, catalog, tamper_enabled=tamper_enabled)
+    if left.status_code != 200:
+        return left
+    right = report_json_response(right_id, directory, catalog, tamper_enabled=tamper_enabled)
+    if right.status_code != 200:
+        return right
+    return JSONResponse(
+        {
+            "kind": "compare",
+            "a": json.loads(left.body),
+            "b": json.loads(right.body),
+        }
+    )
