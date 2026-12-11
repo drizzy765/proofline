@@ -11,8 +11,10 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from proofline.api.json_api import cors_origin_regex, cors_origins
 from proofline.api.rate_limit import IpRateLimit
 from proofline.api.report_page import default_bundles_dir
 from proofline.api.routes_proof import register_proof_routes
@@ -36,6 +38,14 @@ def create_app(
         os.environ.get("PROOFLINE_JUDGE_PASSCODE", "") if judge_passcode is None else judge_passcode
     )
     app = FastAPI(title="Proofline")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins(),
+        allow_origin_regex=cors_origin_regex(),
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Accept", "Content-Type"],
+    )
     app.mount("/static", StaticFiles(directory=_STATIC), name="static")
 
     @app.get("/health")

@@ -1,0 +1,303 @@
+"""JSON API for the Next.js app. HTML routes stay unchanged."""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from proofline.api.app import create_app
+from proofline.api.report_page import VERIFIED_SENTENCE
+from proofline.paths import RECORDED_MINT
+from proofline.solana.rpc import RpcError
+
+_ROOT = Path(__file__).resolve().parents[1]
+_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_TX = _ROOT / "tests" / "fixtures" / "solana" / "mainnet-memo-tx.json"
+_JSON = {"Accept": "application/json"}
+
+
+class _Replay:
+    def __init__(self, result: object) -> None:
+        self._result = result
+        self.calls = 0
+
+    def call(self, method: str, params: list[object]) -> object:
+        self.calls += 1
+        if method != "getTransaction":
+            raise RpcError("rpc request failed")
+        return self._result
+
+
+def test_meta_is_json() -> None:
+    response = TestClient(create_app(_BUNDLE.parent, tamper_enabled=True)).get("/api/meta")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["recorded_id"] == "hand-built"
+    assert payload["recorded_mint"] == RECORDED_MINT
+    assert payload["sentence"] == VERIFIED_SENTENCE
+    assert payload["tamper_enabled"] is True
+    assert payload["attribution_url"] == "https://www.coingecko.com/en/api/"
+
+
+def test_report_json_has_lines_and_no_html() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).get("/api/reports/hand-built")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["kind"] == "memo"
+    assert payload["sentence"] == VERIFIED_SENTENCE
+    assert payload["share_path"] == "/r/hand-built"
+    assert payload["bundle_href"] == "/r/hand-built/bundle.json"
+    ids = [line["line_id"] for line in payload["report"]["lines"]]
+    assert ids == [
+        "price_usd",
+        "market_cap_usd",
+        "fdv_usd",
+        "pool_liquidity_usd",
+        "top_holder_concentration",
+        "security_flag",
+    ]
+    assert "<html" not in response.text.lower()
+
+
+def test_report_json_missing_is_404() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).get("/api/reports/no-such")
+    assert response.status_code == 404
+    assert response.json()["kind"] == "missing"
+
+
+def test_line_receipt_json() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).get("/api/reports/hand-built/lines/price_usd")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["kind"] == "receipt"
+    assert payload["line"]["line_id"] == "price_usd"
+    assert payload["line"]["receipt"]["endpoint_key"] == "onchain_token"
+    assert payload["line"]["receipt"]["field_path"] == "/data/attributes/price_usd"
+
+
+def test_freshness_json_is_not_verified() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).post(
+        "/api/reports/hand-built/freshness",
+        headers=_JSON,
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["kind"] == "freshness"
+    assert VERIFIED_SENTENCE not in response.text
+    assert all(row["status"] == "not_checked" for row in payload["claims"])
+
+
+def test_check_chain_json_is_verified() -> None:
+    tx = json.loads(_TX.read_text(encoding="utf-8"))
+    replay = _Replay(tx["transaction"])
+    client = TestClient(create_app(_BUNDLE.parent, rpc=replay))
+    response = client.post(
+        "/api/proof/verify",
+        json={"report_id": "hand-built"},
+        headers=_JSON,
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "VERIFIED"
+    assert [step["id"] for step in payload["steps"]] == ["V1", "V2", "V3", "V4", "V5"]
+    assert replay.calls == 1
+
+
+def test_tamper_json_is_tampered() -> None:
+    tx = json.loads(_TX.read_text(encoding="utf-8"))
+    replay = _Replay(tx["transaction"])
+    client = TestClient(create_app(_BUNDLE.parent, rpc=replay, tamper_enabled=True))
+    before = _BUNDLE.read_bytes()
+    response = client.post(
+        "/api/demo/tamper",
+        json={"report_id": "hand-built"},
+        headers=_JSON,
+    )
+    assert response.status_code == 200
+    assert response.json()["status"] == "TAMPERED"
+    assert _BUNDLE.read_bytes() == before
+
+
+def test_html_check_chain_still_returns_html() -> None:
+    tx = json.loads(_TX.read_text(encoding="utf-8"))
+    replay = _Replay(tx["transaction"])
+    response = TestClient(create_app(_BUNDLE.parent, rpc=replay)).post(
+        "/api/proof/verify",
+        json={"report_id": "hand-built"},
+    )
+    assert response.status_code == 200
+    assert "<p>VERIFIED</p>" in response.text
+
+
+def test_compare_two_saved_memos() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).get(
+        "/api/compare",
+        params={"a": "hand-built", "b": "hand-built"},
+    )
+    assert response.status_code == 400
+    other = None
+    for path in _BUNDLE.parent.glob("*.json"):
+        if path.name != "hand-built.json":
+            document = json.loads(path.read_text(encoding="utf-8"))
+            other = document.get("bundle_id")
+            if isinstance(other, str):
+                break
+    assert isinstance(other, str)
+    response = TestClient(create_app(_BUNDLE.parent)).get(
+        "/api/compare",
+        params={"a": "hand-built", "b": other},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["kind"] == "compare"
+    assert payload["a"]["kind"] == "memo"
+    assert payload["b"]["kind"] == "memo"
+    assert payload["a"]["report"]["report_id"] == "hand-built"
+    assert payload["b"]["report"]["report_id"] == other
+
+
+def test_create_report_json_replay(tmp_path: Path) -> None:
+    client = TestClient(create_app(tmp_path))
+    response = client.post(
+        "/api/reports",
+        json={"query": RECORDED_MINT, "mode": "replay"},
+        headers=_JSON,
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["kind"] == "memo"
+    assert isinstance(payload["report_id"], str)
+    assert payload["report_id"] != ""
+
+
+def test_create_report_json_empty_is_error() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).post(
+        "/api/reports",
+        json={"query": "", "mode": "replay"},
+        headers=_JSON,
+    )
+    assert response.status_code == 400
+    assert response.json()["kind"] == "error"
+
+
+def test_cors_allows_localhost() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).options(
+        "/api/meta",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers.get("access-control-allow-origin") == "http://localhost:3000"
+
+
+def test_live_json_without_passcode() -> None:
+    client = TestClient(create_app(_BUNDLE.parent, judge_passcode="secret"))
+    response = client.post(
+        "/api/reports",
+        json={"query": RECORDED_MINT, "mode": "live", "passcode": ""},
+        headers=_JSON,
+    )
+    assert response.status_code == 400
+    assert response.json()["kind"] == "error"
+    assert "passcode" in response.json()["error"]
+
+
+def test_cors_allows_vercel_preview() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).options(
+        "/api/meta",
+        headers={
+            "Origin": "https://proofline-abc123.vercel.app",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert response.status_code == 200
+    assert (
+        response.headers.get("access-control-allow-origin") == "https://proofline-abc123.vercel.app"
+    )
+
+
+def test_tamper_off_json_is_error() -> None:
+    response = TestClient(create_app(_BUNDLE.parent, tamper_enabled=False)).post(
+        "/api/demo/tamper",
+        json={"report_id": "hand-built"},
+        headers=_JSON,
+    )
+    assert response.status_code == 404
+    assert response.json()["kind"] == "error"
+
+
+def test_verify_missing_json_is_error() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).post(
+        "/api/proof/verify",
+        json={"report_id": "no-such"},
+        headers=_JSON,
+    )
+    assert response.status_code == 404
+    assert response.json()["kind"] == "error"
+
+
+def test_freshness_missing_json_is_error() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).post(
+        "/api/reports/no-such/freshness",
+        headers=_JSON,
+    )
+    assert response.status_code == 404
+    assert response.json()["kind"] == "error"
+
+
+def test_compare_blocked_is_error(tmp_path: Path) -> None:
+    shutil.copy(_BUNDLE, tmp_path / "hand-built.json")
+    (tmp_path / "blocked-1.json").write_text(
+        '{"blocked": true, "report_id": "blocked-1", "rule": "FW-01",'
+        ' "claim_id": "c1", "detail": "template contains a number",'
+        ' "claim_value": "9", "receipt_value": "8"}\n',
+        encoding="utf-8",
+    )
+    response = TestClient(create_app(tmp_path)).get(
+        "/api/compare",
+        params={"a": "hand-built", "b": "blocked-1"},
+        headers=_JSON,
+    )
+    assert response.status_code == 400
+    assert response.json()["kind"] == "error"
+
+
+def test_create_report_json_then_get(tmp_path: Path) -> None:
+    client = TestClient(create_app(tmp_path))
+    created = client.post(
+        "/api/reports",
+        json={"query": RECORDED_MINT, "mode": "replay"},
+        headers=_JSON,
+    )
+    assert created.status_code == 200
+    report_id = created.json()["report_id"]
+    fetched = client.get(f"/api/reports/{report_id}", headers=_JSON)
+    assert fetched.status_code == 200
+    assert fetched.json()["kind"] == "memo"
+    assert fetched.json()["report"]["report_id"] == report_id
+
+
+def test_create_report_json_mint_alias(tmp_path: Path) -> None:
+    response = TestClient(create_app(tmp_path)).post(
+        "/api/reports",
+        json={"mint": RECORDED_MINT, "mode": "replay"},
+        headers=_JSON,
+    )
+    assert response.status_code == 200
+    assert response.json()["kind"] == "memo"
+
+
+def test_create_report_rejects_anchor() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).post(
+        "/api/reports",
+        json={"query": RECORDED_MINT, "mode": "replay", "anchor": "true"},
+        headers=_JSON,
+    )
+    assert response.status_code == 400
+    assert response.json()["kind"] == "error"
+    assert "anchor" in response.json()["error"]

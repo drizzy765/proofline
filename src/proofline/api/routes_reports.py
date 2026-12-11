@@ -9,9 +9,20 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from proofline.api.json_api import (
+    compare_payload,
+    created_payload,
+    error_payload,
+    freshness_payload,
+    html_or_json,
+    meta_payload,
+    receipt_json_response,
+    report_json_response,
+    wants_json,
+)
 from proofline.api.rate_limit import IpRateLimit
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
@@ -46,6 +57,22 @@ def register_report_routes(
     catalog = load_catalog()
     templates = Jinja2Templates(directory=_TEMPLATES)
     limiter = rate_limit if rate_limit is not None else IpRateLimit()
+
+    @app.get("/api/meta")
+    def meta() -> dict[str, object]:
+        return meta_payload(tamper_enabled=tamper_enabled)
+
+    @app.get("/api/reports/{report_id}", response_model=None)
+    def report_json(report_id: str) -> JSONResponse:
+        return report_json_response(report_id, bundles_dir, catalog, tamper_enabled=tamper_enabled)
+
+    @app.get("/api/reports/{report_id}/lines/{line_id}", response_model=None)
+    def line_receipt_json(report_id: str, line_id: str) -> JSONResponse:
+        return receipt_json_response(report_id, line_id, bundles_dir, catalog)
+
+    @app.get("/api/compare", response_model=None)
+    def compare(a: str = "", b: str = "") -> JSONResponse:
+        return compare_payload(a, b, bundles_dir, catalog, tamper_enabled=tamper_enabled)
 
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request) -> HTMLResponse:
@@ -137,48 +164,69 @@ def register_report_routes(
             filename=path.name,
         )
 
-    @app.post("/api/reports/{report_id}/freshness", response_class=HTMLResponse)
-    def freshness_panel(request: Request, report_id: str) -> HTMLResponse:
+    @app.post("/api/reports/{report_id}/freshness", response_model=None)
+    def freshness_panel(request: Request, report_id: str) -> HTMLResponse | JSONResponse:
         try:
             path = find_bundle_path(report_id, bundles_dir)
             document = json.loads(path.read_text(encoding="utf-8"))
         except ReportNotFound:
-            return HTMLResponse("report not found", status_code=404)
+            return html_or_json(request, "report not found", 404)
         except (OSError, UnicodeError, json.JSONDecodeError, ReportPageError):
-            return HTMLResponse("report cannot be shown", status_code=422)
+            return html_or_json(request, "report cannot be shown", 422)
         if not isinstance(document, dict):
-            return HTMLResponse("report cannot be shown", status_code=422)
+            return html_or_json(request, "report cannot be shown", 422)
         result = verify_bundle(document, offline=True, refetch=True)
         report = document.get("report")
         created_at = report.get("created_at") if isinstance(report, dict) else None
+        created = created_at if isinstance(created_at, str) else None
+        if wants_json(request):
+            return JSONResponse(freshness_payload(result, created))
         return templates.TemplateResponse(
             request,
             "freshness.html",
             {
                 "freshness": result.freshness,
-                "created_at": created_at if isinstance(created_at, str) else None,
+                "created_at": created,
             },
         )
 
-    @app.post("/")
-    @app.post("/api/reports")
-    async def create_report(request: Request) -> HTMLResponse:
+    @app.post("/", response_model=None)
+    @app.post("/api/reports", response_model=None)
+    async def create_report(request: Request) -> HTMLResponse | JSONResponse | RedirectResponse:
         fields = await _form(request)
         query = fields.get("query", "").strip()
+        if query == "":
+            query = fields.get("mint", "").strip() or fields.get("ticker", "").strip()
         mode = fields.get("mode", "replay")
         passcode = fields.get("passcode", "")
+        json_out = wants_json(request)
+        anchor = fields.get("anchor", "").strip().lower()
+        if anchor not in {"", "false", "0", "no"}:
+            if json_out:
+                return error_payload("web never anchors")
+            return _home_error(request, templates, "web never anchors")
         if query == "":
+            if json_out:
+                return error_payload("mint or ticker is empty")
             return _home_error(request, templates, "mint or ticker is empty")
         if mode == "live":
             if not _passcode_ok(passcode, judge_passcode):
+                if json_out:
+                    return error_payload("live run needs the judge passcode")
                 return _home_error(request, templates, "live run needs the judge passcode")
             ip = request.client.host if request.client is not None else "unknown"
             if not limiter.allow(ip, time.time()):
+                if json_out:
+                    return error_payload("live run rate limit")
                 return _home_error(request, templates, "live run rate limit")
         elif mode != "replay":
+            if json_out:
+                return error_payload("mode is unknown")
             return _home_error(request, templates, "mode is unknown")
         kind = classify_query(query)
         if mode == "replay" and (kind != "solana_mint" or query != RECORDED_MINT):
+            if json_out:
+                return error_payload("replay only runs the recorded mint")
             return _home_error(
                 request,
                 templates,
@@ -194,10 +242,24 @@ def register_report_routes(
                 bundles_dir=bundles_dir,
             )
         except ReportError as exc:
+            if json_out:
+                return error_payload(str(exc))
             return _home_error(request, templates, str(exc))
         if outcome.kind in {"memo", "blocked"}:
+            if json_out:
+                return JSONResponse(created_payload(kind=outcome.kind, report_id=outcome.report_id))
             return RedirectResponse(url=f"/r/{outcome.report_id}", status_code=303)
         if outcome.kind == "ambiguous" and outcome.candidates is not None:
+            if json_out:
+                return JSONResponse(
+                    {
+                        "kind": "ambiguous",
+                        "candidates": [
+                            {"name": row.name, "symbol": row.symbol} for row in outcome.candidates
+                        ],
+                    },
+                    status_code=409,
+                )
             return templates.TemplateResponse(
                 request,
                 "ambiguous.html",
@@ -208,6 +270,8 @@ def register_report_routes(
                 },
                 status_code=409,
             )
+        if json_out:
+            return error_payload("unresolved")
         return _home_error(request, templates, "unresolved")
 
 
@@ -244,11 +308,15 @@ async def _form(request: Request) -> dict[str, str]:
             return {}
         if not isinstance(payload, dict):
             return {}
-        return {
-            key: value
-            for key, value in payload.items()
-            if isinstance(key, str) and isinstance(value, str)
-        }
+        parsed: dict[str, str] = {}
+        for key, value in payload.items():
+            if not isinstance(key, str):
+                continue
+            if isinstance(value, str):
+                parsed[key] = value
+            elif key == "anchor" and value is True:
+                parsed[key] = "true"
+        return parsed
     if "application/x-www-form-urlencoded" not in content_type:
         return {}
     try:

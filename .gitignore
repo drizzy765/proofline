@@ -23,3 +23,15 @@ build/
 
 # Bonus hold-out. Its hash file is committed only after a real seal.
 bench/cases/holdout.sealed.json
+
+# Next.js app in web/
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+web/.env*.local
+web/*.tsbuildinfo
+web/AGENTS.md
+
+# Playwright MCP local traces
+.playwright-mcp/

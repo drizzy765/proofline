@@ -1,0 +1,113 @@
+export type Meta = {
+  recorded_id: string;
+  recorded_mint: string;
+  sentence: string;
+  attribution_text: string;
+  attribution_url: string;
+  tamper_enabled: boolean;
+  github: string;
+};
+
+export type ReceiptDetail = {
+  receipt_id: string;
+  endpoint_key: string;
+  field_path: string;
+  unit: string;
+  subject_type: string;
+  subject_id: string;
+  as_of: string;
+  fetched_at: string;
+  value: string;
+};
+
+export type LineView = {
+  line_id: string;
+  label: string;
+  status: "bound" | "unavailable";
+  kind: "receipt" | "calc" | "entity" | "unavailable";
+  button_text: string;
+  receipt: ReceiptDetail | null;
+  fn: string | null;
+  fn_version: string | null;
+  inputs: ReceiptDetail[];
+};
+
+export type ReportView = {
+  report_id: string;
+  subject_id: string | null;
+  created_at: string;
+  lines: LineView[];
+};
+
+export type MemoPayload = {
+  kind: "memo";
+  sentence: string;
+  attribution_text: string;
+  attribution_url: string;
+  tamper_enabled: boolean;
+  share_path: string;
+  bundle_href: string;
+  verify_command: string;
+  report: ReportView;
+};
+
+export type BlockedPayload = {
+  kind: "blocked";
+  blocked: {
+    report_id: string;
+    rule: string;
+    claim_id: string | null;
+    detail: string;
+    claim_value: string | null;
+    receipt_value: string | null;
+  };
+  attribution_text: string;
+  attribution_url: string;
+};
+
+export type MissingPayload = { kind: "missing"; error: string };
+export type ErrorPayload = { kind: "error"; error: string };
+export type CreatedPayload = {
+  kind: "memo" | "blocked";
+  report_id: string;
+  share_path: string;
+};
+export type AmbiguousPayload = {
+  kind: "ambiguous";
+  candidates: { name: string; symbol: string }[];
+};
+
+export type ReportGet = MemoPayload | BlockedPayload | MissingPayload | ErrorPayload;
+
+export type ReceiptPayload = { kind: "receipt"; line: LineView };
+
+export type FreshnessPayload = {
+  kind: "freshness";
+  created_at: string | null;
+  claims: { id: string; status: string }[];
+  note: string;
+};
+
+export type Step = { id: string; status: string; detail: string };
+export type VerifyPayload = { status: string; steps: Step[] };
+
+export type ProofRow = {
+  report_id: string;
+  subject_id: string;
+  bundle_hash: string;
+  signature: string;
+  cluster: string;
+  explorer_url: string;
+  verify_command: string;
+};
+
+export type ComparePayload = {
+  kind: "compare";
+  a: MemoPayload;
+  b: MemoPayload;
+};
+
+export type CreateResult =
+  | CreatedPayload
+  | AmbiguousPayload
+  | ErrorPayload;
