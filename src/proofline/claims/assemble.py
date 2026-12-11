@@ -64,6 +64,7 @@ def assemble_recorded_memo(
     mint: str,
     run_id: str,
     plan: str = "analyst",
+    report_id: str = "hand-built",
 ) -> AssembledMemo:
     """Append one receipt per recorded call and return the six-line memo.
 
@@ -102,8 +103,41 @@ def assemble_recorded_memo(
         )
         stored[endpoint_key] = (receipt, body)
     recorded_at = _one_stamp(stamps)
-    memo = _memo(stored, catalog, mint=mint, run_id=run_id, recorded_at=recorded_at)
+    memo = memo_from_stored(
+        stored,
+        catalog,
+        mint=mint,
+        run_id=run_id,
+        recorded_at=recorded_at,
+        report_id=report_id,
+        model="hand-built",
+        provider="proofline",
+    )
     return AssembledMemo(memo=memo, recorded_at=recorded_at)
+
+
+def memo_from_stored(
+    stored: dict[str, tuple[Receipt, dict[str, object]]],
+    catalog: Catalog,
+    *,
+    mint: str,
+    run_id: str,
+    recorded_at: str,
+    report_id: str,
+    model: str = "assemble",
+    provider: str = "proofline",
+) -> Memo:
+    """Build the six-line memo from receipts already on the ledger."""
+    return _memo(
+        stored,
+        catalog,
+        mint=mint,
+        run_id=run_id,
+        recorded_at=recorded_at,
+        report_id=report_id,
+        model=model,
+        provider=provider,
+    )
 
 
 def _memo(
@@ -113,6 +147,9 @@ def _memo(
     mint: str,
     run_id: str,
     recorded_at: str,
+    report_id: str = "hand-built",
+    model: str = "hand-built",
+    provider: str = "proofline",
 ) -> Memo:
     token_receipt, token_body = stored["onchain_token"]
     pools_receipt, pools_body = stored["onchain_token_pools"]
@@ -137,13 +174,13 @@ def _memo(
     return Memo.model_validate(
         {
             "schema": "proofline.memo/v1",
-            "report_id": "hand-built",
+            "report_id": report_id,
             "run_id": run_id,
             "created_at": recorded_at,
             "input": {"kind": "solana_mint", "raw": mint},
             "resolution": {"status": "mint_given", "search_receipt_id": None, "candidates": []},
             "subject": mint_subject,
-            "model": {"name": "hand-built", "provider": "proofline"},
+            "model": {"name": model, "provider": provider},
             "lines": [
                 {"line_id": "price_usd", "status": "bound", "claim_id": "c1"},
                 {"line_id": "market_cap_usd", "status": "bound", "claim_id": "c2"},

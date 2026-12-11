@@ -42,6 +42,19 @@ class ReportPageError(Exception):
     """The bundle cannot be shown. The message has no claim values."""
 
 
+class BlockedView(BaseModel):
+    """A firewall block saved next to the bundles."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    report_id: str
+    rule: str
+    claim_id: str | None = None
+    detail: str
+    claim_value: str | None = None
+    receipt_value: str | None = None
+
+
 class ReceiptDetail(BaseModel):
     """One cited field. ``value`` is the unrounded claim string."""
 
@@ -98,6 +111,81 @@ def bound_line(report: ReportView, line_id: str) -> LineView:
     raise ReportNotFound(line_id)
 
 
+def load_blocked(report_id: str, directory: Path) -> BlockedView:
+    """Load a blocked file whose ``report_id`` matches."""
+    if not directory.is_dir():
+        raise ReportNotFound(report_id)
+    found: dict[str, object] | None = None
+    for path in sorted(directory.glob("*.json")):
+        try:
+            parsed = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            raise ReportPageError("bundle file is not JSON") from None
+        if not isinstance(parsed, dict) or parsed.get("blocked") is not True:
+            continue
+        if parsed.get("report_id") != report_id:
+            continue
+        if found is not None:
+            raise ReportPageError("more than one bundle uses this report id")
+        found = parsed
+    if found is None:
+        raise ReportNotFound(report_id)
+    rule = found.get("rule")
+    detail = found.get("detail")
+    if not isinstance(rule, str) or not isinstance(detail, str):
+        raise ReportPageError("block is incomplete")
+    claim_id = found.get("claim_id")
+    claim_value = found.get("claim_value")
+    receipt_value = found.get("receipt_value")
+    return BlockedView(
+        report_id=report_id,
+        rule=rule,
+        claim_id=claim_id if isinstance(claim_id, str) else None,
+        detail=detail,
+        claim_value=claim_value if isinstance(claim_value, str) else None,
+        receipt_value=receipt_value if isinstance(receipt_value, str) else None,
+    )
+
+
+def find_bundle_path(report_id: str, directory: Path) -> Path:
+    """Return the JSON file whose ``bundle_id`` is ``report_id``.
+
+    Raises ``ReportNotFound`` when no file matches. Raises ``ReportPageError``
+    when a file is not JSON or more than one file matches.
+    """
+    if not directory.is_dir():
+        raise ReportNotFound(report_id)
+    found: Path | None = None
+    for path in sorted(directory.glob("*.json")):
+        try:
+            parsed = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            raise ReportPageError("bundle file is not JSON") from None
+        if not isinstance(parsed, dict) or parsed.get("bundle_id") != report_id:
+            continue
+        if found is not None:
+            raise ReportPageError("more than one bundle uses this report id")
+        found = path
+    if found is None:
+        raise ReportNotFound(report_id)
+    return found
+
+
+def verify_command(filename: str, cluster: str) -> str:
+    """CLI a judge can copy. ``filename`` is the basename under examples/bundles."""
+    return f"proofline verify examples/bundles/{filename} --cluster {cluster}"
+
+
+def bundle_cluster(document: dict[str, object]) -> str:
+    """Cluster on the anchor, or mainnet-beta when the file is unanchored."""
+    anchor = document.get("anchor")
+    if isinstance(anchor, dict):
+        cluster = anchor.get("cluster")
+        if isinstance(cluster, str) and cluster != "":
+            return cluster
+    return "mainnet-beta"
+
+
 def load_report(report_id: str, directory: Path, catalog: Catalog | None = None) -> ReportView:
     """Load the bundle whose ``bundle_id`` is ``report_id``.
 
@@ -129,22 +217,11 @@ def view_document(document: object, catalog: Catalog) -> ReportView:
 
 
 def _read_bundle(report_id: str, directory: Path) -> dict[str, object]:
-    if not directory.is_dir():
-        raise ReportNotFound(report_id)
-    found: dict[str, object] | None = None
-    for path in sorted(directory.glob("*.json")):
-        try:
-            parsed = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, json.JSONDecodeError):
-            raise ReportPageError("bundle file is not JSON") from None
-        if not isinstance(parsed, dict) or parsed.get("bundle_id") != report_id:
-            continue
-        if found is not None:
-            raise ReportPageError("more than one bundle uses this report id")
-        found = parsed
-    if found is None:
-        raise ReportNotFound(report_id)
-    return found
+    path = find_bundle_path(report_id, directory)
+    parsed = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(parsed, dict):
+        raise ReportPageError("bundle is not an object")
+    return parsed
 
 
 def _line(

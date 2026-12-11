@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Anchored memos</title>
+  <script src="/static/htmx.min.js"></script>
   <style>
     :root { color: #1a1a1a; background: #f6f5f2; }
     body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
@@ -16,19 +17,25 @@
     dt { font-weight: 650; }
     dd { margin: 0; overflow-wrap: anywhere; }
     code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
-    a:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+    button { font: inherit; color: inherit; background: #fff; border: 1px solid #1a1a1a; padding: 0.35rem 0.6rem; cursor: pointer; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
     footer { margin-top: 2rem; }
   </style>
 </head>
 <body>
   <main>
     <h1>Anchored memos</h1>
+    <p>Share <code id="share-path">/proof</code>
+      <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('share-path').textContent)">Copy</button>
+    </p>
     {% if rows %}
     {% for row in rows %}
     <article>
       <h2>{{ row.report_id }}</h2>
       <p class="mint">{{ row.subject_id }}</p>
       <dl>
+        <dt>Memo</dt>
+        <dd><a href="/r/{{ row.report_id }}">/r/{{ row.report_id }}</a></dd>
         <dt>Bundle hash</dt>
         <dd>{{ row.bundle_hash }}</dd>
         <dt>Signature</dt>
@@ -39,7 +46,14 @@
         <dd><a href="{{ row.explorer_url }}">View the memo transaction</a></dd>
         <dt>Verify</dt>
         <dd><code>{{ row.verify_command }}</code></dd>
+        <dt>Download</dt>
+        <dd><a href="/r/{{ row.report_id }}/bundle.json">Download bundle</a></dd>
       </dl>
+      <form hx-post="/api/proof/verify" hx-target="#chain-{{ row.report_id }}" hx-swap="innerHTML">
+        <input type="hidden" name="report_id" value="{{ row.report_id }}">
+        <button type="submit">Check chain now</button>
+      </form>
+      <section id="chain-{{ row.report_id }}" aria-live="polite"></section>
     </article>
     {% endfor %}
     {% else %}

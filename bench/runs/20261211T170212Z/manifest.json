@@ -1,0 +1,12 @@
+{
+  "run_id": "20261211T170212Z",
+  "files": {
+    "cases.jsonl": "bbe4b9d9f23ed81c11332f57e7e5ea580488f203c58dfdd8e1b36410e078160e",
+    "demo-baseline.jsonl": "e9e9d7fc84e74461787be2a5bbf8fead958335aa7a00e6d2910386acb18028af",
+    "demo-proofline.jsonl": "378d09b05c443bc3f98244253185c9e50524adfb81f1862cbb35494ca5318f9c",
+    "replay.json": "949d015873163dbce137793aceca4aa708c9b8b9ff3efc0a57bb2f1899da0c72",
+    "tampered.json": "f9e7d2c6b483c765654780f199d2c4d84fae835e5b0fb9cc30990df8c882e10f",
+    "manifest.json": "6826f6f87fda2c68dc89d035563fb1a647397f722823051880652f923f87fa67"
+  },
+  "case_count": 4
+}

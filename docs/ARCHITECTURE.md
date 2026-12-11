@@ -76,7 +76,7 @@ Migrations are plain SQL files applied at start-up. No ORM is required (use `sql
 
 ## 5. Web UI (FastAPI + Jinja2 + HTMX)
 
-Local only. There is no hosted demo in this submission.
+Hosted on Render as one FastAPI process (`proofline serve`). Optional Vercel landing is static and links at the Render app. There is no separate frontend codebase.
 
 - **Report page** `/r/{id}`: the fixed lines, in order. Every number is a button that opens a side panel with the claim binding, the receipt (endpoint, time, hash), the cited excerpt, and the firewall verdict for that claim. Unavailable lines show exactly `not available from CoinGecko`. The VERIFIED sentence from section 2 is on the page.
 - **Tamper demo:** a control edits a copy of the bundle by one digit. The UI calls the verifier and shows the failing step. The stored bundle is unchanged.
@@ -91,12 +91,12 @@ A dedicated low-balance wallet, separate from any personal wallet. Devnet airdro
 
 ## 7. What a judge runs
 
-- Clone, create a venv, install, and run `proofline verify` on the mainnet bundle in `examples/bundles/`. No CoinGecko key and no wallet.
-- `proofline serve` for the report page and `/proof` on `http://127.0.0.1:8000`.
+- Open the Render URL (or local `proofline serve`) and use **Replay recorded data** / **Open the recorded Bonk memo**. No CoinGecko key.
+- Clone, create a venv, install, and run `proofline verify` on a mainnet bundle in `examples/bundles/`. No CoinGecko key and no wallet.
 - After the Analyst key expires (31 Dec 2026), generating a new memo needs the user's own key. The saved bundle still verifies without one.
 
 ## 8. Not in this architecture
 
-Proofline's own MCP server, Guard / `check_swap`, wallet connect, portfolio reports, Telegram briefs, charts, a hosted demo, an attack-gallery UI, extra calculators, a third benchmark model, and an open-ended question agent. Designs that should survive are in `DECISIONS.md` under Later / v2.
+Guard / `check_swap`, wallet connect, portfolio reports, Telegram briefs, charts, extra calculators, a third benchmark model, an open-ended question agent, and a Vercel React rewrite of the memo UI. Hosted Render app, `proofline mcp`, and the D-24 judge UX are in this submission. Designs that should survive are in `DECISIONS.md` under Later / v2.
 
 Bittensor v2 reuses the core and adds `verifier/quorum.py`. See `BUILD_PLAN.md`.

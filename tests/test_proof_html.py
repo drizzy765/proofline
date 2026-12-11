@@ -40,11 +40,12 @@ def test_proof_json_signature_matches_the_bundle_file() -> None:
     response = TestClient(create_app(_BUNDLE.parent)).get("/api/proof")
     assert response.status_code == 200
     payload = response.json()
-    assert len(payload) == 1
-    assert payload[0]["signature"] == document["anchor"]["signature"]
-    assert payload[0]["bundle_hash"] == document["bundle_hash"]
-    assert payload[0]["cluster"] == "mainnet-beta"
-    assert payload[0]["verify_command"] == (
+    assert len(payload) >= 1
+    row = next(item for item in payload if item["report_id"] == document["bundle_id"])
+    assert row["signature"] == document["anchor"]["signature"]
+    assert row["bundle_hash"] == document["bundle_hash"]
+    assert row["cluster"] == "mainnet-beta"
+    assert row["verify_command"] == (
         "proofline verify examples/bundles/hand-built.json --cluster mainnet-beta"
     )
 

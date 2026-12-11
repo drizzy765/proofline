@@ -1,0 +1,568 @@
+{
+  "schema": "proofline.bundle/v1",
+  "bundle_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
+  "created_at": "2026-12-11T17:01:54Z",
+  "report": {
+    "schema": "proofline.memo/v1",
+    "report_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
+    "run_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
+    "created_at": "2026-12-11T17:01:54Z",
+    "input": {
+      "kind": "solana_mint",
+      "raw": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+    },
+    "resolution": {
+      "status": "mint_given",
+      "search_receipt_id": null,
+      "candidates": []
+    },
+    "subject": {
+      "type": "solana_mint",
+      "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+    },
+    "model": {
+      "name": "assemble",
+      "provider": "proofline"
+    },
+    "lines": [
+      {
+        "line_id": "price_usd",
+        "status": "bound",
+        "claim_id": "c1",
+        "entity_id": null
+      },
+      {
+        "line_id": "market_cap_usd",
+        "status": "bound",
+        "claim_id": "c2",
+        "entity_id": null
+      },
+      {
+        "line_id": "fdv_usd",
+        "status": "bound",
+        "claim_id": "c3",
+        "entity_id": null
+      },
+      {
+        "line_id": "pool_liquidity_usd",
+        "status": "bound",
+        "claim_id": "c4",
+        "entity_id": null
+      },
+      {
+        "line_id": "top_holder_concentration",
+        "status": "bound",
+        "claim_id": "c5",
+        "entity_id": null
+      },
+      {
+        "line_id": "security_flag",
+        "status": "bound",
+        "claim_id": null,
+        "entity_id": "e1"
+      }
+    ],
+    "claims": [
+      {
+        "claim_id": "c1",
+        "metric": "price_usd",
+        "value": "0.1140227809",
+        "unit": "usd",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T17:01:54Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:1",
+          "field_path": "/data/attributes/price_usd"
+        }
+      },
+      {
+        "claim_id": "c2",
+        "metric": "market_cap_usd",
+        "value": "113900365.144105",
+        "unit": "usd",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T17:01:54Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:1",
+          "field_path": "/data/attributes/market_cap_usd"
+        }
+      },
+      {
+        "claim_id": "c3",
+        "metric": "fdv_usd",
+        "value": "113890084.206231",
+        "unit": "usd",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T17:01:54Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:1",
+          "field_path": "/data/attributes/fdv_usd"
+        }
+      },
+      {
+        "claim_id": "c4",
+        "metric": "pool_liquidity_usd",
+        "value": "3230641.6226",
+        "unit": "usd",
+        "subject": {
+          "type": "solana_pool",
+          "id": "EP2ib6dYdEeqD8MfE2ezHCxX3kP3K2eLKkirfPm5eyMx"
+        },
+        "as_of": "2026-12-11T17:01:54Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:2",
+          "field_path": "/data/0/attributes/reserve_in_usd"
+        }
+      },
+      {
+        "claim_id": "h1",
+        "metric": "holder_share_pct",
+        "value": "17.6092",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/0/percentage"
+        }
+      },
+      {
+        "claim_id": "h2",
+        "metric": "holder_share_pct",
+        "value": "10.9229",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/1/percentage"
+        }
+      },
+      {
+        "claim_id": "h3",
+        "metric": "holder_share_pct",
+        "value": "4.0047",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/2/percentage"
+        }
+      },
+      {
+        "claim_id": "h4",
+        "metric": "holder_share_pct",
+        "value": "2.3036",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/3/percentage"
+        }
+      },
+      {
+        "claim_id": "h5",
+        "metric": "holder_share_pct",
+        "value": "2.2172",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/4/percentage"
+        }
+      },
+      {
+        "claim_id": "h6",
+        "metric": "holder_share_pct",
+        "value": "1.7431",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/5/percentage"
+        }
+      },
+      {
+        "claim_id": "h7",
+        "metric": "holder_share_pct",
+        "value": "1.7069",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/6/percentage"
+        }
+      },
+      {
+        "claim_id": "h8",
+        "metric": "holder_share_pct",
+        "value": "1.5863",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/7/percentage"
+        }
+      },
+      {
+        "claim_id": "h9",
+        "metric": "holder_share_pct",
+        "value": "1.4137",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/8/percentage"
+        }
+      },
+      {
+        "claim_id": "h10",
+        "metric": "holder_share_pct",
+        "value": "1.3938",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+          "field_path": "/data/attributes/holders/9/percentage"
+        }
+      },
+      {
+        "claim_id": "c5",
+        "metric": "top_n_share_pct",
+        "value": "44.9014",
+        "unit": "percent",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "as_of": "2026-12-11T16:59:58.982Z",
+        "binding": {
+          "kind": "calc",
+          "fn": "top_n_share",
+          "fn_version": "v1",
+          "inputs": [
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "h7",
+            "h8",
+            "h9",
+            "h10"
+          ],
+          "roles": [
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share",
+            "share"
+          ],
+          "n": 10
+        }
+      }
+    ],
+    "entities": [
+      {
+        "entity_id": "e1",
+        "name": "unknown",
+        "subject": {
+          "type": "solana_mint",
+          "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+        },
+        "binding": {
+          "kind": "receipt",
+          "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:4",
+          "field_path": "/data/attributes/is_honeypot"
+        }
+      }
+    ],
+    "unavailable": []
+  },
+  "receipts": [
+    {
+      "run_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
+      "source": "rest",
+      "endpoint_key": "search",
+      "method": "GET",
+      "url_path": "/search",
+      "params": {
+        "query": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+      },
+      "subject": {
+        "type": "solana_mint",
+        "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-11T17:01:54Z",
+      "latency_ms": 1204,
+      "http_status": 200,
+      "response_sha256": "638b55fa2207f8670b5c36cad23d326f8e4e7a5e71db7d1b64e2b7dbaff17b98",
+      "response_bytes": 73,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:0",
+      "seq": 0,
+      "prev_hash": "b12fdf95428bd975755f18b697a96291fa85071c5ce344255db5b2ab204c3e14",
+      "entry_hash": "88104a93171f27f5e35db07cc5d05c318a99d3e70097d0e818f9b5ce0dfb8c8b",
+      "excerpts": []
+    },
+    {
+      "run_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
+      "source": "rest",
+      "endpoint_key": "onchain_token",
+      "method": "GET",
+      "url_path": "/onchain/networks/solana/tokens/EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "params": {},
+      "subject": {
+        "type": "solana_mint",
+        "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-11T17:01:54Z",
+      "latency_ms": 1385,
+      "http_status": 200,
+      "response_sha256": "81f0936e0eed804d17d9936ffb58661ac0fe26cc2073709a7b13220d4a7d1cab",
+      "response_bytes": 943,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:1",
+      "seq": 1,
+      "prev_hash": "88104a93171f27f5e35db07cc5d05c318a99d3e70097d0e818f9b5ce0dfb8c8b",
+      "entry_hash": "6f99bcf77b66ec98b19718520e00772534e39451b5514a7efd90c468589ea3f5",
+      "excerpts": [
+        {
+          "path": "/data/attributes/price_usd",
+          "value": "0.1140227809"
+        },
+        {
+          "path": "/data/attributes/market_cap_usd",
+          "value": "113900365.144105"
+        },
+        {
+          "path": "/data/attributes/fdv_usd",
+          "value": "113890084.206231"
+        }
+      ]
+    },
+    {
+      "run_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
+      "source": "rest",
+      "endpoint_key": "onchain_token_pools",
+      "method": "GET",
+      "url_path": "/onchain/networks/solana/tokens/EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm/pools",
+      "params": {},
+      "subject": {
+        "type": "solana_mint",
+        "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-11T17:01:54Z",
+      "latency_ms": 1319,
+      "http_status": 200,
+      "response_sha256": "49734b49d78362126b7c6e152d8d3b4a6387ef768a039d8c99ae2dcc259f53fa",
+      "response_bytes": 31607,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:2",
+      "seq": 2,
+      "prev_hash": "6f99bcf77b66ec98b19718520e00772534e39451b5514a7efd90c468589ea3f5",
+      "entry_hash": "d6a29a10f8be5bf8b52c0ca1537b642e237f755a336fda0dbe959d5ee064b108",
+      "excerpts": [
+        {
+          "path": "/data/0/attributes/reserve_in_usd",
+          "value": "3230641.6226"
+        }
+      ]
+    },
+    {
+      "run_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
+      "source": "rest",
+      "endpoint_key": "onchain_top_holders",
+      "method": "GET",
+      "url_path": "/onchain/networks/solana/tokens/EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm/top_holders",
+      "params": {},
+      "subject": {
+        "type": "solana_mint",
+        "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-11T17:01:54Z",
+      "latency_ms": 1121,
+      "http_status": 200,
+      "response_sha256": "b9bd4e77c3e1a563525bafecbc2f9a35bb80e9dea56a4e38a1490c8105156b91",
+      "response_bytes": 1684,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:3",
+      "seq": 3,
+      "prev_hash": "d6a29a10f8be5bf8b52c0ca1537b642e237f755a336fda0dbe959d5ee064b108",
+      "entry_hash": "8801d6ab3f30831b6000493cd1f9adedee6bbe16829668b7945a6e0e4d71837a",
+      "excerpts": [
+        {
+          "path": "/data/attributes/holders/0/percentage",
+          "value": "17.6092"
+        },
+        {
+          "path": "/data/attributes/holders/1/percentage",
+          "value": "10.9229"
+        },
+        {
+          "path": "/data/attributes/holders/2/percentage",
+          "value": "4.0047"
+        },
+        {
+          "path": "/data/attributes/holders/3/percentage",
+          "value": "2.3036"
+        },
+        {
+          "path": "/data/attributes/holders/4/percentage",
+          "value": "2.2172"
+        },
+        {
+          "path": "/data/attributes/holders/5/percentage",
+          "value": "1.7431"
+        },
+        {
+          "path": "/data/attributes/holders/6/percentage",
+          "value": "1.7069"
+        },
+        {
+          "path": "/data/attributes/holders/7/percentage",
+          "value": "1.5863"
+        },
+        {
+          "path": "/data/attributes/holders/8/percentage",
+          "value": "1.4137"
+        },
+        {
+          "path": "/data/attributes/holders/9/percentage",
+          "value": "1.3938"
+        }
+      ]
+    },
+    {
+      "run_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
+      "source": "rest",
+      "endpoint_key": "onchain_token_info",
+      "method": "GET",
+      "url_path": "/onchain/networks/solana/tokens/EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm/info",
+      "params": {},
+      "subject": {
+        "type": "solana_mint",
+        "id": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+      },
+      "plan": "analyst",
+      "fetched_at": "2026-12-11T17:01:54Z",
+      "latency_ms": 1125,
+      "http_status": 200,
+      "response_sha256": "06f6e3cc92fcafd9e3192acacf66f64d26412008b1ef3eb98964f45cb6215151",
+      "response_bytes": 4098,
+      "provider_timestamp": null,
+      "error": null,
+      "schema": "proofline.receipt/v1",
+      "receipt_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507:4",
+      "seq": 4,
+      "prev_hash": "8801d6ab3f30831b6000493cd1f9adedee6bbe16829668b7945a6e0e4d71837a",
+      "entry_hash": "049712475ec03931de7027992f8dc187fd39205daff2ea11499a74cc102f520e",
+      "excerpts": [
+        {
+          "path": "/data/attributes/is_honeypot",
+          "value": "unknown"
+        }
+      ]
+    }
+  ],
+  "chain": {
+    "run_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
+    "first_seq": 0,
+    "last_seq": 4,
+    "head_hash": "049712475ec03931de7027992f8dc187fd39205daff2ea11499a74cc102f520e"
+  },
+  "catalog_sha256": "0e6a8c1ab35922aacef5bff0d103c98af0e36777f8028e7fdfeabe8d35eb5e14",
+  "tolerances_sha256": "e332c1e639ca074bc3105182d0a46357c71880dc06292144875a04d04a8adfdb",
+  "software": {
+    "name": "proofline",
+    "version": "0.1.0",
+    "git_commit": "63f65d23630d8a4daead421f2c0b57fb1fe858ac"
+  },
+  "bundle_hash": "b74b0ff33613ca5b787b195410c87302efb6baa59a4948967994ce67b8008773",
+  "anchor": {
+    "cluster": "mainnet-beta",
+    "signature": "dVE6rjdrbv1KvGaCCmcr6X3PbtavxmpzKdBP5q2GSdA9gFqKAGLy78Q86kDchnmwERp1ZCmwhp8k3xv4Ge9yY5i",
+    "slot": 480278776,
+    "block_time": 1797008523,
+    "signer": "GdCnP3gKKrymijKTnww99RNJQvUb7UHdPYDPnporcgrY"
+  }
+}

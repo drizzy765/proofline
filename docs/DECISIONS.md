@@ -5,7 +5,7 @@ Format: ID, decision, why, alternatives, status. Status: `proposed` (default, ch
 | ID | Decision | Why | Alternatives | Status |
 |---|---|---|---|---|
 | D-01 | **Language**: Python 3.11 | fast to build, strong typing with pydantic, `Decimal`, good Solana/MCP SDKs, Timi's existing tooling | TypeScript (better UI story, weaker Decimal) | proposed |
-| D-02 | **API/UI**: FastAPI + Jinja2 + HTMX, server-rendered | one runtime, no build chain, quick click-to-receipt panels, free to host | Next.js UI (nicer polish, more setup, second runtime) | proposed |
+| D-02 | **API/UI**: FastAPI + Jinja2 + HTMX, server-rendered, one process | click-to-receipt and tamper are same-origin HTML fragments. A Vercel React app plus a Render JSON API is a v2 rewrite | Next.js on Vercel + Render API (two deploys, CORS, missed 14 Dec) | accepted |
 | D-03 | **HTTP**: `httpx` (async); **models**: pydantic v2 | standard, easy to mock with `respx` | `requests`, dataclasses | proposed |
 | D-04 | **Solana**: `solders` plus a small `httpx` JSON-RPC client; Memo program for anchoring. The PyPI `solana` package is not used on this path | Python-native, no on-chain program to write or audit; Memo is simple and verifiable by anyone | custom Anchor program (more "Solana use", much more risk in the days left); SPL attestation; `solana-py` | proposed |
 | D-05 | **Storage**: SQLite with append-only triggers | zero-ops, file-based, ships with Python | Postgres, plain JSONL files | proposed |
@@ -16,17 +16,18 @@ Format: ID, decision, why, alternatives, status. Status: `proposed` (default, ch
 | D-10 | **Typed claims + system rendering**: the model never writes numbers in prose | closes the prose loophole; makes FW-01 mechanical | post-hoc extraction of numbers from free text | proposed |
 | D-11 | **LLM access**: any OpenAI-compatible endpoint via `LLM_BASE_URL`/`LLM_MODEL` | model-agnostic; the benchmark models are swappable | provider SDKs | proposed |
 | D-12 | **Benchmark models**: 2, names TBD | the third model is cut from Long Tail. Pick two and record exact ids if the bonus benchmark runs | 3 models | open |
-| D-13 | **Proofline MCP server**: not in the Long Tail submission. If it is built later, use the official Python MCP SDK, stdio first | the memo path has to be real first. A server for other agents is a v2 bonus after that path is verified | build it during Long Tail | accepted for Long Tail; deferred |
+| D-13 | **Proofline MCP server**: `proofline mcp` stdio in `src/proofline/mcp.py` (not `mcp_server/`). Tools: `generate_verified_memo`, `verify_bundle`, `get_receipt` | owner asked for it on 2026-12-11 after mainnet `VERIFIED` existed | skip until v2 | accepted |
 | D-14 | **CoinGecko transport**: CoinGecko MCP is the preferred runtime source. REST is the fallback. Both write the same receipts. The Docs MCP is how the coding agent confirms fields before they are coded | the listing points builders at the CoinGecko MCP, and the receipts still exist either way | REST-only; MCP-only with no REST fallback | accepted |
 | D-15 | **Keys**: Demo key first, Analyst key later via env; header auth only (MCP auth stays inside the CoinGecko client) | the Analyst key may arrive late; never block on it | | proposed |
-| D-16 | **Cluster**: devnet first, then mainnet-beta for the one published demo bundle | the judge check has to read a real mainnet memo. One bundle is enough | devnet only; several mainnet reports before the first one works | proposed |
+| D-16 | **Cluster**: mainnet-beta for published demo reports. Three anchored memos: Bonk, SLERF, dogwifhat | judges can read more than one long-tail mint | one bundle only; devnet only | accepted |
 | D-17 | **Tests**: `pytest`, offline by default, `live` marker; `ruff`, `mypy` | | | proposed |
-| D-18 | **Hosting**: local-only for Long Tail. Judges run from the README. `/proof` is the local page | a free host can sleep and can lose the SQLite file. The hosted demo is cut | Render or another free host serving pre-generated bundles | accepted for Long Tail |
+| D-18 | **Hosting**: Render serves the whole FastAPI app (`render.yaml`, `proofline serve`). Bundles in `examples/bundles/` survive restarts. Live web runs need `PROOFLINE_JUDGE_PASSCODE` and are rate-limited. Mainnet anchoring is CLI-only. Optional Vercel page is a static landing that links to Render, GitHub, and the video. It is not a second frontend | judges need one live URL; the memo UI is already one process | Vercel SPA + Render API; local-only | accepted |
 | D-19 | **Guard / `check_swap`**: not in the Long Tail submission | the submission is the memo. Guard is Later / v2 | ship Guard as the backup product | accepted for Long Tail; deferred |
 | D-20 | **Dependency/versions** are unpinned in the starter `pyproject.toml` | pin after first green run | | proposed |
 | D-21 | **Benchmark**: bonus, only after the judge path works. Keep 10 sealed cases. Do not lead the demo with mutation tests. Two models. Report the completion count beside the grounding rate | a self-authored mutation table is a weak demo. The required pair is one live memo and one baseline that states a number the receipt does not contain | 40-case table as the hero; 3 models | accepted |
 | D-22 | **Licence**: MIT | listing requires a public repo; permissive | | accepted |
 | D-23 | **Long Tail scope is a Solana token due-diligence memo** with the fixed lines in `docs/SPEC.md` section 4. See the note below | a person can paste a mint and get one memo. The earlier "trust layer for any question" does not fit the days before the 11 Dec video | open-ended Q&A; one of the other listing prompts; Guard as the submission | accepted |
+| D-24 | **Judge and user UX** accepted 2026-12-11. Long Tail: `/health`; home one-click recorded Bonk memo; copyable `/r/{id}` and `/proof` links; download bundle on the memo page; `/proof` "Check chain now" (read-only V5); README passcode note for organizers; ambiguous-ticker page (candidates, no figures); refetch/freshness as a separate control, never mixed with `VERIFIED`. v2: report history, compare two mints, watchlist. Still cut: Guard, wallet, portfolio, Telegram, charts, extra calculators | owner accepted the recommended list after the Vercel/Render discussion | skip UX polish; rewrite as a SPA | accepted |
 
 ## D-23 note (2026-12-05)
 
@@ -42,7 +43,7 @@ An input that parses as a Solana pubkey is a mint. Anything else is a ticker. Th
 
 ## Later / v2 (Bittensor)
 
-Cut from the Long Tail submission on 2026-12-05. Kept here so the designs are not lost. Do not build them while the memo path is unfinished. The Proofline MCP server is a v2 bonus only after that path is verified (`proofline verify` has printed `VERIFIED` on a real mainnet bundle).
+Cut from the Long Tail submission on 2026-12-05, except the 2026-12-11 owner override: hosted judge web app, `proofline mcp`, extra mainnet memos, attack-gallery runs, and `proofline bench`. Keep Guard, wallet connect, portfolio, Telegram, a third model, charts, extra calculators, and open-ended Q&A out of this submission.
 
 Bittensor Track 3 work stays as in `BUILD_PLAN.md`: a verifier quorum over distinct subnets, a fresh comparison if a benchmark is run, and a README that says what is new. Ask the organizers about reuse before relying on it (`SUBMISSION.md` section 7).
 
@@ -56,9 +57,9 @@ Bittensor Track 3 work stays as in `BUILD_PLAN.md`: a verifier quorum over disti
 
 **Charts.** No chart on the report page.
 
-**Large attack-gallery UI.** No gallery site. The demo is one baseline number the receipt does not contain, one Proofline block that names the rule, and the one-digit tamper. Logged runs can still be linked from the README when they exist.
+**Large attack-gallery UI.** No separate gallery site. The README attack table links captured runs (demo-pair FW-14, one-digit tamper, ticker stop, firewall tests). Do not build a second product around the gallery.
 
-**Hosted demo.** No public host for Long Tail. Local `proofline serve` and `proofline verify` are the judge path.
+**Hosted demo.** Owner override 2026-12-11, refined the same day: Render hosts the whole FastAPI+HTMX app. Optional Vercel landing only (static). Live web runs need `PROOFLINE_JUDGE_PASSCODE` and are rate-limited. Mainnet anchoring stays CLI-only. Judge/user extras are D-24.
 
 **Extra calculators.** Not in the Long Tail registry:
 
@@ -71,7 +72,7 @@ Bittensor Track 3 work stays as in `BUILD_PLAN.md`: a verifier quorum over disti
 
 **Open-ended "ask anything" agent.** The Long Tail runner accepts a mint or a ticker and emits the fixed memo. It does not accept a free-form question.
 
-**Proofline MCP server** (stdio, official Python SDK), after the memo path is verified:
+**Proofline MCP server** shipped for Long Tail on 2026-12-11 as `src/proofline/mcp.py` (`proofline mcp`, stdio) with `generate_verified_memo`, `verify_bundle`, and `get_receipt`. Do not create `src/proofline/mcp_server/`. The earlier v2 tool list below is design notes only:
 
 | Tool | Input | Output |
 |---|---|---|
@@ -119,7 +120,7 @@ Checked [CoinGecko MCP tools](https://docs.coingecko.com/ai-integration/mcp-tool
 | `onchain_top_holders` | `onchain.networks.tokens.topHolders.get()` |
 | `onchain_token_info` | `onchain.networks.tokens.info.get()` |
 
-`src/proofline/coingecko/mcp_client.py` stays an unimplemented stub. The `mcp` package is not installed. No live MCP call was made.
+`PreferMcpThenRest` in `src/proofline/coingecko/mcp_client.py` tries CoinGecko MCP `execute` first and falls back to REST. The API key stays in the request header. It is never an `execute` argument. Offline tests inject the MCP sender.
 
 ## Attribution (2026-12-07)
 
@@ -148,3 +149,7 @@ The control edits a copy. It flips one digit in the first receipt-bound claim wh
 - 2026-12-09: The offline memo runner uses `MAX_ATTEMPTS = 3`. The CoinGecko search schema read on this day has no Solana mint on a coin (`id`, `name`, `api_symbol`, `symbol`, `market_cap_rank`, `thumb`, `large`), so a ticker returns `ambiguous` or `unresolved` and does not call the model. A ticker search receipt uses subject `{type: coingecko_id, id: search}` because a ticker is not a subject and the memo subject stays null. No live model call was made.
 - 2026-12-10: `/proof` lists the anchored memo, the Explorer link, and the verify command. The tamper flag is `PROOFLINE_ENABLE_TAMPER_DEMO`. The on-screen failure is V5 against the saved mainnet transaction. The stored bundle is not edited. The README scaffold banner stays.
 - 2026-12-10: Demo pair logs are `logs/demo/proofline.jsonl` and `logs/demo/baseline.jsonl`. Model `openai/gpt-oss-120b`. The text sent to the model keeps each pool row's address and reserve and drops the other pool fields. The stored receipts stay the full recorded bodies. The proofline log is a firewall block. No new CoinGecko call and no new memo transaction were made.
+- 2026-12-11: Screenshots from the local server are `docs/media/report-receipt.png`, `docs/media/tamper-mismatch.png`, and `docs/media/proof-explorer.png`. The tamper shot is `TAMPERED` at V5 with detail `memo mismatch`, from a read of the existing mainnet memo. `examples/bundles/hand-built.json` was not edited.
+- 2026-12-11: Owner overrode D-13 and D-18. CLI `report`/`tamper`/`verify`/`mcp`/`bench` and the home page shipped. Two new mainnet Memo txs: SLERF `5A6b9f9fZB7dK8AN93VdiaZMfUDKZENwiGA4a8m1ia4jKBJyczo2q5VXXvxTCHKCpdz7hYaF1w85Pt8c6X3PiUrR` slot `480278641`; dogwifhat `dVE6rjdrbv1KvGaCCmcr6X3PbtavxmpzKdBP5q2GSdA9gFqKAGLy78Q86kDchnmwERp1ZCmwhp8k3xv4Ge9yY5i` slot `480278776`. Both printed `VERIFIED` on read-back. Bench run `bench/runs/20261211T170212Z`. Render URL and YouTube demo remain unset.
+- 2026-12-11: Owner merged PR #11 (`edaea16` on `origin/main`). Winning-version commit `4b1b5d6` is still local on `demo-pair` and is not on `origin/main`. Owner accepted D-02 (keep one FastAPI process), D-18 (Render for the app, optional Vercel landing only), and D-24 (judge/user UX list). CLI roles logged: judge runs `verify` with no keys; analyst runs `report` then `--anchor`; agents use `proofline mcp`. No more Solana txs unless asked.
+- 2026-12-11: Owner approved L0–L4. Local `demo-pair` merged `origin/main` at `4859d37` (ort, no force). L1 and L4 shipped: `GET /health`; home link `/r/hand-built`; copyable share paths; download bundle; Check chain now (`POST /api/proof/verify`, read-only); Check freshness (`POST /api/reports/{id}/freshness`) stays a separate control and reports `not_checked` because public bundles have excerpts and `--refetch` does not call CoinGecko; ambiguous ticker is HTTP 409 with names and symbols only. Pushed as `02930c3`. PR #12. Render URL still unset. No Solana tx sent.

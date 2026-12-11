@@ -1,13 +1,18 @@
-"""Report page routes. A mint or ticker is not accepted here."""
+"""Report page routes, the home form, and replay/live memo creation."""
 
 from __future__ import annotations
 
+import hmac
+import json
+import time
 from pathlib import Path
+from urllib.parse import parse_qs
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from proofline.api.rate_limit import IpRateLimit
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -15,32 +20,80 @@ from proofline.api.report_page import (
     ReportNotFound,
     ReportPageError,
     bound_line,
+    bundle_cluster,
+    find_bundle_path,
+    load_blocked,
     load_report,
+    verify_command,
 )
 from proofline.coingecko.catalog import load_catalog
+from proofline.paths import RECORDED_MINT
+from proofline.report_run import ReportError, classify_query, run_report
+from proofline.verifier.verify import verify as verify_bundle
 
 _TEMPLATES = Path(__file__).resolve().parent / "templates"
 
 
 def register_report_routes(
-    app: FastAPI, bundles_dir: Path, *, tamper_enabled: bool = False
+    app: FastAPI,
+    bundles_dir: Path,
+    *,
+    tamper_enabled: bool = False,
+    judge_passcode: str = "",
+    rate_limit: IpRateLimit | None = None,
 ) -> None:
-    """Add ``GET /r/{id}`` and the receipt fragment. Neither route calls out."""
+    """Add home, ``GET /r/{id}``, receipt fragments, and POST /api/reports."""
     catalog = load_catalog()
     templates = Jinja2Templates(directory=_TEMPLATES)
+    limiter = rate_limit if rate_limit is not None else IpRateLimit()
+
+    @app.get("/", response_class=HTMLResponse)
+    def home(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request,
+            "home.html",
+            {
+                "attribution_text": ATTRIBUTION_TEXT,
+                "attribution_url": ATTRIBUTION_URL,
+                "error": None,
+                "recorded_href": "/r/hand-built",
+            },
+        )
 
     @app.get("/r/{report_id}", response_class=HTMLResponse)
     def report_page(request: Request, report_id: str) -> HTMLResponse:
         try:
             report = load_report(report_id, bundles_dir, catalog)
         except ReportNotFound:
+            try:
+                blocked = load_blocked(report_id, bundles_dir)
+            except ReportNotFound:
+                return templates.TemplateResponse(
+                    request,
+                    "missing.html",
+                    status_code=404,
+                )
+            except ReportPageError:
+                return HTMLResponse("report cannot be shown", status_code=422)
             return templates.TemplateResponse(
                 request,
-                "missing.html",
-                status_code=404,
+                "blocked.html",
+                {
+                    "blocked": blocked,
+                    "attribution_text": ATTRIBUTION_TEXT,
+                    "attribution_url": ATTRIBUTION_URL,
+                },
             )
         except ReportPageError:
             return HTMLResponse("report cannot be shown", status_code=422)
+        try:
+            path = find_bundle_path(report_id, bundles_dir)
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError, ReportNotFound, ReportPageError):
+            return HTMLResponse("report cannot be shown", status_code=422)
+        if not isinstance(document, dict):
+            return HTMLResponse("report cannot be shown", status_code=422)
+        cluster = bundle_cluster(document)
         return templates.TemplateResponse(
             request,
             "report.html",
@@ -50,6 +103,8 @@ def register_report_routes(
                 "attribution_text": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
                 "tamper_enabled": tamper_enabled,
+                "share_path": f"/r/{report.report_id}",
+                "verify_command": verify_command(path.name, cluster),
             },
         )
 
@@ -67,3 +122,138 @@ def register_report_routes(
             "receipt.html",
             {"line": line},
         )
+
+    @app.get("/r/{report_id}/bundle.json", response_model=None)
+    def download_bundle(report_id: str) -> FileResponse | HTMLResponse:
+        try:
+            path = find_bundle_path(report_id, bundles_dir)
+        except ReportNotFound:
+            return HTMLResponse("bundle not found", status_code=404)
+        except ReportPageError:
+            return HTMLResponse("report cannot be shown", status_code=422)
+        return FileResponse(
+            path,
+            media_type="application/json",
+            filename=path.name,
+        )
+
+    @app.post("/api/reports/{report_id}/freshness", response_class=HTMLResponse)
+    def freshness_panel(request: Request, report_id: str) -> HTMLResponse:
+        try:
+            path = find_bundle_path(report_id, bundles_dir)
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except ReportNotFound:
+            return HTMLResponse("report not found", status_code=404)
+        except (OSError, UnicodeError, json.JSONDecodeError, ReportPageError):
+            return HTMLResponse("report cannot be shown", status_code=422)
+        if not isinstance(document, dict):
+            return HTMLResponse("report cannot be shown", status_code=422)
+        result = verify_bundle(document, offline=True, refetch=True)
+        report = document.get("report")
+        created_at = report.get("created_at") if isinstance(report, dict) else None
+        return templates.TemplateResponse(
+            request,
+            "freshness.html",
+            {
+                "freshness": result.freshness,
+                "created_at": created_at if isinstance(created_at, str) else None,
+            },
+        )
+
+    @app.post("/")
+    @app.post("/api/reports")
+    async def create_report(request: Request) -> HTMLResponse:
+        fields = await _form(request)
+        query = fields.get("query", "").strip()
+        mode = fields.get("mode", "replay")
+        passcode = fields.get("passcode", "")
+        if query == "":
+            return _home_error(request, templates, "mint or ticker is empty")
+        if mode == "live":
+            if not _passcode_ok(passcode, judge_passcode):
+                return _home_error(request, templates, "live run needs the judge passcode")
+            ip = request.client.host if request.client is not None else "unknown"
+            if not limiter.allow(ip, time.time()):
+                return _home_error(request, templates, "live run rate limit")
+        elif mode != "replay":
+            return _home_error(request, templates, "mode is unknown")
+        kind = classify_query(query)
+        if mode == "replay" and (kind != "solana_mint" or query != RECORDED_MINT):
+            return _home_error(
+                request,
+                templates,
+                "replay only runs the recorded mint",
+            )
+        try:
+            outcome = run_report(
+                query,
+                kind=kind,
+                replay=mode == "replay",
+                out=None,
+                do_anchor=False,
+                bundles_dir=bundles_dir,
+            )
+        except ReportError as exc:
+            return _home_error(request, templates, str(exc))
+        if outcome.kind in {"memo", "blocked"}:
+            return RedirectResponse(url=f"/r/{outcome.report_id}", status_code=303)
+        if outcome.kind == "ambiguous" and outcome.candidates is not None:
+            return templates.TemplateResponse(
+                request,
+                "ambiguous.html",
+                {
+                    "candidates": outcome.candidates,
+                    "attribution_text": ATTRIBUTION_TEXT,
+                    "attribution_url": ATTRIBUTION_URL,
+                },
+                status_code=409,
+            )
+        return _home_error(request, templates, "unresolved")
+
+
+def _home_error(request: Request, templates: Jinja2Templates, message: str) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request,
+        "home.html",
+        {
+            "attribution_text": ATTRIBUTION_TEXT,
+            "attribution_url": ATTRIBUTION_URL,
+            "error": message,
+            "recorded_href": "/r/hand-built",
+        },
+        status_code=400,
+    )
+
+
+def _passcode_ok(provided: str, expected: str) -> bool:
+    if expected == "":
+        return False
+    return hmac.compare_digest(provided.encode("utf-8"), expected.encode("utf-8"))
+
+
+async def _form(request: Request) -> dict[str, str]:
+    content_type = request.headers.get("content-type", "")
+    try:
+        raw = await request.body()
+    except (UnicodeError, ValueError):
+        return {}
+    if "application/json" in content_type:
+        try:
+            payload = json.loads(raw)
+        except (json.JSONDecodeError, UnicodeError, ValueError):
+            return {}
+        if not isinstance(payload, dict):
+            return {}
+        return {
+            key: value
+            for key, value in payload.items()
+            if isinstance(key, str) and isinstance(value, str)
+        }
+    if "application/x-www-form-urlencoded" not in content_type:
+        return {}
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeError:
+        return {}
+    parsed = parse_qs(text, keep_blank_values=True)
+    return {key: values[0] for key, values in parsed.items() if len(values) == 1}

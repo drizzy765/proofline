@@ -1,0 +1,13 @@
+<section>
+  <p>This check is not VERIFIED. Freshness is a separate refetch. Public bundles carry excerpts, so each cited claim stays not_checked and CoinGecko is not called.</p>
+  {% if created_at %}
+  <p>Recorded {{ created_at }}</p>
+  {% endif %}
+  {% if freshness %}
+  <ul>
+    {% for item in freshness %}
+    <li>{{ item.claim_id }} {{ item.status }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>

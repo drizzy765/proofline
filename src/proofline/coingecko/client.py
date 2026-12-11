@@ -19,7 +19,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Protocol
+from typing import Literal, Protocol
 from urllib.parse import quote
 
 from proofline.canonical import CanonicalError, canonical_json, loads, sha256_hex
@@ -188,9 +188,13 @@ def call(
         latency_ms = max(0, int((time.perf_counter() - started) * 1000))
         parsed, error = _interpret_body(result)
         body = canonical_json(parsed)
+        source: Literal["mcp", "rest"] = "rest"
+        tagged = getattr(transport, "last_source", None) if transport is not None else None
+        if tagged in ("mcp", "rest"):
+            source = tagged
         draft = ReceiptDraft(
             run_id=run_id,
-            source="rest",
+            source=source,
             endpoint_key=endpoint_key,
             method="GET",
             url_path=result.url_path,

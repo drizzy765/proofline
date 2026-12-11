@@ -26,7 +26,7 @@ class _Replay:
 
 def test_examples_bundle_matches_the_recorded_mainnet_tx() -> None:
     found = sorted((_ROOT / "examples" / "bundles").glob("*.json"))
-    assert [path.name for path in found] == ["hand-built.json"]
+    assert _BUNDLE in found
     document = json.loads(_BUNDLE.read_text(encoding="utf-8"))
     tx = json.loads(_TX.read_text(encoding="utf-8"))
     assert document["bundle_hash"] == tx["bundle_hash"]

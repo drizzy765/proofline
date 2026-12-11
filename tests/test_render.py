@@ -118,6 +118,12 @@ def test_rounding_and_tokens() -> None:
     assert format_value("1234567.50", "tokens") == "1,234,567.5"
 
 
+def test_sub_dollar_usd_uses_four_significant_figures() -> None:
+    assert format_value("0.001234", "usd") == "0.001234"
+    assert format_value("0.99", "usd") == "0.9900"
+    assert format_value("1", "usd") == "1.00"
+
+
 def test_missing_placeholder_target_raises() -> None:
     payload = _memo().model_dump(mode="json", by_alias=True)
     payload["lines"][0]["claim_id"] = "c9"

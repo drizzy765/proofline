@@ -1,0 +1,4 @@
+{"case_id": "OK-replay", "system": "proofline", "kind": "recorded_replay", "verdict": "memo", "report_id": "01a2660e-226d-7775-9c98-dbf0c47341c7"}
+{"case_id": "DEMO-proofline", "system": "proofline", "kind": "live_model", "verdict": "blocked", "rule": "FW-14", "log": "demo-proofline.jsonl"}
+{"case_id": "DEMO-baseline", "system": "baseline", "kind": "live_model", "verdict": "text", "rule": null, "log": "demo-baseline.jsonl"}
+{"case_id": "TMP-digit", "system": "proofline", "kind": "mutation", "verdict": "UNVERIFIED", "log": "tampered.json"}

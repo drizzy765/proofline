@@ -86,6 +86,27 @@ def register_proof_routes(
             {"status": result.status, "steps": result.steps},
         )
 
+    @app.post("/api/proof/verify", response_class=HTMLResponse)
+    async def check_chain(request: Request) -> HTMLResponse:
+        report_id = await _report_id(request)
+        if report_id is None:
+            return HTMLResponse("not found", status_code=404)
+        try:
+            document = load_document(report_id, bundles_dir)
+        except ProofPageError:
+            return HTMLResponse("not found", status_code=404)
+        client, owned = _open_rpc(document, rpc)
+        try:
+            result = verify(document, client)
+        finally:
+            if owned is not None:
+                owned.close()
+        return templates.TemplateResponse(
+            request,
+            "tamper.html",
+            {"status": result.status, "steps": result.steps},
+        )
+
 
 def _rows(bundles_dir: Path) -> list[ProofRow]:
     try:

@@ -37,7 +37,7 @@ def test_flag_off_has_no_button_and_does_not_call_the_rpc() -> None:
     client = TestClient(create_app(_BUNDLE.parent, rpc=replay, tamper_enabled=False))
     page = client.get("/r/hand-built")
     assert page.status_code == 200
-    assert "Tamper one digit" not in page.text
+    assert "Change one digit" not in page.text
     assert "/api/demo/tamper" not in page.text
     response = client.post("/api/demo/tamper", json={"report_id": "hand-built"})
     assert response.status_code == 404
