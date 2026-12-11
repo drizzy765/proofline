@@ -82,6 +82,8 @@ def _format_usd(number: Decimal) -> str:
     for scale, suffix in _SCALES:
         if magnitude >= scale:
             return sign + _two_decimals(magnitude / scale) + suffix
+    if magnitude > 0 and magnitude < 1:
+        return sign + _significant_figures(magnitude, 4)
     return sign + _two_decimals(magnitude)
 
 
@@ -105,6 +107,15 @@ def _format_tokens(number: Decimal) -> str:
 def _two_decimals(number: Decimal) -> str:
     quantized = number.quantize(_CENTS, rounding=ROUND_HALF_EVEN)
     return f"{quantized:.2f}"
+
+
+def _significant_figures(number: Decimal, digits: int) -> str:
+    if number == 0:
+        return "0.00"
+    shift = digits - 1 - number.adjusted()
+    quantum = Decimal(1).scaleb(-shift)
+    quantized = number.quantize(quantum, rounding=ROUND_HALF_EVEN)
+    return format(quantized, "f")
 
 
 def claim_placeholder(claim: Claim) -> str:

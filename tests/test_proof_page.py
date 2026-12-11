@@ -16,8 +16,8 @@ _BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
 def test_hand_built_row_matches_the_bundle_file() -> None:
     document = json.loads(_BUNDLE.read_text(encoding="utf-8"))
     rows = proof_rows(_BUNDLE.parent)
-    assert len(rows) == 1
-    row = rows[0]
+    assert len(rows) >= 1
+    row = next(item for item in rows if item.report_id == document["bundle_id"])
     assert row.report_id == document["bundle_id"]
     assert row.subject_id == document["report"]["subject"]["id"]
     assert row.bundle_hash == document["bundle_hash"]

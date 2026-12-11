@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blocked memo</title>
+  <style>
+    :root { color: #1a1a1a; background: #f6f5f2; }
+    body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 1rem; }
+    dl { display: grid; grid-template-columns: 9rem 1fr; gap: 0.35rem 0.75rem; margin: 0 0 1.5rem; }
+    dt { font-weight: 650; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+    footer { margin-top: 2rem; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Blocked</h1>
+    <dl>
+      <dt>Rule</dt>
+      <dd>{{ blocked.rule }}</dd>
+      <dt>Rejected claim</dt>
+      <dd>{{ blocked.claim_id or "none" }}{% if blocked.claim_value %} — {{ blocked.claim_value }}{% endif %}</dd>
+      <dt>Receipt value</dt>
+      <dd>{{ blocked.receipt_value or blocked.detail }}</dd>
+    </dl>
+    <p><a href="/">New memo</a></p>
+    <footer>
+      <a href="{{ attribution_url }}">{{ attribution_text }}</a>
+    </footer>
+  </main>
+</body>
+</html>

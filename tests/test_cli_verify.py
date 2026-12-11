@@ -22,7 +22,8 @@ def test_offline_prints_unverified(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("COINGECKO_API_KEY", "test-key-not-real")
     result = _RUNNER.invoke(app, ["verify", str(_file(tmp_path)), "--offline"])
     assert result.exit_code == 2
-    assert result.stdout.strip() == "UNVERIFIED"
+    assert result.stdout.strip().splitlines()[-1] == "UNVERIFIED"
+    assert "[ok]" in result.stdout
     assert "test-key-not-real" not in result.stdout
 
 
@@ -54,7 +55,7 @@ def test_rpc_option_overrides_the_cluster_url(tmp_path: Path, monkeypatch) -> No
     )
     assert seen["url"] == "http://127.0.0.1:9"
     assert result.exit_code == 2
-    assert result.stdout.strip() == "UNVERIFIED"
+    assert result.stdout.strip().splitlines()[-1] == "UNVERIFIED"
 
 
 def test_devnet_cluster_uses_the_public_devnet_url(tmp_path: Path, monkeypatch) -> None:
@@ -74,6 +75,15 @@ def test_devnet_cluster_uses_the_public_devnet_url(tmp_path: Path, monkeypatch) 
     result = _RUNNER.invoke(app, ["verify", str(_file(tmp_path)), "--cluster", "devnet"])
     assert seen["url"] == DEVNET_RPC
     assert result.exit_code == 2
+    assert result.stdout.strip().splitlines()[-1] == "UNVERIFIED"
+
+
+def test_forward_slash_path_opens_the_bundle(tmp_path: Path) -> None:
+    path = _file(tmp_path)
+    posix = path.as_posix()
+    result = _RUNNER.invoke(app, ["verify", posix, "--offline"])
+    assert result.exit_code == 2
+    assert result.stdout.strip().splitlines()[-1] == "UNVERIFIED"
 
 
 def test_import_does_not_read_env(monkeypatch, tmp_path: Path) -> None:

@@ -25,6 +25,8 @@ class Blocked(BaseModel):
     rule: str
     claim_id: str | None = None
     detail: str
+    claim_value: str | None = None
+    receipt_value: str | None = None
 
 
 class Ambiguous(BaseModel):

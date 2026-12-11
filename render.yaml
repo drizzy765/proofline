@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: proofline
+    runtime: python
+    buildCommand: pip install -e .
+    startCommand: proofline serve --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: PROOFLINE_ENABLE_TAMPER_DEMO
+        value: "true"
+      - key: PROOFLINE_JUDGE_PASSCODE
+        sync: false
+      - key: COINGECKO_API_KEY
+        sync: false
+      - key: COINGECKO_PLAN
+        sync: false

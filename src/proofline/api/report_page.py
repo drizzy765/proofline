@@ -42,6 +42,19 @@ class ReportPageError(Exception):
     """The bundle cannot be shown. The message has no claim values."""
 
 
+class BlockedView(BaseModel):
+    """A firewall block saved next to the bundles."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    report_id: str
+    rule: str
+    claim_id: str | None = None
+    detail: str
+    claim_value: str | None = None
+    receipt_value: str | None = None
+
+
 class ReceiptDetail(BaseModel):
     """One cited field. ``value`` is the unrounded claim string."""
 
@@ -96,6 +109,42 @@ def bound_line(report: ReportView, line_id: str) -> LineView:
         if line.line_id == line_id and line.status == "bound":
             return line
     raise ReportNotFound(line_id)
+
+
+def load_blocked(report_id: str, directory: Path) -> BlockedView:
+    """Load a blocked file whose ``report_id`` matches."""
+    if not directory.is_dir():
+        raise ReportNotFound(report_id)
+    found: dict[str, object] | None = None
+    for path in sorted(directory.glob("*.json")):
+        try:
+            parsed = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            raise ReportPageError("bundle file is not JSON") from None
+        if not isinstance(parsed, dict) or parsed.get("blocked") is not True:
+            continue
+        if parsed.get("report_id") != report_id:
+            continue
+        if found is not None:
+            raise ReportPageError("more than one bundle uses this report id")
+        found = parsed
+    if found is None:
+        raise ReportNotFound(report_id)
+    rule = found.get("rule")
+    detail = found.get("detail")
+    if not isinstance(rule, str) or not isinstance(detail, str):
+        raise ReportPageError("block is incomplete")
+    claim_id = found.get("claim_id")
+    claim_value = found.get("claim_value")
+    receipt_value = found.get("receipt_value")
+    return BlockedView(
+        report_id=report_id,
+        rule=rule,
+        claim_id=claim_id if isinstance(claim_id, str) else None,
+        detail=detail,
+        claim_value=claim_value if isinstance(claim_value, str) else None,
+        receipt_value=receipt_value if isinstance(receipt_value, str) else None,
+    )
 
 
 def load_report(report_id: str, directory: Path, catalog: Catalog | None = None) -> ReportView:

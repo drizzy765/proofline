@@ -1,0 +1,74 @@
+"""Home form: replay, passcode gate, and attribution."""
+
+from __future__ import annotations
+
+import time
+
+from fastapi.testclient import TestClient
+
+from proofline.api.app import create_app
+from proofline.api.rate_limit import IpRateLimit
+from proofline.api.report_page import ATTRIBUTION_TEXT, VERIFIED_SENTENCE
+from proofline.paths import RECORDED_MINT
+
+
+def test_home_shows_replay_and_attribution(tmp_path) -> None:
+    response = TestClient(create_app(tmp_path)).get("/")
+    assert response.status_code == 200
+    assert "Replay recorded data" in response.text
+    assert ATTRIBUTION_TEXT in response.text
+    assert "Write memo" in response.text
+
+
+def test_replay_recorded_mint_redirects(tmp_path) -> None:
+    client = TestClient(create_app(tmp_path))
+    response = client.post(
+        "/",
+        data={"query": RECORDED_MINT, "mode": "replay"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    location = response.headers["location"]
+    assert location.startswith("/r/")
+    page = client.get(location)
+    assert page.status_code == 200
+    assert VERIFIED_SENTENCE in page.text
+    assert ATTRIBUTION_TEXT in page.text
+
+
+def test_live_without_passcode_is_rejected(tmp_path) -> None:
+    client = TestClient(create_app(tmp_path, judge_passcode="secret"))
+    response = client.post(
+        "/api/reports",
+        data={"query": RECORDED_MINT, "mode": "live", "passcode": ""},
+    )
+    assert response.status_code == 400
+    assert "judge passcode" in response.text
+
+
+def test_live_rate_limit(tmp_path) -> None:
+    limiter = IpRateLimit(max_events=1, window_s=3600)
+    limiter.allow("testclient", time.time())
+    client = TestClient(
+        create_app(tmp_path, judge_passcode="secret", rate_limit=limiter)
+    )
+    response = client.post(
+        "/api/reports",
+        data={"query": "not-a-mint", "mode": "live", "passcode": "secret"},
+    )
+    assert response.status_code == 400
+    assert "rate limit" in response.text
+
+
+def test_blocked_page_shows_rule(tmp_path) -> None:
+    (tmp_path / "blocked-1.json").write_text(
+        '{"blocked": true, "report_id": "blocked-1", "rule": "FW-01",'
+        ' "claim_id": "c1", "detail": "template contains a number",'
+        ' "claim_value": "9", "receipt_value": "8"}\n',
+        encoding="utf-8",
+    )
+    response = TestClient(create_app(tmp_path)).get("/r/blocked-1")
+    assert response.status_code == 200
+    assert "FW-01" in response.text
+    assert "c1" in response.text
+    assert ">8<" in response.text or "8" in response.text

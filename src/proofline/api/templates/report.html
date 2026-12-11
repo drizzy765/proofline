@@ -58,7 +58,7 @@
     {% if tamper_enabled %}
     <form hx-post="/api/demo/tamper" hx-target="#tamper" hx-swap="innerHTML">
       <input type="hidden" name="report_id" value="{{ report.report_id }}">
-      <button type="submit">Tamper one digit</button>
+      <button type="submit">Change one digit</button>
     </form>
     <section id="tamper" aria-live="polite"></section>
     {% endif %}

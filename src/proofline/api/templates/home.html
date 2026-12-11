@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proofline</title>
+  <style>
+    :root { color: #1a1a1a; background: #f6f5f2; }
+    body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 0.5rem; }
+    p { margin: 0 0 1rem; }
+    fieldset { border: 1px solid #1a1a1a; margin: 0 0 1rem; padding: 0.75rem 1rem; }
+    legend { font-weight: 650; padding: 0 0.35rem; }
+    label { display: block; margin: 0.4rem 0; }
+    input[type="text"], input[type="password"] {
+      font: inherit; width: 100%; max-width: 36rem; box-sizing: border-box;
+      border: 1px solid #1a1a1a; padding: 0.4rem 0.5rem; background: #fff;
+    }
+    button { font: inherit; color: inherit; background: #fff; border: 1px solid #1a1a1a; padding: 0.4rem 0.75rem; cursor: pointer; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+    .error { margin: 0 0 1rem; }
+    nav { margin: 0 0 1.5rem; }
+    footer { margin-top: 2rem; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/proof">Anchored memos</a>
+    </nav>
+    <h1>Proofline</h1>
+    <p>Paste a Solana mint or a ticker. Replay uses recorded CoinGecko receipts and needs no key. Live runs need the judge passcode. Mainnet anchoring stays on the CLI.</p>
+    {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="/">
+      <label for="query">Solana mint or ticker</label>
+      <input id="query" name="query" type="text" required autocomplete="off" spellcheck="false">
+      <fieldset>
+        <legend>Mode</legend>
+        <label><input type="radio" name="mode" value="replay" checked> Replay recorded data</label>
+        <label><input type="radio" name="mode" value="live"> Live CoinGecko run</label>
+      </fieldset>
+      <label for="passcode">Judge passcode (live only)</label>
+      <input id="passcode" name="passcode" type="password" autocomplete="off">
+      <p><button type="submit">Write memo</button></p>
+    </form>
+    <footer>
+      <a href="{{ attribution_url }}">{{ attribution_text }}</a>
+    </footer>
+  </main>
+</body>
+</html>
