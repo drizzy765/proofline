@@ -2,7 +2,7 @@
 
 Source: the Long Tail listing, https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data/ (read 5 Dec 2026). Only items stated on that page are listed as requirements. Items marked **(check)** are things the page did not fully specify; confirm them on the page or with the sponsor. Re-read the listing before submitting; it can change.
 
-The submitted product is the Solana token due-diligence memo in `docs/DECISIONS.md` D-23. Judges use the Render live app (replay, no keys) and can still clone and run `proofline verify`. The public URL stays `TBD after real run` until Render exists.
+The submitted product is the Solana token due-diligence memo in `docs/DECISIONS.md` D-23. Judges use the Render live app (replay, no keys) and can still clone and run `proofline verify`. The public URL is https://proofline-55q3.onrender.com.
 
 ## 1. Key dates (WAT unless noted)
 
@@ -22,7 +22,7 @@ The submitted product is the Solana token due-diligence memo in `docs/DECISIONS.
 
 ## 2. What to submit (from the listing)
 
-- [ ] A link to the **live app or demo**. Render hosts `proofline serve`. Replay needs no CoinGecko key. Put the real `*.onrender.com` URL in the README only after it exists.
+- [x] A link to the **live app or demo**. https://proofline-55q3.onrender.com. Replay needs no CoinGecko key.
 - [ ] A **public GitHub repo**.
 - [ ] A **demo video of up to 3 minutes** (YouTube, Loom or X), viewable by anyone with the link. Finished 11 Dec.
 - [ ] A **README** containing:

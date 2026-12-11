@@ -129,7 +129,7 @@ User (still Long Tail):
 
 **v2 (do not build now):** report history, compare two mints, watchlist / alerts, wallet, portfolio, Guard, Telegram, charts, extra calculators.
 
-**Owner-owed, do not fabricate:** Render login and public URL; `PROOFLINE_JUDGE_PASSCODE` on Render; YouTube/Loom demo URL.
+**Owner-owed, do not fabricate:** YouTube/Loom demo URL. Render is https://proofline-55q3.onrender.com. Set `PROOFLINE_ENABLE_TAMPER_DEMO=true` on that service so Change one digit appears.
 
 **Live judge host progress (owner approved 2026-12-11).**
 
@@ -137,7 +137,7 @@ User (still Long Tail):
 |---|---|---|---|
 | **L0** | Merge `origin/main` into `demo-pair` (no force). Push. | Agent | Done. Merge `4859d37`. Pushed `02930c3`. PR #12. |
 | **L1** | `/health`; home **Open the recorded Bonk memo**; copyable `/r/{id}` and `/proof` links; **Download bundle** + verify command; README organizer passcode note | Agent | Done. Local browser: health ok, Bonk memo, receipt click, download attachment. |
-| **L2** | Create Render web service from `render.yaml`. Set passcode (and optional CoinGecko key for live paste). Send `*.onrender.com`. Agent browser-checks replay, receipt click, tamper, `/proof`. Put the real URL in README. | Owner creates; agent verifies | Blocked on owner Render login. |
+| **L2** | Create Render web service from `render.yaml`. Set passcode (and optional CoinGecko key for live paste). Send `*.onrender.com`. Agent browser-checks replay, receipt click, tamper, `/proof`. Put the real URL in README. | Owner creates; agent verifies | Live: https://proofline-55q3.onrender.com. Health ok, Bonk memo, receipt click, Check chain now VERIFIED. Tamper button off until `PROOFLINE_ENABLE_TAMPER_DEMO=true`. YouTube still TBD. |
 | **L3** | Optional Vercel static landing: title, one sentence, video (when it exists), GitHub, button to Render. No memo UI on Vercel. | Agent after L2 URL exists, if owner still wants it | Blocked on L2 URL. |
 | **L4** | `/proof` **Check chain now**; ambiguous-ticker page; refetch/freshness control separate from `VERIFIED`. | Agent | Done. Browser Check chain now on hand-built printed VERIFIED (V1–V5 ok, read-only RPC). Freshness stays `not_checked`. Ambiguous page covered by test (409). |
 

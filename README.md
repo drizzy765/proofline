@@ -2,13 +2,13 @@
 
 **Every number has a receipt.** A Solana token due-diligence agent with a fail-closed number firewall, CLI verifier, on-chain Solana Memo proofs, a local (and Render-ready) judge web app, and an MCP server for other agents.
 
-> **PRE-SUBMIT BANNER:** The YouTube demo URL and the hosted Render URL are still `TBD after real run`. Do not delete this banner until both exist. Never commit `.env` or keys.
+> **PRE-SUBMIT BANNER:** Live app is https://proofline-55q3.onrender.com. The YouTube demo URL is still `TBD after real run`. Do not delete this banner until the video exists. Never commit `.env` or keys.
 
 | Surface | What judges can do | Link / command |
 |---|---|---|
 | **Demo video (3 min)** | Watch a plain agent fail the firewall and a 1-digit tamper fail against Solana mainnet | `TBD after real run` |
-| **Live judge web app** | Replay recorded data, click any number for its CoinGecko receipt, Change one digit, open `/proof` | Local: `proofline serve` → http://127.0.0.1:8000. Hosted: `TBD after real run` |
-| **Public proof list** | Mainnet-anchored memos with Explorer links | http://127.0.0.1:8000/proof after `proofline serve`. Hosted: `TBD after real run` |
+| **Live judge web app** | Replay recorded data, click any number for its CoinGecko receipt, Change one digit, open `/proof` | https://proofline-55q3.onrender.com (also `proofline serve` → http://127.0.0.1:8000) |
+| **Public proof list** | Mainnet-anchored memos with Explorer links | https://proofline-55q3.onrender.com/proof |
 | **60-second CLI check** | Verify an anchored bundle against Solana mainnet (no API key, no wallet) | `proofline verify examples/bundles/hand-built.json` |
 | **MCP server** | `generate_verified_memo`, `verify_bundle`, `get_receipt` | `proofline mcp` |
 
@@ -28,7 +28,13 @@ A link next to a sentence does not stop an LLM from changing the number. **Proof
 
 ## Judge quickstart (under 60 seconds)
 
-### Path A: local web (zero keys)
+### Path A: live web (zero keys for replay)
+
+Open https://proofline-55q3.onrender.com. Use **Open the recorded Bonk memo**. Click a number for its CoinGecko receipt. Open `/proof` and **Check chain now**. The first hit after idle can take about a minute (Render Free).
+
+Live mint generation needs the judge passcode from the owner. Replay needs no passcode and no CoinGecko key.
+
+### Path A2: local web (zero keys)
 
 ```powershell
 git clone https://github.com/drizzy765/proofline.git
@@ -243,7 +249,7 @@ Live `report` needs `COINGECKO_API_KEY` and `COINGECKO_PLAN` in `.env`. `--ancho
 
 ### Render
 
-`render.yaml` starts `proofline serve --host 0.0.0.0 --port $PORT`. Set `PROOFLINE_ENABLE_TAMPER_DEMO=true` and `PROOFLINE_JUDGE_PASSCODE` on the service. Bundles in `examples/bundles/` survive restarts. The public URL is `TBD after real run`.
+`render.yaml` starts `proofline serve --host 0.0.0.0 --port $PORT`. Set `PROOFLINE_ENABLE_TAMPER_DEMO=true` and `PROOFLINE_JUDGE_PASSCODE` on the service. Bundles in `examples/bundles/` survive restarts. The public URL is https://proofline-55q3.onrender.com.
 
 ---
 

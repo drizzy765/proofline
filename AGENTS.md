@@ -32,7 +32,7 @@ Owner: Timi (Agoro Oluwatimilehin). Windows + PowerShell; bash/WSL also fine. Pr
 12. **Long Tail scope is the fixed memo** in `docs/SPEC.md` section 4 and `docs/DECISIONS.md` D-23. Still cut: Guard / `check_swap`, wallet connect, portfolio reports, Telegram, a third benchmark model, charts, calculators other than `fdv`, `top_n_share`, and `liquidity_to_mcap`, an open-ended question agent, and a Vercel React rewrite of the memo UI. Do not create `src/proofline/mcp_server/` (use `src/proofline/mcp.py`). Owner override 2026-12-11: hosted judge web app on **Render** (whole FastAPI app), optional **Vercel static landing only**, `proofline mcp`, extra mainnet Memo txs, attack-gallery runs, `proofline bench`, and D-24 judge/user UX. Mainnet spend stays the small memo fees on the dedicated anchor wallet.
 13. **Never guess a ticker.** Resolve it through a search receipt. If more than one candidate fits, show the candidates and stop with no memo and no market figures.
 14. **A missing memo line is rendered exactly `not available from CoinGecko`.** Do not estimate, substitute another field, or soften the sentence. Holders and the security flag stay on that sentence unless the 5 Dec probe recorded the fields.
-15. **README present tense is only for commands that run.** Keep `TBD` for missing Render URL, YouTube demo, and any figure that has not been captured. Do not delete the pre-submit banner until those exist.
+15. **README present tense is only for commands that run.** Keep `TBD` for the YouTube demo and any figure that has not been captured. The live Render URL is https://proofline-55q3.onrender.com. Do not delete the pre-submit banner until the video exists.
 
 ## 3. Architecture map
 
