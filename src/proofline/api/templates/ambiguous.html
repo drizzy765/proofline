@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ambiguous ticker</title>
+  <style>
+    :root { color: #1a1a1a; background: #f6f5f2; }
+    body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 1rem; }
+    p { margin: 0 0 1rem; }
+    ul { margin: 0 0 1.5rem; padding-left: 1.25rem; }
+    a:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+    footer { margin-top: 2rem; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ambiguous ticker</h1>
+    <p>More than one CoinGecko coin matched. No memo and no market figures.</p>
+    <ul>
+      {% for row in candidates %}
+      <li>{{ row.name }} ({{ row.symbol }})</li>
+      {% endfor %}
+    </ul>
+    <p><a href="/">New memo</a></p>
+    <footer>
+      <a href="{{ attribution_url }}">{{ attribution_text }}</a>
+    </footer>
+  </main>
+</body>
+</html>

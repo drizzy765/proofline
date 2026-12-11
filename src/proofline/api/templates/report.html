@@ -39,6 +39,11 @@
     <p class="mint">{{ report.subject_id }}</p>
     {% endif %}
     <p class="recorded">Recorded {{ report.created_at }}</p>
+    <p>Share <code id="share-path">{{ share_path }}</code>
+      <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('share-path').textContent)">Copy</button>
+    </p>
+    <p><a href="/r/{{ report.report_id }}/bundle.json">Download bundle</a></p>
+    <p>Verify <code>{{ verify_command }}</code></p>
     <p class="definition">{{ sentence }}</p>
     <ol class="lines">
       {% for line in report.lines %}
@@ -55,6 +60,10 @@
     <section id="receipt" aria-live="polite">
       <p>Select a line to open its receipt.</p>
     </section>
+    <form hx-post="/api/reports/{{ report.report_id }}/freshness" hx-target="#freshness" hx-swap="innerHTML">
+      <button type="submit">Check freshness</button>
+    </form>
+    <section id="freshness" aria-live="polite"></section>
     {% if tamper_enabled %}
     <form hx-post="/api/demo/tamper" hx-target="#tamper" hx-swap="innerHTML">
       <input type="hidden" name="report_id" value="{{ report.report_id }}">

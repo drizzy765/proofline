@@ -1,8 +1,8 @@
 """FastAPI application. Report and proof pages read saved bundles.
 
 The tamper control stays off unless ``tamper_enabled`` is true. ``rpc`` is
-used only by that control. The default is no RPC client, so the report and
-proof pages do not call out. Live POST /api/reports never sends a Solana tx.
+used by that control and by ``Check chain now``. GET / and GET /proof do not
+call out. Live POST /api/reports never sends a Solana tx.
 """
 
 from __future__ import annotations
@@ -33,12 +33,15 @@ def create_app(
     """Build the local app. The default bundle directory is ``examples/bundles``."""
     directory = default_bundles_dir() if bundles_dir is None else bundles_dir
     passcode = (
-        os.environ.get("PROOFLINE_JUDGE_PASSCODE", "")
-        if judge_passcode is None
-        else judge_passcode
+        os.environ.get("PROOFLINE_JUDGE_PASSCODE", "") if judge_passcode is None else judge_passcode
     )
     app = FastAPI(title="Proofline")
     app.mount("/static", StaticFiles(directory=_STATIC), name="static")
+
+    @app.get("/health")
+    def health() -> dict[str, bool]:
+        return {"ok": True}
+
     register_report_routes(
         app,
         directory,

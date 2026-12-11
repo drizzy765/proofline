@@ -88,7 +88,7 @@ Legend: [ ] todo.
 Start here. The report page, `/proof`, and the tamper control are on `main`. 12–13 Dec are blocked, so screenshots and the video do not slip past 11 Dec.
 
 - [x] Land `/proof` and the tamper control from pull request #9 (`proof-page`, https://github.com/drizzy765/proofline/pull/9). Merged on `main`.
-- [ ] Leave the ambiguous-ticker screen out. No real ambiguous search has been recorded.
+- [x] Ambiguous-ticker **page** is D-24 (L4): candidates, no figures, 409. Tests monkeypatch `run_report`. Do not record a fake live CoinGecko search in the video.
 - [x] Home page is in scope (owner override 2026-12-11). Replay + live passcode form ships with the winning version.
 - [x] Local `proofline serve` at `http://127.0.0.1:8000`. Public host superseded the same day: see **Live judge host** below. D-18 is Render for the app, optional Vercel landing only.
 - Demo-pair logs are `logs/demo/proofline.jsonl` and `logs/demo/baseline.jsonl`. The proofline run is a firewall block. Do not hand-write a passing memo. Pull request #10 merged the script. This branch adds the pack and the logs.
@@ -102,7 +102,7 @@ Start here. The report page, `/proof`, and the tamper control are on `main`. 12�
 
 ## Live judge host (owner accepted 2026-12-11)
 
-PR #11 merged to `origin/main` at `edaea16`. Winning-version commit `4b1b5d6` (CLI report/tamper/mcp/bench, home, extra mainnet bundles) is still local on `demo-pair` and is **not** on `origin/main`.
+PR #11 merged to `origin/main` at `edaea16`. Local `demo-pair` merged `origin/main` at `4859d37` (no rebase, no force). Winning-version `4b1b5d6` plus L1/L4 sit on that merge. Push of `demo-pair` is the remaining L0 step.
 
 **Shipped locally (do not rebuild):** home `/`, memo `/r/{id}` click-to-receipt, blocked page, `/proof`, Change one digit, passcode + rate limit, no web SOL, MCP, three mainnet bundles, bench run `20261211T170212Z`.
 
@@ -131,15 +131,15 @@ User (still Long Tail):
 
 **Owner-owed, do not fabricate:** Render login and public URL; `PROOFLINE_JUDGE_PASSCODE` on Render; YouTube/Loom demo URL.
 
-**Next build phase (waiting on owner approval). Do not start until the owner says go.**
+**Live judge host progress (owner approved 2026-12-11).**
 
-| Step | What | Who |
-|---|---|---|
-| **L0** | Rebase/merge `4b1b5d6` onto `origin/main` (PR #11 did not include it). Push. | Agent, after owner says push |
-| **L1** | Code + tests + local browser: `/health`; home **Open the recorded Bonk memo**; copyable `/r/{id}` and `/proof` links; **Download bundle** + verify command on the memo page; README organizer passcode note (empty value in git) | Agent |
-| **L2** | Create Render web service from `render.yaml`. Set passcode (and optional CoinGecko key for live paste). Send `*.onrender.com`. Agent browser-checks replay, receipt click, tamper, `/proof`. Put the real URL in README. | Owner creates; agent verifies |
-| **L3** | Optional Vercel static landing: title, one sentence, video (when it exists), GitHub, button to Render. No memo UI on Vercel. | Agent after L2 URL exists, if owner still wants it |
-| **L4** | `/proof` **Check chain now**; ambiguous-ticker page; refetch/freshness control separate from `VERIFIED`. | Agent after L1, can overlap L2 |
+| Step | What | Who | Status |
+|---|---|---|---|
+| **L0** | Merge `origin/main` into `demo-pair` (no force). Push. | Agent | Merge `4859d37` done. Push pending. |
+| **L1** | `/health`; home **Open the recorded Bonk memo**; copyable `/r/{id}` and `/proof` links; **Download bundle** + verify command; README organizer passcode note | Agent | Done. Local browser: health ok, Bonk memo, receipt click, download attachment. |
+| **L2** | Create Render web service from `render.yaml`. Set passcode (and optional CoinGecko key for live paste). Send `*.onrender.com`. Agent browser-checks replay, receipt click, tamper, `/proof`. Put the real URL in README. | Owner creates; agent verifies | Blocked on owner Render login. |
+| **L3** | Optional Vercel static landing: title, one sentence, video (when it exists), GitHub, button to Render. No memo UI on Vercel. | Agent after L2 URL exists, if owner still wants it | Blocked on L2 URL. |
+| **L4** | `/proof` **Check chain now**; ambiguous-ticker page; refetch/freshness control separate from `VERIFIED`. | Agent | Done. Browser Check chain now on hand-built printed VERIFIED (V1–V5 ok, read-only RPC). Freshness stays `not_checked`. Ambiguous page covered by test (409). |
 
 L1 does not need Render. L2 cannot start without the owner's Render login. Do not send Solana txs. Do not invent URLs. Do not delete the README pre-submit banner until Render and YouTube exist.
 

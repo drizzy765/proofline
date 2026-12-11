@@ -18,6 +18,8 @@ def test_home_shows_replay_and_attribution(tmp_path) -> None:
     assert "Replay recorded data" in response.text
     assert ATTRIBUTION_TEXT in response.text
     assert "Write memo" in response.text
+    assert 'href="/r/hand-built"' in response.text
+    assert "Open the recorded Bonk memo" in response.text
 
 
 def test_replay_recorded_mint_redirects(tmp_path) -> None:
@@ -49,9 +51,7 @@ def test_live_without_passcode_is_rejected(tmp_path) -> None:
 def test_live_rate_limit(tmp_path) -> None:
     limiter = IpRateLimit(max_events=1, window_s=3600)
     limiter.allow("testclient", time.time())
-    client = TestClient(
-        create_app(tmp_path, judge_passcode="secret", rate_limit=limiter)
-    )
+    client = TestClient(create_app(tmp_path, judge_passcode="secret", rate_limit=limiter))
     response = client.post(
         "/api/reports",
         data={"query": "not-a-mint", "mode": "live", "passcode": "secret"},

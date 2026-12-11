@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from proofline.api.rate_limit import IpRateLimit
@@ -20,12 +20,16 @@ from proofline.api.report_page import (
     ReportNotFound,
     ReportPageError,
     bound_line,
+    bundle_cluster,
+    find_bundle_path,
     load_blocked,
     load_report,
+    verify_command,
 )
 from proofline.coingecko.catalog import load_catalog
 from proofline.paths import RECORDED_MINT
 from proofline.report_run import ReportError, classify_query, run_report
+from proofline.verifier.verify import verify as verify_bundle
 
 _TEMPLATES = Path(__file__).resolve().parent / "templates"
 
@@ -52,6 +56,7 @@ def register_report_routes(
                 "attribution_text": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
                 "error": None,
+                "recorded_href": "/r/hand-built",
             },
         )
 
@@ -81,6 +86,14 @@ def register_report_routes(
             )
         except ReportPageError:
             return HTMLResponse("report cannot be shown", status_code=422)
+        try:
+            path = find_bundle_path(report_id, bundles_dir)
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError, ReportNotFound, ReportPageError):
+            return HTMLResponse("report cannot be shown", status_code=422)
+        if not isinstance(document, dict):
+            return HTMLResponse("report cannot be shown", status_code=422)
+        cluster = bundle_cluster(document)
         return templates.TemplateResponse(
             request,
             "report.html",
@@ -90,6 +103,8 @@ def register_report_routes(
                 "attribution_text": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
                 "tamper_enabled": tamper_enabled,
+                "share_path": f"/r/{report.report_id}",
+                "verify_command": verify_command(path.name, cluster),
             },
         )
 
@@ -106,6 +121,43 @@ def register_report_routes(
             request,
             "receipt.html",
             {"line": line},
+        )
+
+    @app.get("/r/{report_id}/bundle.json", response_model=None)
+    def download_bundle(report_id: str) -> FileResponse | HTMLResponse:
+        try:
+            path = find_bundle_path(report_id, bundles_dir)
+        except ReportNotFound:
+            return HTMLResponse("bundle not found", status_code=404)
+        except ReportPageError:
+            return HTMLResponse("report cannot be shown", status_code=422)
+        return FileResponse(
+            path,
+            media_type="application/json",
+            filename=path.name,
+        )
+
+    @app.post("/api/reports/{report_id}/freshness", response_class=HTMLResponse)
+    def freshness_panel(request: Request, report_id: str) -> HTMLResponse:
+        try:
+            path = find_bundle_path(report_id, bundles_dir)
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except ReportNotFound:
+            return HTMLResponse("report not found", status_code=404)
+        except (OSError, UnicodeError, json.JSONDecodeError, ReportPageError):
+            return HTMLResponse("report cannot be shown", status_code=422)
+        if not isinstance(document, dict):
+            return HTMLResponse("report cannot be shown", status_code=422)
+        result = verify_bundle(document, offline=True, refetch=True)
+        report = document.get("report")
+        created_at = report.get("created_at") if isinstance(report, dict) else None
+        return templates.TemplateResponse(
+            request,
+            "freshness.html",
+            {
+                "freshness": result.freshness,
+                "created_at": created_at if isinstance(created_at, str) else None,
+            },
         )
 
     @app.post("/")
@@ -146,8 +198,16 @@ def register_report_routes(
         if outcome.kind in {"memo", "blocked"}:
             return RedirectResponse(url=f"/r/{outcome.report_id}", status_code=303)
         if outcome.kind == "ambiguous" and outcome.candidates is not None:
-            names = ", ".join(f"{row.name} ({row.symbol})" for row in outcome.candidates)
-            return _home_error(request, templates, f"ambiguous: {names}")
+            return templates.TemplateResponse(
+                request,
+                "ambiguous.html",
+                {
+                    "candidates": outcome.candidates,
+                    "attribution_text": ATTRIBUTION_TEXT,
+                    "attribution_url": ATTRIBUTION_URL,
+                },
+                status_code=409,
+            )
         return _home_error(request, templates, "unresolved")
 
 
@@ -159,6 +219,7 @@ def _home_error(request: Request, templates: Jinja2Templates, message: str) -> H
             "attribution_text": ATTRIBUTION_TEXT,
             "attribution_url": ATTRIBUTION_URL,
             "error": message,
+            "recorded_href": "/r/hand-built",
         },
         status_code=400,
     )
