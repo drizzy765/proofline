@@ -135,7 +135,7 @@ User (still Long Tail):
 
 | Step | What | Who | Status |
 |---|---|---|---|
-| **L0** | Merge `origin/main` into `demo-pair` (no force). Push. | Agent | Merge `4859d37` done. Push pending. |
+| **L0** | Merge `origin/main` into `demo-pair` (no force). Push. | Agent | Done. Merge `4859d37`. Pushed `02930c3`. PR #12. |
 | **L1** | `/health`; home **Open the recorded Bonk memo**; copyable `/r/{id}` and `/proof` links; **Download bundle** + verify command; README organizer passcode note | Agent | Done. Local browser: health ok, Bonk memo, receipt click, download attachment. |
 | **L2** | Create Render web service from `render.yaml`. Set passcode (and optional CoinGecko key for live paste). Send `*.onrender.com`. Agent browser-checks replay, receipt click, tamper, `/proof`. Put the real URL in README. | Owner creates; agent verifies | Blocked on owner Render login. |
 | **L3** | Optional Vercel static landing: title, one sentence, video (when it exists), GitHub, button to Render. No memo UI on Vercel. | Agent after L2 URL exists, if owner still wants it | Blocked on L2 URL. |
