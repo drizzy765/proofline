@@ -2,7 +2,7 @@
 
 Source: the Long Tail listing, https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data/ (read 5 Dec 2026). Only items stated on that page are listed as requirements. Items marked **(check)** are things the page did not fully specify; confirm them on the page or with the sponsor. Re-read the listing before submitting; it can change.
 
-The submitted product is the Solana token due-diligence memo in `docs/DECISIONS.md` D-23. There is no hosted demo. Judges run the repo locally.
+The submitted product is the Solana token due-diligence memo in `docs/DECISIONS.md` D-23. Judges use the Render live app (replay, no keys) and can still clone and run `proofline verify`. The public URL stays `TBD after real run` until Render exists.
 
 ## 1. Key dates (WAT unless noted)
 
@@ -22,7 +22,7 @@ The submitted product is the Solana token due-diligence memo in `docs/DECISIONS.
 
 ## 2. What to submit (from the listing)
 
-- [ ] A link to the **live app or demo**. This submission is local. The link is the public repo, and the README is the way to run it. Do not promise a hosted URL.
+- [ ] A link to the **live app or demo**. Render hosts `proofline serve`. Replay needs no CoinGecko key. Put the real `*.onrender.com` URL in the README only after it exists.
 - [ ] A **public GitHub repo**.
 - [ ] A **demo video of up to 3 minutes** (YouTube, Loom or X), viewable by anyone with the link. Finished 11 Dec.
 - [ ] A **README** containing:
@@ -95,4 +95,4 @@ Hackathon: 2026 Bittensor Global Hackathon (HackQuest), https://www.hackquest.io
 - Bonus for meaningful integration of multiple distinct subnets: 2 subnets +3, 3 subnets +6, 4 subnets +8, 5 or more +10. Integrations must be functional, demonstrable, and meaningful. Several endpoints of one subnet count as one. Maximum score 110.
 - Reuse disclosure: the page-based research found no rule about reusing a project across two different hackathons. That is an inference. **Ask the organizers** and disclose the reuse in both READMEs. Draft question (the owner sends it): "I'm submitting a project to Track 3 that I also entered in a different hackathon (CoinGecko Long Tail, Dec 2026). The Bittensor version adds multi-subnet verification built inside your window. Is it okay to reuse the project's core with a clear disclosure of what is new? Is any extra disclosure needed?"
 - The README must say what was built inside the window and what was reused. Do not present Long Tail results as Bittensor results.
-- Long Tail cuts (Guard, wallet connect, portfolio reports, Telegram, the third model, charts, the attack-gallery UI, the hosted demo, extra calculators, the open-ended agent, and the Proofline MCP server) are recorded in `DECISIONS.md`. The MCP server is a bonus only after the memo path is verified. They are not automatically the Track 3 project.
+- Long Tail cuts (Guard, wallet connect, portfolio reports, Telegram, the third model, charts, extra calculators, the open-ended agent, and a Vercel React rewrite) are recorded in `DECISIONS.md`. Hosted Render, `proofline mcp`, and D-24 UX are in this submission. They are not automatically the Track 3 project.

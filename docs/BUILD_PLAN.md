@@ -89,8 +89,8 @@ Start here. The report page, `/proof`, and the tamper control are on `main`. 12�
 
 - [x] Land `/proof` and the tamper control from pull request #9 (`proof-page`, https://github.com/drizzy765/proofline/pull/9). Merged on `main`.
 - [ ] Leave the ambiguous-ticker screen out. No real ambiguous search has been recorded.
-- [ ] `origin/memo-front-door` (`bfab3a4`, local home that replays saved receipts) is not part of this start. Do not fold it in unless the owner says it is in scope.
-- [ ] Deploy is local, per D-18: `proofline serve` at `http://127.0.0.1:8000`. A public host is not in this plan. 14 Dec is README and submit, not a new host.
+- [x] Home page is in scope (owner override 2026-12-11). Replay + live passcode form ships with the winning version.
+- [x] Local `proofline serve` at `http://127.0.0.1:8000`. Public host superseded the same day: see **Live judge host** below. D-18 is Render for the app, optional Vercel landing only.
 - Demo-pair logs are `logs/demo/proofline.jsonl` and `logs/demo/baseline.jsonl`. The proofline run is a firewall block. Do not hand-write a passing memo. Pull request #10 merged the script. This branch adds the pack and the logs.
 - [x] Capture 2–4 screenshots or GIFs from the real runs. Commit them under `docs/media/`. No mock-ups.
 - [ ] Record the 3-minute video (`docs/SUBMISSION.md` section 4). Upload it. Open the link while logged out.
@@ -99,6 +99,51 @@ Start here. The report page, `/proof`, and the tamper control are on `main`. 12�
 - [ ] Bonus benchmark only if steps 1–5 and the video are already done and time remains today. Otherwise it does not ship. Protocol if it does: `docs/BENCHMARK.md`, two models, 10 sealed cases, completion count, mutation tests kept off the video.
 - [ ] Night: Dark Factory prep, outside this repo, only after the logged-out video check.
 - [ ] Done when: the video is finished and a stranger can verify the mainnet bundle.
+
+## Live judge host (owner accepted 2026-12-11)
+
+PR #11 merged to `origin/main` at `edaea16`. Winning-version commit `4b1b5d6` (CLI report/tamper/mcp/bench, home, extra mainnet bundles) is still local on `demo-pair` and is **not** on `origin/main`.
+
+**Shipped locally (do not rebuild):** home `/`, memo `/r/{id}` click-to-receipt, blocked page, `/proof`, Change one digit, passcode + rate limit, no web SOL, MCP, three mainnet bundles, bench run `20261211T170212Z`.
+
+**Hosting (D-18, D-02):** Render serves the whole FastAPI + Jinja2 + HTMX app from `render.yaml`. Optional Vercel page is a static landing (video, GitHub, "Open the live memo" → Render). Do not split into a Vercel React frontend and a Render JSON API this submission.
+
+**CLI, from a user's side (log only; already built):**
+- Judge / skeptic: `proofline verify examples/bundles/hand-built.json` — no CoinGecko key, no wallet. Last line `VERIFIED` or `TAMPERED`.
+- Analyst: `proofline report --mint <MINT>` then `--anchor`. Sends the bundle file and the Explorer link. The other party runs `verify`.
+- Agent / CI: `proofline mcp` (`generate_verified_memo`, `verify_bundle`, `get_receipt`). `proofline tamper` writes a one-digit copy.
+
+**Accepted Long Tail UX (D-24), in this order:**
+
+Judge (60-second try):
+1. `GET /health`
+2. Home: **Open the recorded Bonk memo** (no mint paste)
+3. Copyable share URL on `/r/{id}` and `/proof`
+4. `/proof` **Check chain now** — read-only V5; never writes a tx; `UNVERIFIED` on RPC failure
+5. README note: how organizers request the live-mint passcode. Replay stays public and keyless.
+
+User (still Long Tail):
+6. **Download bundle** on the memo page, plus the `proofline verify` command for that file
+7. Ambiguous-ticker page: candidates, zero figures. UI may use a labelled synthetic fixture. Do not invent a live CoinGecko search.
+8. Refetch / freshness as a **separate** control. Never fold it into the `VERIFIED` sentence.
+
+**v2 (do not build now):** report history, compare two mints, watchlist / alerts, wallet, portfolio, Guard, Telegram, charts, extra calculators.
+
+**Owner-owed, do not fabricate:** Render login and public URL; `PROOFLINE_JUDGE_PASSCODE` on Render; YouTube/Loom demo URL.
+
+**Next build phase (waiting on owner approval). Do not start until the owner says go.**
+
+| Step | What | Who |
+|---|---|---|
+| **L0** | Rebase/merge `4b1b5d6` onto `origin/main` (PR #11 did not include it). Push. | Agent, after owner says push |
+| **L1** | Code + tests + local browser: `/health`; home **Open the recorded Bonk memo**; copyable `/r/{id}` and `/proof` links; **Download bundle** + verify command on the memo page; README organizer passcode note (empty value in git) | Agent |
+| **L2** | Create Render web service from `render.yaml`. Set passcode (and optional CoinGecko key for live paste). Send `*.onrender.com`. Agent browser-checks replay, receipt click, tamper, `/proof`. Put the real URL in README. | Owner creates; agent verifies |
+| **L3** | Optional Vercel static landing: title, one sentence, video (when it exists), GitHub, button to Render. No memo UI on Vercel. | Agent after L2 URL exists, if owner still wants it |
+| **L4** | `/proof` **Check chain now**; ambiguous-ticker page; refetch/freshness control separate from `VERIFIED`. | Agent after L1, can overlap L2 |
+
+L1 does not need Render. L2 cannot start without the owner's Render login. Do not send Solana txs. Do not invent URLs. Do not delete the README pre-submit banner until Render and YouTube exist.
+
+12–13 Dec stay blocked (Orchestrate). 14 Dec is README freeze + submit once the live URL and video exist.
 
 ## 12–13 Dec (Sat–Sun): blocked
 
@@ -113,7 +158,7 @@ Feature freeze is already in effect. Allowed work: fill the README from artifact
 - [ ] Secret check on the whole history: `git log -p | Select-String -Pattern 'COINGECKO_API_KEY=.+|x-cg-'` returns nothing. `.env` and keypairs are untracked.
 - [ ] `pytest` green. Tag `v1.0-long-tail`.
 - [ ] Post the X thread (`docs/SUBMISSION.md` section 5), tagging @coingecko_api and @superteam. The owner posts it.
-- [ ] Submit on Superteam Earn (repo, video, and the local-run README; a public hosted URL is not part of this submission). Screenshot the confirmation.
+- [ ] Submit on Superteam Earn (repo, video, and the Render live URL). Screenshot the confirmation.
 - [ ] Stop. Dark Factory starts this day.
 
 Placeholder grep (run before submit):
