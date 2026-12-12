@@ -99,16 +99,9 @@ def register_report_routes(
 
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request) -> HTMLResponse:
-        return templates.TemplateResponse(
-            request,
-            "home.html",
-            {
-                "attribution_text": ATTRIBUTION_TEXT,
-                "attribution_url": ATTRIBUTION_URL,
-                "error": None,
-                "recorded": RECORDED_MEMOS,
-            },
-        )
+        context = _base_home(None)
+        context["preview"] = _preview_context(bundles_dir, catalog)
+        return templates.TemplateResponse(request, "home.html", context)
 
     @app.get("/r/{report_id}", response_class=HTMLResponse)
     def report_page(request: Request, report_id: str) -> HTMLResponse:
@@ -396,6 +389,42 @@ def register_report_routes(
         return _home_error(request, templates, "unresolved")
 
 
+def _base_home(error: str | None) -> dict[str, object]:
+    return {
+        "attribution_text": ATTRIBUTION_TEXT,
+        "attribution_url": ATTRIBUTION_URL,
+        "sentence": VERIFIED_SENTENCE,
+        "error": error,
+        "recorded": RECORDED_MEMOS,
+        "preview": None,
+    }
+
+
+def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
+    """The recorded Bonk memo rendered as a landing receipt card, or None."""
+    try:
+        report = load_report("hand-built", bundles_dir, catalog)
+        path = find_bundle_path("hand-built", bundles_dir)
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (ReportNotFound, ReportPageError, OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(document, dict):
+        return None
+    named = name_symbol(report.subject_id) if report.subject_id is not None else None
+    bundle_hash = document.get("bundle_hash")
+    return {
+        "report": report,
+        "name": named[0] if named is not None else None,
+        "symbol": named[1] if named is not None else None,
+        "anchored": is_anchored(document),
+        "signature": anchor_signature(document),
+        "explorer_url": anchor_explorer_url(document),
+        "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+        "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
+        "derived": derived_reads(report),
+    }
+
+
 def _home_error(
     request: Request,
     templates: Jinja2Templates,
@@ -406,12 +435,7 @@ def _home_error(
     return templates.TemplateResponse(
         request,
         "home.html",
-        {
-            "attribution_text": ATTRIBUTION_TEXT,
-            "attribution_url": ATTRIBUTION_URL,
-            "error": message,
-            "recorded": RECORDED_MEMOS,
-        },
+        _base_home(message),
         status_code=status_code,
     )
 
