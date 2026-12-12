@@ -130,6 +130,20 @@ def test_blocks_page_names_fw14() -> None:
     assert "proofline.jsonl" in response.text
 
 
+def test_blocks_shows_the_artifact_verbatim() -> None:
+    client = TestClient(create_app(_BUNDLES))
+    api = client.get("/api/blocks").json()
+    assert api["blocked"]["rule"] == "FW-14"
+    assert api["blocked"]["attempts"] == 3
+    assert api["blocked"]["outcome"] == "blocked"
+    assert api["baseline"]["text"] != ""
+    page = client.get("/blocks").text
+    assert '<mark class="unbound"' in page
+    assert "no receipt field, no unit, no as-of time" in page
+    assert "raw log entry" in page
+    assert "logs/demo/baseline.jsonl" in page
+
+
 def test_blocked_page_shows_rule(tmp_path) -> None:
     (tmp_path / "blocked-1.json").write_text(
         '{"blocked": true, "report_id": "blocked-1", "rule": "FW-01",'

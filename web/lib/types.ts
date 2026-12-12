@@ -138,6 +138,19 @@ export type ProofRow = {
   verify_command: string;
 };
 
+export type BlocksPayload = {
+  baseline: { model: string | null; started_at: string | null; text: string };
+  blocked: {
+    rule: string | null;
+    attempts: number | null;
+    model: string | null;
+    outcome: string | null;
+    started_at: string | null;
+  };
+  raw: { baseline: string; blocked: string };
+  links: { baseline: string; blocked: string };
+};
+
 export type ComparePayload = {
   kind: "compare";
   a: MemoPayload;

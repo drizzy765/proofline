@@ -1,0 +1,67 @@
+"""The recorded FW-14 demo pair, read from the committed logs.
+
+Render and Vercel both show the same artifact through ``/api/blocks``. The
+baseline numbers are the plain LLM's own output; they are highlighted as unbound
+figures, never presented as claims.
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import re
+from typing import Any
+
+from proofline.paths import ROOT
+
+_BASELINE = ROOT / "logs" / "demo" / "baseline.jsonl"
+_PROOFLINE = ROOT / "logs" / "demo" / "proofline.jsonl"
+_REPO = "https://github.com/drizzy765/proofline/blob/main"
+
+_NUMBER = re.compile(
+    r"\$?\d[\d,]*(?:\.\d+)?(?:\s?(?:billion|million|thousand|trillion|bn|K|M|B|T|%|x|×))?"
+)
+
+
+def load_artifacts() -> dict[str, Any] | None:
+    """Return the baseline text and the recorded BLOCK payload, or None."""
+    try:
+        baseline_line = _BASELINE.read_text(encoding="utf-8").splitlines()[0]
+        blocked_line = _PROOFLINE.read_text(encoding="utf-8").splitlines()[0]
+        baseline = json.loads(baseline_line)
+        blocked = json.loads(blocked_line)
+    except (OSError, UnicodeError, json.JSONDecodeError, IndexError):
+        return None
+    if not isinstance(baseline, dict) or not isinstance(blocked, dict):
+        return None
+    return {
+        "baseline": {
+            "model": baseline.get("model"),
+            "started_at": baseline.get("started_at"),
+            "text": baseline.get("text", ""),
+        },
+        "blocked": {
+            "rule": blocked.get("rule"),
+            "attempts": blocked.get("attempts"),
+            "model": blocked.get("model"),
+            "outcome": blocked.get("outcome"),
+            "started_at": blocked.get("started_at"),
+        },
+        "raw": {"baseline": baseline_line, "blocked": blocked_line},
+        "links": {
+            "baseline": f"{_REPO}/logs/demo/baseline.jsonl",
+            "blocked": f"{_REPO}/logs/demo/proofline.jsonl",
+        },
+    }
+
+
+def highlight_numbers(text: str) -> str:
+    """HTML-escape ``text`` and wrap each numeric token as an unbound figure."""
+    escaped = html.escape(text)
+    return _NUMBER.sub(
+        lambda match: (
+            f'<mark class="unbound" title="no receipt field, no unit, no as-of time">'
+            f"{match.group(0)}</mark>"
+        ),
+        escaped,
+    )

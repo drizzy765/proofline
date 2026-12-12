@@ -14,6 +14,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from proofline.api.demo_artifacts import highlight_numbers, load_artifacts
 from proofline.api.json_api import (
     compare_payload,
     created_payload,
@@ -89,12 +90,31 @@ def register_report_routes(
     def compare(a: str = "", b: str = "") -> JSONResponse:
         return compare_payload(a, b, bundles_dir, catalog, tamper_enabled=tamper_enabled)
 
+    @app.get("/api/blocks", response_model=None)
+    def blocks_json() -> JSONResponse:
+        artifacts = load_artifacts()
+        if artifacts is None:
+            return JSONResponse(
+                {"kind": "missing", "error": "demo artifact is not available"},
+                status_code=404,
+            )
+        return JSONResponse(artifacts)
+
     @app.get("/blocks", response_class=HTMLResponse)
     def blocks_page(request: Request) -> HTMLResponse:
+        artifacts = load_artifacts()
+        baseline_html = (
+            highlight_numbers(str(artifacts["baseline"]["text"])) if artifacts is not None else None
+        )
         return templates.TemplateResponse(
             request,
             "blocks.html",
-            {"attribution_text": ATTRIBUTION_TEXT, "attribution_url": ATTRIBUTION_URL},
+            {
+                "attribution_text": ATTRIBUTION_TEXT,
+                "attribution_url": ATTRIBUTION_URL,
+                "artifacts": artifacts,
+                "baseline_html": baseline_html,
+            },
         )
 
     @app.get("/", response_class=HTMLResponse)
