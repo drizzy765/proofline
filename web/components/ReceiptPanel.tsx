@@ -1,36 +1,8 @@
 import type { LineView, ReceiptDetail } from "@/lib/types";
 
-function Fields({ item }: { item: ReceiptDetail }) {
-  return (
-    <>
-      <h3>Receipt {item.receipt_id}</h3>
-      <dl>
-        <dt>Endpoint</dt>
-        <dd className="mono">{item.endpoint_key}</dd>
-        <dt>Field</dt>
-        <dd className="mono">{item.field_path}</dd>
-        <dt>Unit</dt>
-        <dd>{item.unit}</dd>
-        <dt>Subject</dt>
-        <dd className="mono">
-          {item.subject_type} {item.subject_id}
-        </dd>
-        <dt>As of</dt>
-        <dd className="mono">{item.as_of}</dd>
-        <dt>Fetched</dt>
-        <dd className="mono">{item.fetched_at}</dd>
-        <dt>Value</dt>
-        <dd>{item.value}</dd>
-      </dl>
-    </>
-  );
-}
+import { CopyButton } from "./CopyButton";
 
-function citation(
-  line: LineView,
-  bundleHash: string | null,
-  signature: string | null,
-): string {
+function citation(line: LineView, bundleHash: string | null, signature: string | null): string {
   const parts = [`${line.label} ${line.button_text}`];
   if (line.kind === "calc") {
     parts.push(`(calculator ${line.fn} ${line.fn_version})`);
@@ -47,6 +19,33 @@ function citation(
   return parts.join(" ");
 }
 
+function Fields({ item }: { item: ReceiptDetail }) {
+  return (
+    <div className="receipt-fields">
+      <p className="hash-line">
+        <span className="k">Endpoint</span> <span className="v mono">{item.endpoint_key}</span>
+      </p>
+      <p className="hash-line">
+        <span className="k">Field</span> <span className="v mono">{item.field_path}</span>
+      </p>
+      <p className="hash-line">
+        <span className="k">Unit</span> <span className="v mono">{item.unit}</span>{" "}
+        <span className="k">Subject</span>{" "}
+        <span className="v mono">
+          {item.subject_type} {item.subject_id}
+        </span>
+      </p>
+      <p className="hash-line">
+        <span className="k">As of</span> <span className="v mono">{item.as_of}</span>{" "}
+        <span className="k">Fetched</span> <span className="v mono">{item.fetched_at}</span>
+      </p>
+      <p className="hash-line">
+        <span className="k">Value</span> <span className="v mono">{item.value}</span>
+      </p>
+    </div>
+  );
+}
+
 export function ReceiptPanel({
   line,
   bundleHash = null,
@@ -57,23 +56,19 @@ export function ReceiptPanel({
   signature?: string | null;
 }) {
   return (
-    <article className="receipt">
-      <h2>{line.label}</h2>
-      <p>
-        Citation <code className="mono">{citation(line, bundleHash, signature)}</code>{" "}
-        <button
-          type="button"
-          onClick={() => void navigator.clipboard.writeText(citation(line, bundleHash, signature))}
-        >
-          Copy citation
-        </button>
-      </p>
+    <article className="receipt-panel" aria-label={`${line.label} receipt`}>
+      <div className="cardhead">
+        <span className="k">{line.label} receipt</span>
+        <CopyButton
+          value={citation(line, bundleHash, signature)}
+          label="Copy citation"
+        />
+      </div>
       {line.kind === "calc" ? (
         <>
-          <p>
-            Calculator {line.fn} version {line.fn_version}
+          <p className="meta-line">
+            Calculator {line.fn} · version {line.fn_version} · shown as {line.button_text}
           </p>
-          <p>Shown as {line.button_text}</p>
           {line.inputs.map((item) => (
             <Fields key={`${item.receipt_id}:${item.field_path}`} item={item} />
           ))}
@@ -81,7 +76,7 @@ export function ReceiptPanel({
       ) : line.receipt ? (
         <Fields item={line.receipt} />
       ) : (
-        <p>{line.button_text}</p>
+        <p className="meta-line">{line.button_text}</p>
       )}
     </article>
   );

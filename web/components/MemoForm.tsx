@@ -1,12 +1,19 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { apiPost } from "@/lib/api";
-import type { AmbiguousPayload, CreateResult } from "@/lib/types";
+import type { AmbiguousPayload, CreateResult, RecordedMemo } from "@/lib/types";
 
-export function MemoForm({ recordedMint }: { recordedMint: string }) {
+export function MemoForm({
+  recordedMint,
+  recorded,
+}: {
+  recordedMint: string;
+  recorded: RecordedMemo[];
+}) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState<"replay" | "live">("replay");
@@ -14,9 +21,13 @@ export function MemoForm({ recordedMint }: { recordedMint: string }) {
   const [error, setError] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<AmbiguousPayload["candidates"]>([]);
   const [busy, setBusy] = useState(false);
+  const empty = query.trim() === "";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (empty) {
+      return;
+    }
     setBusy(true);
     setError(null);
     setCandidates([]);
@@ -47,27 +58,49 @@ export function MemoForm({ recordedMint }: { recordedMint: string }) {
   }
 
   return (
-    <form onSubmit={(event) => void onSubmit(event)}>
-      {error ? (
-        <p className="alert" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <label htmlFor="query">Solana mint or ticker</label>
-      <input
-        id="query"
-        name="query"
-        type="text"
-        required
-        autoComplete="off"
-        spellCheck={false}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder={recordedMint}
-      />
-      <fieldset>
+    <form
+      className="receipt form-receipt enter-card"
+      aria-label="Write a memo"
+      onSubmit={(event) => void onSubmit(event)}
+    >
+      <span className="perf-top" />
+      <span className="perf-bottom" />
+      <span className="stub-line" />
+      <span className="punch t" />
+      <span className="punch b" />
+
+      <div className={`field${error ? " is-error" : ""}`}>
+        <label htmlFor="query">Solana mint or ticker</label>
+        <input
+          className="input"
+          id="query"
+          name="query"
+          type="text"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={recordedMint}
+          autoComplete="off"
+          spellCheck={false}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "form-error" : empty ? "form-hint" : undefined}
+        />
+        {error ? (
+          <p className="err-line" id="form-error" role="alert">
+            <span className="glyph" aria-hidden="true">
+              ✕
+            </span>
+            <span>{error}</span>
+          </p>
+        ) : empty ? (
+          <p className="field-hint" id="form-hint">
+            Nothing to bind yet.
+          </p>
+        ) : null}
+      </div>
+
+      <fieldset className="fieldset">
         <legend>Mode</legend>
-        <label>
+        <label className="radio">
           <input
             type="radio"
             name="mode"
@@ -77,7 +110,7 @@ export function MemoForm({ recordedMint }: { recordedMint: string }) {
           />{" "}
           Replay recorded data
         </label>
-        <label>
+        <label className="radio">
           <input
             type="radio"
             name="mode"
@@ -88,36 +121,59 @@ export function MemoForm({ recordedMint }: { recordedMint: string }) {
           Live CoinGecko run
         </label>
       </fieldset>
+
       {mode === "live" ? (
-        <>
+        <div className="field">
           <label htmlFor="passcode">Judge passcode</label>
           <input
+            className="input"
             id="passcode"
             name="passcode"
             type="password"
-            autoComplete="off"
             value={passcode}
             onChange={(event) => setPasscode(event.target.value)}
+            autoComplete="off"
           />
-        </>
+        </div>
       ) : null}
-      <p>
-        <button type="submit" disabled={busy}>
-          {busy ? "Writing memo" : "Write memo"}
-        </button>
-      </p>
+
+      <button
+        className="btn btn-primary"
+        type="submit"
+        style={{ width: "100%" }}
+        disabled={empty || busy}
+        aria-busy={busy}
+      >
+        Write memo
+      </button>
+
+      {recorded.length > 0 ? (
+        <div className="recorded">
+          <span className="rlabel">Recorded:</span>
+          {recorded.map((memo) => (
+            <Link key={memo.report_id} className="chip" href={`/r/${memo.report_id}`}>
+              {memo.name}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+
       {candidates.length > 0 ? (
-        <section aria-live="polite">
-          <h2>More than one candidate</h2>
-          <p>Proofline does not guess. Pick a mint and paste it.</p>
+        <div className="field" style={{ marginTop: "16px" }}>
+          <p className="err-line" role="alert">
+            <span className="glyph" aria-hidden="true">
+              ✕
+            </span>
+            <span>More than one candidate. Proofline does not guess — pick one.</span>
+          </p>
           <ul className="candidates">
             {candidates.map((row) => (
-              <li key={`${row.symbol}-${row.name}`}>
+              <li key={`${row.symbol}-${row.name}`} className="mono">
                 {row.name} ({row.symbol})
               </li>
             ))}
           </ul>
-        </section>
+        </div>
       ) : null}
     </form>
   );

@@ -1,42 +1,34 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Mono, Literata, Source_Sans_3 } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 
 import "./globals.css";
 
-const literata = Literata({
-  subsets: ["latin"],
-  variable: "--font-literata",
-  display: "swap",
-});
-
-const source = Source_Sans_3({
-  subsets: ["latin"],
-  variable: "--font-source",
-  display: "swap",
-});
-
-const plex = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-plex",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
+  metadataBase: new URL("https://proofline-gray-sigma.vercel.app"),
   title: {
     default: "Proofline",
     template: "%s · Proofline",
   },
   description:
     "A Solana token due-diligence memo. Every figure is a CoinGecko receipt. The bundle hash is a Memo on chain.",
+  icons: {
+    icon: [
+      { url: "/proofline-mark-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/proofline-mark-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: "/proofline-mark-512.png",
+  },
+  openGraph: {
+    images: ["/proofline-mark-512.png"],
+  },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = {
+  themeColor: "#16303c",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${literata.variable} ${source.variable} ${plex.variable}`}
-    >
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

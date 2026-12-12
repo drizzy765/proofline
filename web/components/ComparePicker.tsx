@@ -21,11 +21,12 @@ export function ComparePicker({ a, b }: { a: string; b: string }) {
 
   return (
     <form onSubmit={go}>
-      <div className="row">
-        <label htmlFor="left">
-          First memo
+      <div className="pair" style={{ gap: "20px" }}>
+        <div className="field">
+          <label htmlFor="left">First memo</label>
           <select
             id="left"
+            className="input"
             value={left}
             onChange={(event) => setLeft(event.target.value)}
           >
@@ -35,11 +36,12 @@ export function ComparePicker({ a, b }: { a: string; b: string }) {
               </option>
             ))}
           </select>
-        </label>
-        <label htmlFor="right">
-          Second memo
+        </div>
+        <div className="field">
+          <label htmlFor="right">Second memo</label>
           <select
             id="right"
+            className="input"
             value={right}
             onChange={(event) => setRight(event.target.value)}
           >
@@ -49,14 +51,19 @@ export function ComparePicker({ a, b }: { a: string; b: string }) {
               </option>
             ))}
           </select>
-        </label>
-        <button type="submit" disabled={same}>
+        </div>
+      </div>
+      <div className="btn-row">
+        <button className="btn btn-primary" type="submit" disabled={same}>
           Compare
         </button>
       </div>
       {same ? (
-        <p className="alert" role="alert">
-          Compare needs two different reports.
+        <p className="err-line" role="alert">
+          <span className="glyph" aria-hidden="true">
+            ✕
+          </span>
+          <span>Compare needs two different reports.</span>
         </p>
       ) : null}
     </form>
