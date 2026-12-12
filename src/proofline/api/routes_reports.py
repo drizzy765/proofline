@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import math
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -13,6 +14,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from proofline.api.demo_artifacts import highlight_numbers, load_artifacts
 from proofline.api.json_api import (
     compare_payload,
     created_payload,
@@ -25,7 +27,7 @@ from proofline.api.json_api import (
     wants_json,
 )
 from proofline.api.rate_limit import IpRateLimit
-from proofline.api.recorded import RECORDED_MEMOS, name_symbol, resolve_recorded
+from proofline.api.recorded import RECORDED_MEMOS, display_title, name_symbol, resolve_recorded
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -45,6 +47,7 @@ from proofline.api.report_page import (
     load_report,
     verify_command,
 )
+from proofline.api.session import client_key
 from proofline.coingecko.catalog import load_catalog
 from proofline.report_run import ReportError, run_report
 from proofline.verifier.verify import verify as verify_bundle
@@ -87,26 +90,38 @@ def register_report_routes(
     def compare(a: str = "", b: str = "") -> JSONResponse:
         return compare_payload(a, b, bundles_dir, catalog, tamper_enabled=tamper_enabled)
 
+    @app.get("/api/blocks", response_model=None)
+    def blocks_json() -> JSONResponse:
+        artifacts = load_artifacts()
+        if artifacts is None:
+            return JSONResponse(
+                {"kind": "missing", "error": "demo artifact is not available"},
+                status_code=404,
+            )
+        return JSONResponse(artifacts)
+
     @app.get("/blocks", response_class=HTMLResponse)
     def blocks_page(request: Request) -> HTMLResponse:
+        artifacts = load_artifacts()
+        baseline_html = (
+            highlight_numbers(str(artifacts["baseline"]["text"])) if artifacts is not None else None
+        )
         return templates.TemplateResponse(
             request,
             "blocks.html",
-            {"attribution_text": ATTRIBUTION_TEXT, "attribution_url": ATTRIBUTION_URL},
+            {
+                "attribution_text": ATTRIBUTION_TEXT,
+                "attribution_url": ATTRIBUTION_URL,
+                "artifacts": artifacts,
+                "baseline_html": baseline_html,
+            },
         )
 
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request) -> HTMLResponse:
-        return templates.TemplateResponse(
-            request,
-            "home.html",
-            {
-                "attribution_text": ATTRIBUTION_TEXT,
-                "attribution_url": ATTRIBUTION_URL,
-                "error": None,
-                "recorded": RECORDED_MEMOS,
-            },
-        )
+        context = _base_home(None)
+        context["preview"] = _preview_context(bundles_dir, catalog)
+        return templates.TemplateResponse(request, "home.html", context)
 
     @app.get("/r/{report_id}", response_class=HTMLResponse)
     def report_page(request: Request, report_id: str) -> HTMLResponse:
@@ -159,6 +174,7 @@ def register_report_routes(
                 "recorded_age": age_text(report.created_at, datetime.now(UTC)),
                 "name": named[0] if named is not None else None,
                 "symbol": named[1] if named is not None else None,
+                "title": display_title(named[0], named[1]) if named is not None else None,
                 "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
                 "derived": derived_reads(report),
                 "share_path": f"/r/{report.report_id}",
@@ -293,21 +309,29 @@ def register_report_routes(
                 if json_out:
                     return error_payload("live run needs the judge passcode")
                 return _home_error(request, templates, "live run needs the judge passcode")
-            ip = request.client.host if request.client is not None else "unknown"
-            if not limiter.allow(ip, time.time()):
-                if json_out:
-                    return error_payload("live run rate limit")
-                return _home_error(request, templates, "live run rate limit")
+            retry = limiter.allow(client_key(request), time.time())
+            if retry is not None:
+                return _rate_limited(
+                    request,
+                    templates,
+                    json_out=json_out,
+                    retry=retry,
+                    message="The live run is busy right now.",
+                )
         elif mode != "replay":
             if json_out:
                 return error_payload("mode is unknown")
             return _home_error(request, templates, "mode is unknown")
         if mode == "replay":
-            ip = request.client.host if request.client is not None else "unknown"
-            if not replay_limiter.allow(ip, time.time()):
-                if json_out:
-                    return error_payload("replay rate limit")
-                return _home_error(request, templates, "replay rate limit")
+            retry = replay_limiter.allow(client_key(request), time.time())
+            if retry is not None:
+                return _rate_limited(
+                    request,
+                    templates,
+                    json_out=json_out,
+                    retry=retry,
+                    message="You've opened a lot of memos in a minute.",
+                )
             recorded = resolve_recorded(query)
             if recorded is None:
                 if json_out:
@@ -386,18 +410,78 @@ def register_report_routes(
         return _home_error(request, templates, "unresolved")
 
 
-def _home_error(request: Request, templates: Jinja2Templates, message: str) -> HTMLResponse:
+def _base_home(error: str | None) -> dict[str, object]:
+    return {
+        "attribution_text": ATTRIBUTION_TEXT,
+        "attribution_url": ATTRIBUTION_URL,
+        "sentence": VERIFIED_SENTENCE,
+        "error": error,
+        "recorded": RECORDED_MEMOS,
+        "preview": None,
+    }
+
+
+def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
+    """The recorded Bonk memo rendered as a landing receipt card, or None."""
+    try:
+        report = load_report("hand-built", bundles_dir, catalog)
+        path = find_bundle_path("hand-built", bundles_dir)
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (ReportNotFound, ReportPageError, OSError, UnicodeError, json.JSONDecodeError):
+        return None
+    if not isinstance(document, dict):
+        return None
+    named = name_symbol(report.subject_id) if report.subject_id is not None else None
+    bundle_hash = document.get("bundle_hash")
+    return {
+        "report": report,
+        "name": named[0] if named is not None else None,
+        "symbol": named[1] if named is not None else None,
+        "title": display_title(named[0], named[1]) if named is not None else None,
+        "anchored": is_anchored(document),
+        "signature": anchor_signature(document),
+        "explorer_url": anchor_explorer_url(document),
+        "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+        "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
+        "derived": derived_reads(report),
+    }
+
+
+def _home_error(
+    request: Request,
+    templates: Jinja2Templates,
+    message: str,
+    *,
+    status_code: int = 400,
+) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "home.html",
-        {
-            "attribution_text": ATTRIBUTION_TEXT,
-            "attribution_url": ATTRIBUTION_URL,
-            "error": message,
-            "recorded": RECORDED_MEMOS,
-        },
-        status_code=400,
+        _base_home(message),
+        status_code=status_code,
     )
+
+
+def _rate_limited(
+    request: Request,
+    templates: Jinja2Templates,
+    *,
+    json_out: bool,
+    retry: float,
+    message: str,
+) -> HTMLResponse | JSONResponse:
+    """429 with a human sentence and a correct Retry-After. Never a developer string."""
+    wait = max(1, math.ceil(retry))
+    full = f"{message} Try again in {wait} seconds."
+    if json_out:
+        response: HTMLResponse | JSONResponse = JSONResponse(
+            {"kind": "rate_limited", "error": full, "retry_after": wait},
+            status_code=429,
+        )
+    else:
+        response = _home_error(request, templates, full, status_code=429)
+    response.headers["Retry-After"] = str(wait)
+    return response
 
 
 def _passcode_ok(provided: str, expected: str) -> bool:

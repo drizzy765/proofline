@@ -22,13 +22,12 @@ export function CopyField({
   }
 
   return (
-    <p className="row">
-      <span>
-        {label} <code className="mono">{value}</code>
-      </span>
+    <div className="copy-field">
+      <span className="copy-label">{label}</span>
+      <pre className="mono copy-value">{value}</pre>
       <button type="button" onClick={() => void copy()}>
         {copied ? "Copied" : "Copy"}
       </button>
-    </p>
+    </div>
   );
 }

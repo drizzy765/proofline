@@ -22,8 +22,10 @@ _RPC_FALLBACKS: dict[str, list[str]] = {
     "https://api.mainnet-beta.solana.com": [
         "https://api.mainnet-beta.solana.com",
         "https://solana.publicnode.com",
+        "https://solana.drpc.org",
     ],
     "https://api.devnet.solana.com": [
+        "https://api.devnet.solana.com",
         "https://api.devnet.solana.com",
     ],
 }
@@ -92,6 +94,11 @@ class HttpxRpc:
         self.last_endpoint: str | None = None
 
     def call(self, method: str, params: list[object]) -> object:
+        if method == "getTransaction":
+            return self._call_transaction(method, params)
+        return self._call_plain(method, params)
+
+    def _call_plain(self, method: str, params: list[object]) -> object:
         last: Exception | None = None
         for url in self._urls:
             for attempt in range(self._attempts):
@@ -100,11 +107,51 @@ class HttpxRpc:
                 except RpcError as exc:
                     last = exc
                     if attempt + 1 < self._attempts:
-                        self._sleeper(self._backoff[min(attempt, len(self._backoff) - 1)])
+                        self._wait(attempt)
                     continue
                 self.last_endpoint = url
                 return result
         raise RpcError("could not reach Solana just now") from last
+
+    def _call_transaction(self, method: str, params: list[object]) -> object:
+        """getTransaction with per-endpoint retry.
+
+        A transport failure moves to the next endpoint. A null result ("memo
+        absent in this response") retries the same endpoint once, then moves on.
+        Returns None only when every endpoint consistently returns null.
+        """
+        last: Exception | None = None
+        saw_absent = False
+        wait = 0
+        for url in self._urls:
+            try:
+                result = self._post(url, method, params)
+            except RpcError as exc:
+                last = exc
+                wait = self._wait(wait)
+                continue
+            if result is not None:
+                self.last_endpoint = url
+                return result
+            saw_absent = True
+            wait = self._wait(wait)
+            try:
+                result = self._post(url, method, params)
+            except RpcError as exc:
+                last = exc
+                wait = self._wait(wait)
+                continue
+            if result is not None:
+                self.last_endpoint = url
+                return result
+        if saw_absent:
+            return None
+        raise RpcError("could not reach Solana just now") from last
+
+    def _wait(self, index: int) -> int:
+        if self._backoff:
+            self._sleeper(self._backoff[min(index, len(self._backoff) - 1)])
+        return index + 1
 
     def _post(self, url: str, method: str, params: list[object]) -> object:
         try:

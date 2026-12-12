@@ -4,64 +4,182 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Proofline</title>
+  <script src="/static/htmx.min.js"></script>
   <style>
-    :root { color: #1a1a1a; background: #f6f5f2; }
-    body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
-    main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
-    h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 0.5rem; }
-    p { margin: 0 0 1rem; }
-    fieldset { border: 1px solid #1a1a1a; margin: 0 0 1rem; padding: 0.75rem 1rem; }
-    legend { font-weight: 650; padding: 0 0.35rem; }
-    label { display: block; margin: 0.4rem 0; }
-    input[type="text"], input[type="password"] {
-      font: inherit; width: 100%; max-width: 36rem; box-sizing: border-box;
-      border: 1px solid #1a1a1a; padding: 0.4rem 0.5rem; background: #fff;
+    :root {
+      --ink: #14161a; --ink-2: #3d434e; --ink-3: #6b7280;
+      --paper: #f6f5f2; --sheet: #fbfaf7; --line: rgba(20,22,26,.16);
+      --ok: #1c5c43; --ok-bg: #e3efe8; --bad: #a4271c; --bad-bg: #f8e6e3; --warn: #8a5a12; --warn-bg: #f6ecd8;
     }
-    button { font: inherit; color: inherit; background: #fff; border: 1px solid #1a1a1a; padding: 0.4rem 0.75rem; cursor: pointer; }
-    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
-    .error { margin: 0 0 1rem; }
-    .recorded-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
-    .chip-label { font-weight: 650; }
-    .chip { text-decoration: none; border: 1px solid #1a1a1a; padding: 0.25rem 0.6rem; background: #fff; }
-    .chip:hover { background: #efe9dc; }
-    nav { margin: 0 0 1.5rem; }
-    footer { margin-top: 2rem; }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0 0 1.5rem; font-size: 0.95rem; }
+    nav a { color: var(--ink); text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
     a { color: inherit; }
+    .lede { max-width: 42rem; margin: 0 0 1.5rem; }
+    h1 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 680; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
+    .lede p { margin: 0; color: var(--ink-2); }
+    .error { margin: 0 0 1rem; padding: 0.7rem 0.9rem; border: 1px solid var(--bad); background: var(--bad-bg); color: var(--bad); font-weight: 600; }
+    .desk { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; margin: 0 0 1.25rem; }
+    .sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 3px; padding: 1.25rem; }
+    h2 { font-size: 1.1rem; font-weight: 650; margin: 0 0 0.75rem; }
+    label { display: block; margin: 0.5rem 0 0.3rem; font-weight: 600; }
+    input[type="text"], input[type="password"] {
+      font: inherit; width: 100%; box-sizing: border-box; color: var(--ink);
+      background: #fff; border: 1px solid var(--ink); border-radius: 2px; padding: 0.42rem 0.5rem;
+    }
+    fieldset { border: 1px solid var(--ink); border-radius: 2px; margin: 0.75rem 0; padding: 0.5rem 0.8rem 0.6rem; }
+    legend { font-weight: 650; padding: 0 0.3rem; }
+    fieldset label { display: flex; gap: 0.4rem; align-items: baseline; margin: 0.3rem 0; font-weight: 400; }
+    button, .chip { font: inherit; color: inherit; background: #fff; border: 1px solid var(--ink); border-radius: 2px; padding: 0.4rem 0.75rem; cursor: pointer; text-decoration: none; display: inline-block; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    .recorded-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0 0; }
+    .chip:hover, button:hover { background: #efeade; }
+    .mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; font-size: 0.85rem; overflow-wrap: anywhere; }
+    .muted { color: var(--ink-3); }
+    .sub { margin: 0 0 0.5rem; }
+    .mint { font-size: 0.82rem; color: var(--ink-2); overflow-wrap: anywhere; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.6rem; }
+    .badge { font-size: 0.78rem; padding: 0.12rem 0.5rem; border-radius: 3px; border: 1px solid var(--line); }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); }
+    ol.lines { list-style: none; margin: 0.5rem 0 0; padding: 0; border-bottom: 1px solid var(--line); }
+    ol.lines li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: baseline; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+    .label { font-weight: 650; }
+    .figure { font-family: ui-monospace, Menlo, monospace; text-align: right; }
+    .derived { font-weight: 650; padding: 0.6rem 0; margin: 0; }
+    #home-receipt { margin-top: 0.75rem; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .stamp { display: inline-block; font-weight: 700; letter-spacing: 0.03em; border: 2px solid var(--bad); color: var(--bad); padding: 0.1rem 0.45rem; margin: 0 0 0.6rem; }
+    .stamp.ok { border-color: var(--ok); color: var(--ok); }
+    pre.mono { background: #efeade; border: 1px solid var(--line); border-radius: 2px; padding: 0.8rem 0.9rem; overflow-x: auto; white-space: pre-wrap; margin: 0.5rem 0; }
+    .sentence { color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 2rem; }
+    footer { margin-top: 1rem; color: var(--ink-3); font-size: 0.9rem; }
+    @media (max-width: 760px) { .desk, .pair { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <main>
     <nav>
-      <a href="/proof">Anchored memos</a>
+      <a href="/">Proofline</a>
+      <a href="/">Memo</a>
+      <a href="/proof">Proof</a>
+      <a href="/compare">Compare</a>
+      <a href="/blocks">Blocks</a>
+      <a href="https://github.com/drizzy765/proofline">GitHub</a>
     </nav>
-    <h1>Proofline</h1>
-    <p>Paste a Solana mint or a ticker. Replay uses recorded CoinGecko receipts and needs no key. Live runs need the judge passcode. Mainnet anchoring stays on the CLI.</p>
+
+    <header class="lede">
+      <h1>Every number, on the record.</h1>
+      <p>Paste a Solana mint. Get six figures — price, market cap, FDV, liquidity, holder concentration, security flag. Each one is bound to a CoinGecko field and the bundle's hash on Solana, so anyone can prove the number wasn't invented. If a figure can't be bound, Proofline refuses to print it.</p>
+    </header>
+
     {% if error %}
     <p class="error" role="alert">{{ error }}</p>
     {% endif %}
-    <form method="post" action="/">
-      <label for="query">Solana mint or ticker</label>
-      <input id="query" name="query" type="text" required autocomplete="off" spellcheck="false">
-      <fieldset>
-        <legend>Mode</legend>
-        <label><input type="radio" name="mode" value="replay" checked> Replay recorded data</label>
-        <label><input type="radio" name="mode" value="live"> Live CoinGecko run</label>
-      </fieldset>
-      <label for="passcode">Judge passcode (live only)</label>
-      <input id="passcode" name="passcode" type="password" autocomplete="off">
-      <p><button type="submit">Write memo</button></p>
-    </form>
-    {% if recorded %}
-    <p class="recorded-chips">
-      <span class="chip-label">Recorded memos:</span>
-      {% for memo in recorded %}
-      <a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>
-      {% endfor %}
-    </p>
-    {% endif %}
+
+    <div class="desk">
+      <section class="sheet">
+        <h2>Paste a mint</h2>
+        <form method="post" action="/">
+          <label for="query">Solana mint or ticker</label>
+          <input id="query" name="query" type="text" required autocomplete="off" spellcheck="false" placeholder="DezXAZ8z7… or bonk">
+          <fieldset>
+            <legend>Mode</legend>
+            <label><input type="radio" name="mode" value="replay" checked> Replay recorded data</label>
+            <label><input type="radio" name="mode" value="live"> Live CoinGecko run</label>
+          </fieldset>
+          <div id="passcode-field">
+            <label for="passcode">Judge passcode (live only)</label>
+            <input id="passcode" name="passcode" type="password" autocomplete="off">
+          </div>
+          <p style="margin-top:0.9rem"><button type="submit">Write memo</button></p>
+        </form>
+        {% if recorded %}
+        <p class="recorded-chips">
+          <span class="muted">Recorded memos:</span>
+          {% for memo in recorded %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+        </p>
+        {% endif %}
+      </section>
+
+      <section class="sheet" aria-label="Recorded Bonk memo">
+        {% if preview %}
+        <h2>{% if preview.title %}{{ preview.title }}{% else %}Recorded memo{% endif %}</h2>
+        <p class="sub"><span class="mint">{{ preview.report.subject_id }}</span></p>
+        <div class="badges">
+          {% if preview.anchored %}<span class="badge ok">Anchored on Solana</span>{% else %}<span class="badge warn">Not anchored</span>{% endif %}
+          {% if preview.recorded_age and preview.recorded_age != "today" %}<span class="badge warn">{{ preview.recorded_age }}</span>{% endif %}
+        </div>
+        {% if preview.explorer_url %}
+        <p class="muted" style="margin:0 0 0.5rem">memo tx <a class="mono" href="{{ preview.explorer_url }}">{{ preview.signature[:20] }}…</a></p>
+        {% endif %}
+        <ol class="lines">
+          {% for line in preview.report.lines %}
+          <li>
+            <span class="label">{{ line.label }}</span>
+            {% if line.status == "bound" %}
+            <button type="button" hx-get="/r/{{ preview.report.report_id }}/lines/{{ line.line_id }}" hx-target="#home-receipt" hx-swap="innerHTML">{{ line.button_text }}</button>
+            {% else %}
+            <span class="figure">{{ line.button_text }}</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+        {% if preview.derived %}
+        <p class="derived">{% for read in preview.derived %}{{ read.text }}{% endfor %}</p>
+        {% endif %}
+        <div id="home-receipt" aria-live="polite"></div>
+        {% else %}
+        <p class="muted">The recorded memo loads from the API once the bundle is reachable.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <section class="sheet" style="margin-bottom:1.25rem">
+      <h2>What happens when someone edits a number</h2>
+      <div class="pair">
+        <div>
+          <p class="stamp ok">✓ bundle hash matches</p>
+          <p>The published memo carries a bundle hash and a Solana Memo transaction. <code class="mono">proofline verify</code> reads that memo back from chain before it prints anything.</p>
+          <p><a href="/proof">See the anchored memos</a></p>
+        </div>
+        <div>
+          <p class="stamp">TAMPERED</p>
+          <p>Change one digit and the on-chain hash no longer matches the file. The verifier reports <strong>memo mismatch</strong> instead of a number.</p>
+          <p><a href="/r/hand-built">Try it on Bonk</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sheet">
+      <h2>Or let your agent ask</h2>
+      <p>Proofline ships an MCP server so other agents get the same receipt-bound numbers, never a bare figure.</p>
+      <pre class="mono">proofline mcp --transport stdio
+# tools: generate_verified_memo, verify_bundle, get_receipt</pre>
+      <p class="muted">Anything CoinGecko can't supply comes back as "not available from CoinGecko", never an estimate.</p>
+    </section>
+
+    <p class="sentence">{{ sentence }}</p>
     <footer>
       <a href="{{ attribution_url }}">{{ attribution_text }}</a>
     </footer>
   </main>
+  <script>
+    (function () {
+      var field = document.getElementById("passcode-field");
+      if (!field) return;
+      function sync() {
+        var checked = document.querySelector('input[name="mode"]:checked');
+        field.hidden = !(checked && checked.value === "live");
+      }
+      document.querySelectorAll('input[name="mode"]').forEach(function (radio) {
+        radio.addEventListener("change", sync);
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
+import Link from "next/link";
+
 import { ComparePicker } from "@/components/ComparePicker";
-import { MemoInteractive } from "@/components/MemoInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
 import { SAVED_MEMOS } from "@/lib/saved";
@@ -20,6 +21,8 @@ type PageProps = {
 function labelFor(id: string): string {
   return SAVED_MEMOS.find((item) => item.id === id)?.label ?? id;
 }
+
+type DiffRow = { label: string; a: string; b: string; same: boolean };
 
 export default async function ComparePage({ searchParams }: PageProps) {
   const params = await searchParams;
@@ -42,6 +45,23 @@ export default async function ComparePage({ searchParams }: PageProps) {
   } catch (err) {
     apiError = err instanceof Error ? err.message : "The API is not reachable.";
   }
+
+  const comparison = payload && payload.kind === "compare" ? payload : null;
+  let rows: DiffRow[] = [];
+  if (comparison) {
+    const left = comparison.a.report.lines;
+    const right = comparison.b.report.lines;
+    rows = left.map((line, index) => {
+      const other = right[index];
+      return {
+        label: line.label,
+        a: line.button_text,
+        b: other ? other.button_text : "",
+        same: other ? line.button_text === other.button_text : false,
+      };
+    });
+  }
+  const identical = rows.filter((row) => row.same).length;
 
   return (
     <>
@@ -67,17 +87,39 @@ export default async function ComparePage({ searchParams }: PageProps) {
             {payload.error}
           </p>
         ) : null}
-        {payload && payload.kind === "compare" ? (
-          <div className="compare">
-            <article className="sheet">
-              <h2>{labelFor(payload.a.report.report_id)}</h2>
-              <MemoInteractive key={payload.a.report.report_id} memo={payload.a} />
-            </article>
-            <article className="sheet">
-              <h2>{labelFor(payload.b.report.report_id)}</h2>
-              <MemoInteractive key={payload.b.report.report_id} memo={payload.b} />
-            </article>
-          </div>
+        {comparison ? (
+          <section className="sheet stack-sheet">
+            <p className="muted">
+              {identical} of {rows.length} rows identical.
+            </p>
+            <table className="diff-table">
+              <thead>
+                <tr>
+                  <th />
+                  <th>{labelFor(comparison.a.report.report_id)}</th>
+                  <th>{labelFor(comparison.b.report.report_id)}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.label} className={row.same ? undefined : "diff-row"}>
+                    <td className="label">{row.label}</td>
+                    <td className="figure">{row.a}</td>
+                    <td className="figure">{row.b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted">
+              <Link href={`/r/${comparison.a.report.report_id}`}>
+                Open {labelFor(comparison.a.report.report_id)}
+              </Link>{" "}
+              ·{" "}
+              <Link href={`/r/${comparison.b.report.report_id}`}>
+                Open {labelFor(comparison.b.report.report_id)}
+              </Link>
+            </p>
+          </section>
         ) : null}
       </main>
       <SiteFooter

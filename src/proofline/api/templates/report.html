@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ name ~ " · " ~ symbol if name else "Token memo" }}</title>
+  <title>{% if title %}{{ title }}{% else %}Token memo{% endif %}</title>
   <script src="/static/htmx.min.js"></script>
   <style>
     :root {
@@ -39,6 +39,7 @@
     footer { margin-top: 2rem; color: var(--ink-2); font-size: 0.9rem; }
     a { color: inherit; }
     .muted { color: var(--ink-3); }
+    pre.mono { background: #efeade; border: 1px solid var(--line); border-radius: 3px; padding: 0.6rem 0.7rem; overflow-x: auto; white-space: pre-wrap; margin: 0 0 0.6rem; }
     .derived { padding: 0.65rem 0; border-top: 1px solid var(--line); font-weight: 600; }
     .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0 0 1rem; font-size: 0.88rem; color: var(--ink-2); }
     .meta a { text-decoration: underline; }
@@ -54,7 +55,7 @@
       <a href="/blocks">Blocks</a>
       <a href="https://github.com/drizzy765/proofline">GitHub</a>
     </nav>
-    <h1>{% if name %}{{ name }} · {{ symbol }}{% else %}Token memo{% endif %}</h1>
+    <h1>{% if title %}{{ title }}{% else %}Token memo{% endif %}</h1>
     {% if report.subject_id %}
     <p class="sub">
       <span class="mint" id="mint">{{ report.subject_id }}</span>
@@ -81,7 +82,9 @@
     <p>Share <code class="mono" id="share-path">{{ share_path }}</code>
       <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('share-path').textContent)">Copy</button>
     </p>
-    <p class="muted">Verify <code class="mono">{{ verify_command }}</code></p>
+    <p class="muted" style="margin-bottom:0.25rem">Verify</p>
+    <pre class="mono" id="verify-command">{{ verify_command }}</pre>
+    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('verify-command').textContent)">Copy</button>
     <ol class="lines">
       {% for line in report.lines %}
       <li id="line-{{ line.line_id }}">

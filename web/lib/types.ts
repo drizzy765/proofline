@@ -109,24 +109,46 @@ export type Step = { id: string; status: string; detail: string };
 export type Readback = {
   slot: number | null;
   block_time: number | null;
+  block_time_text: string | null;
   commitment: string;
   endpoint: string | null;
   signature: string | null;
+  read_at: string | null;
 };
-export type VerifyPayload = { status: string; steps: Step[]; readback: Readback | null };
+export type VerifyPayload = {
+  status: string;
+  steps: Step[];
+  readback: Readback | null;
+  message: string | null;
+};
 
 export type ProofRow = {
   report_id: string;
   subject_id: string;
   name: string | null;
   symbol: string | null;
+  title: string | null;
   bundle_hash: string;
   signature: string;
   cluster: string;
   slot: number | null;
   block_time: number | null;
+  block_time_text: string | null;
   explorer_url: string;
   verify_command: string;
+};
+
+export type BlocksPayload = {
+  baseline: { model: string | null; started_at: string | null; text: string };
+  blocked: {
+    rule: string | null;
+    attempts: number | null;
+    model: string | null;
+    outcome: string | null;
+    started_at: string | null;
+  };
+  raw: { baseline: string; blocked: string };
+  links: { baseline: string; blocked: string };
 };
 
 export type ComparePayload = {
@@ -135,7 +157,14 @@ export type ComparePayload = {
   b: MemoPayload;
 };
 
+export type RateLimitedPayload = {
+  kind: "rate_limited";
+  error: string;
+  retry_after: number;
+};
+
 export type CreateResult =
   | CreatedPayload
   | AmbiguousPayload
-  | ErrorPayload;
+  | ErrorPayload
+  | RateLimitedPayload;

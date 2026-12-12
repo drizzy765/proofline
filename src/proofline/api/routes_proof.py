@@ -27,7 +27,7 @@ from proofline.api.report_page import ATTRIBUTION_TEXT, ATTRIBUTION_URL
 from proofline.api.tamper import TamperError, tamper_copy
 from proofline.solana.anchor import DEVNET_RPC, MAINNET_RPC
 from proofline.solana.rpc import HttpxRpc, Rpc
-from proofline.verifier.verify import verify
+from proofline.verifier.verify import failure_message, verify
 
 _TEMPLATES = Path(__file__).resolve().parent / "templates"
 _RPC_URLS = {"mainnet-beta": MAINNET_RPC, "devnet": DEVNET_RPC}
@@ -86,7 +86,12 @@ def register_proof_routes(
         return templates.TemplateResponse(
             request,
             "tamper.html",
-            {"status": result.status, "steps": result.steps, "readback": result.readback},
+            {
+                "status": result.status,
+                "steps": result.steps,
+                "readback": result.readback,
+                "message": failure_message(result),
+            },
         )
 
     @app.post("/api/proof/verify", response_model=None)
@@ -109,7 +114,12 @@ def register_proof_routes(
         return templates.TemplateResponse(
             request,
             "tamper.html",
-            {"status": result.status, "steps": result.steps, "readback": result.readback},
+            {
+                "status": result.status,
+                "steps": result.steps,
+                "readback": result.readback,
+                "message": failure_message(result),
+            },
         )
 
 

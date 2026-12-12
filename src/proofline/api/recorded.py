@@ -62,3 +62,12 @@ def name_symbol(mint: str) -> tuple[str, str] | None:
     if memo is None:
         return None
     return memo["name"], memo["symbol"]
+
+
+def display_title(name: str | None, symbol: str | None) -> str | None:
+    """``Bonk · BONK``, but ``SLERF`` once when the name and symbol are identical."""
+    if not name:
+        return None
+    if not symbol or name == symbol:
+        return name
+    return f"{name} · {symbol}"

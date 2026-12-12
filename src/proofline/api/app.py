@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -19,6 +19,7 @@ from proofline.api.rate_limit import IpRateLimit
 from proofline.api.report_page import default_bundles_dir
 from proofline.api.routes_proof import register_proof_routes
 from proofline.api.routes_reports import register_report_routes
+from proofline.api.session import COOKIE_NAME, new_cookie, read_session
 from proofline.solana.rpc import Rpc
 
 _STATIC = Path(__file__).resolve().parent / "static"
@@ -43,11 +44,26 @@ def create_app(
         CORSMiddleware,
         allow_origins=cors_origins(),
         allow_origin_regex=cors_origin_regex(),
-        allow_credentials=False,
+        allow_credentials=True,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Accept", "Content-Type"],
     )
     app.mount("/static", StaticFiles(directory=_STATIC), name="static")
+
+    @app.middleware("http")
+    async def _session_cookie(request: Request, call_next):
+        response = await call_next(request)
+        if read_session(request.cookies) is None:
+            response.set_cookie(
+                COOKIE_NAME,
+                new_cookie(),
+                max_age=60 * 60 * 24,
+                httponly=True,
+                samesite="none",
+                secure=True,
+                path="/",
+            )
+        return response
 
     @app.get("/health")
     def health() -> dict[str, bool]:

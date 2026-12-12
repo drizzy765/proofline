@@ -61,3 +61,47 @@ def test_total_failure_message_is_surface_safe() -> None:
 def test_safe_endpoint_never_embeds_a_key() -> None:
     assert safe_endpoint("https://mainnet.helius-rpc.com/?api-key=secret") == "configured rpc"
     assert "secret" not in safe_endpoint("https://mainnet.helius-rpc.com/?api-key=secret")
+
+
+def _rpc(url: str, handler) -> HttpxRpc:
+    return HttpxRpc(
+        url,
+        client=_client(handler),
+        attempts=3,
+        backoff_s=(0.0, 0.0, 0.0),
+        sleeper=lambda _s: None,
+    )
+
+
+def test_get_transaction_retries_absent_then_fails_over() -> None:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        if "mainnet-beta" in str(request.url):
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": None})
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {"slot": 1}})
+
+    rpc = _rpc("https://api.mainnet-beta.solana.com", handler)
+    assert rpc.call("getTransaction", ["sig", {}]) == {"slot": 1}
+    assert rpc.last_endpoint == "https://solana.publicnode.com"
+    assert calls.count("https://api.mainnet-beta.solana.com") == 2
+
+
+def test_get_transaction_transport_failure_fails_over() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "mainnet-beta" in str(request.url):
+            return httpx.Response(500)
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {"slot": 2}})
+
+    rpc = _rpc("https://api.mainnet-beta.solana.com", handler)
+    assert rpc.call("getTransaction", ["sig", {}]) == {"slot": 2}
+    assert rpc.last_endpoint == "https://solana.publicnode.com"
+
+
+def test_get_transaction_all_absent_returns_none() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": None})
+
+    rpc = _rpc("https://api.devnet.solana.com", handler)
+    assert rpc.call("getTransaction", ["sig", {}]) is None

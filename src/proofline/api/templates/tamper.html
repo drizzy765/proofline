@@ -14,12 +14,15 @@
   {% if status == "VERIFIED" %}
   <p class="verdict ver">Verified — anyone can re-run this.</p>
   {% if readback %}
-  <p class="readback">slot {{ readback.slot }} · {{ readback.commitment }}{% if readback.block_time is not none %} · block time {{ readback.block_time }}{% endif %}{% if readback.endpoint %} · {{ readback.endpoint }}{% endif %}</p>
+  <p class="readback">slot {{ readback.slot }} · {{ readback.commitment }}{% if readback.block_time_text %} · block time {{ readback.block_time_text }}{% endif %}{% if readback.endpoint %} · {{ readback.endpoint }}{% endif %}</p>
   {% endif %}
   {% elif status == "TAMPERED" %}
   <p class="verdict bad">Not verified — the hash on Solana does not match this file.</p>
-  {% elif status == "UNVERIFIED" %}
-  <p class="verdict warn">Could not reach Solana just now. The bundle still matches the hash we read before. Retrying…</p>
+  {% elif status in ("UNVERIFIED", "UNVERIFIED_STALE") %}
+  <p class="verdict warn">{{ message }}</p>
+  {% if status == "UNVERIFIED_STALE" and readback %}
+  <p class="readback">last good read: slot {{ readback.slot }} · {{ readback.read_at }} · {{ readback.endpoint }}</p>
+  {% endif %}
   {% endif %}
   <details>
     <summary>show steps</summary>
