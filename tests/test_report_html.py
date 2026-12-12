@@ -51,6 +51,8 @@ def test_each_bound_line_opens_its_receipt() -> None:
     view = load_report("hand-built", _BUNDLE.parent, load_catalog())
     client = TestClient(create_app(_BUNDLE.parent))
     for line in view.lines:
+        if line.status != "bound":
+            continue
         response = client.get(f"/r/hand-built/lines/{line.line_id}")
         assert response.status_code == 200
         if line.kind == "calc":
@@ -92,7 +94,7 @@ def test_unavailable_line_is_rendered_from_a_copy(tmp_path: Path) -> None:
     response = TestClient(create_app(tmp_path)).get("/r/hand-built")
     assert response.status_code == 200
     assert "not available from CoinGecko" in response.text
-    assert response.text.count("<button") == 6
+    assert response.text.count("<button") == 5
 
 
 def test_a_wrong_unavailable_sentence_is_not_shown(tmp_path: Path) -> None:

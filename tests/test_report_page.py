@@ -45,6 +45,10 @@ def test_hand_built_lines_match_the_bundle() -> None:
             for item, claim_id in zip(line.inputs, claim["binding"]["inputs"], strict=True):
                 _assert_receipt(item, claims[claim_id], receipts)
             continue
+        if line.kind == "unavailable":
+            assert line.button_text == "not available from CoinGecko"
+            assert line.receipt is None
+            continue
         if line.kind == "entity":
             entity = document["report"]["entities"][0]
             assert line.receipt is not None

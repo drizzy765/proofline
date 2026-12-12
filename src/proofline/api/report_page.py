@@ -336,6 +336,14 @@ def _entity_line(memo, line_id, label, entity_id: str, receipts, catalog: Catalo
     entity = matches[0]
     if entity.name == "":
         raise ReportPageError("entity name is empty")
+    if entity.name == "unknown":
+        return LineView(
+            line_id=line_id,
+            label=label,
+            status="unavailable",
+            kind="unavailable",
+            button_text=UNAVAILABLE_TEXT,
+        )
     receipt = _require_receipt(receipts, entity.binding.receipt_id)
     entry = find_entry(catalog, _text(receipt, "endpoint_key"), entity.binding.field_path)
     if entry is None:
