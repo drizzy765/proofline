@@ -66,7 +66,9 @@ def register_report_routes(
     templates = Jinja2Templates(directory=_TEMPLATES)
     limiter = rate_limit if rate_limit is not None else IpRateLimit()
     replay_limiter = (
-        replay_rate_limit if replay_rate_limit is not None else IpRateLimit(max_events=10, window_s=60)
+        replay_rate_limit
+        if replay_rate_limit is not None
+        else IpRateLimit(max_events=10, window_s=60)
     )
 
     @app.get("/api/meta")

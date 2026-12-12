@@ -517,7 +517,9 @@ def citation_text(
         parts.append(f"(calculator {line.fn} {line.fn_version})")
     elif line.receipt is not None:
         receipt = line.receipt
-        parts.append(f"— CoinGecko {receipt.endpoint_key} {receipt.field_path}, as of {receipt.as_of}")
+        parts.append(
+            f"— CoinGecko {receipt.endpoint_key} {receipt.field_path}, as of {receipt.as_of}"
+        )
     if bundle_hash:
         parts.append(f"bundle {bundle_hash[:16]}…")
     if signature:

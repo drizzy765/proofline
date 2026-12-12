@@ -1,16 +1,44 @@
 # Proofline
 
-**Every number has a receipt.** A Solana token due-diligence agent with a fail-closed number firewall, CLI verifier, on-chain Solana Memo proofs, a local (and Render-ready) judge web app, and an MCP server for other agents.
+**Every number has a receipt.** A Solana token due-diligence agent that turns a mint or a ticker into one fixed six-line memo, where every figure is bound to a saved CoinGecko receipt or a whitelisted calculator, and the bundle hash is anchored in a Solana Memo transaction you can read back from chain.
 
-> **PRE-SUBMIT BANNER:** The YouTube demo URL and the hosted Render URL are still `TBD after real run`. Do not delete this banner until both exist. Never commit `.env` or keys.
+**Who it is for:** anyone who has to hand a token number to someone else and carry the risk — a KOL writing a call, a small-fund analyst, a Discord mod, or another agent calling the MCP server.
+
+> **PRE-SUBMIT BANNER:** The demo video is not recorded yet, so its link stays `TBD after real run`. Do not delete this banner until the video exists. Never commit `.env` or keys.
+
+## Judge path (under 5 minutes)
+
+```bash
+# 1. The 60-second check. No CoinGecko key, no wallet. Reads the hash back from Solana.
+git clone https://github.com/drizzy765/proofline.git && cd proofline
+pip install -e .
+proofline verify examples/bundles/hand-built.json --cluster mainnet-beta
+# expected: V1..V5 [ok], then VERIFIED, plus the memo signature
+```
+
+```bash
+# 2. Regenerate the memo from the recorded CoinGecko responses.
+proofline report --mint DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 --replay
+# expected: a bundle path and report_id; six receipted lines
+```
+
+```
+# 3. The hosted app. Replay needs no key. Click a number for its receipt; Change one digit.
+https://proofline-gray-sigma.vercel.app/r/hand-built
+https://proofline-55q3.onrender.com/            (FastAPI JSON API + HTML fallback)
+```
 
 | Surface | What judges can do | Link / command |
 |---|---|---|
 | **Demo video (3 min)** | Watch a plain agent fail the firewall and a 1-digit tamper fail against Solana mainnet | `TBD after real run` |
-| **Live judge web app** | Replay recorded data, click any number for its CoinGecko receipt, Change one digit, open `/proof` | Local: `proofline serve` → http://127.0.0.1:8000. Hosted: `TBD after real run` |
-| **Public proof list** | Mainnet-anchored memos with Explorer links | http://127.0.0.1:8000/proof after `proofline serve`. Hosted: `TBD after real run` |
+| **Live judge web app** | Replay the recorded memos, click any number for its CoinGecko receipt, Change one digit, open `/proof` and `/compare` | https://proofline-gray-sigma.vercel.app (API: https://proofline-55q3.onrender.com) |
+| **Public proof list** | Mainnet-anchored memos with Explorer links and slot/block time | https://proofline-55q3.onrender.com/proof |
 | **60-second CLI check** | Verify an anchored bundle against Solana mainnet (no API key, no wallet) | `proofline verify examples/bundles/hand-built.json` |
 | **MCP server** | `generate_verified_memo`, `verify_bundle`, `get_receipt` | `proofline mcp` |
+
+**CLI-only vs hosted:** mainnet anchoring is CLI-only (`proofline report --anchor`), so visitors cannot spend SOL. The hosted app serves the recorded memos to anyone, and can run a live CoinGecko fetch only with the organizer passcode (5/hour/IP). Replay covers Bonk, dogwifhat and SLERF; unknown inputs get a helpful message, never a bare error.
+
+**Tests:** `pytest` runs 259 offline tests (all passing); `ruff check .` and `mypy src` are clean. The number firewall, receipt binding, calculators, canonical hashing, and on-chain read-back all have dedicated tests.
 
 Built for the CoinGecko x Superteam **Long Tail: AI Agents with CoinGecko Data** hackathon. Market and on-chain data powered by [CoinGecko API](https://www.coingecko.com/en/api).
 
@@ -26,7 +54,7 @@ A link next to a sentence does not stop an LLM from changing the number. **Proof
 
 ---
 
-## Judge quickstart (under 60 seconds)
+## Local setup (detailed)
 
 ### Path A: local web (zero keys)
 
@@ -62,8 +90,11 @@ Captured output (2026-12-11, public mainnet RPC):
 [ok]   receipt chain intact (5 receipts)
 [ok]   15/15 claims bound
 [ok]   on-chain memo matches (cluster=mainnet-beta, sig=pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR)
+[ok]  read-back (slot=478345387, commitment=finalized, block_time=1796595062)
 VERIFIED
 ```
+
+The verify path retries each endpoint with backoff and fails over across at least two public mainnet RPCs, so a transient outage shows a human sentence ("could not reach Solana just now"), never a cached VERIFIED.
 
 Tamper one digit and verify again:
 
@@ -243,7 +274,7 @@ Live `report` needs `COINGECKO_API_KEY` and `COINGECKO_PLAN` in `.env`. `--ancho
 
 ### Render
 
-`render.yaml` starts `proofline serve --host 0.0.0.0 --port $PORT`. Set `PROOFLINE_ENABLE_TAMPER_DEMO=true` and `PROOFLINE_JUDGE_PASSCODE` on the service. Bundles in `examples/bundles/` survive restarts. The public URL is `TBD after real run`.
+`render.yaml` starts `proofline serve --host 0.0.0.0 --port $PORT`. Set `PROOFLINE_ENABLE_TAMPER_DEMO=true` and `PROOFLINE_JUDGE_PASSCODE` on the service. Bundles in `examples/bundles/` survive restarts. The public URL is https://proofline-55q3.onrender.com. The Next.js judge UI is https://proofline-gray-sigma.vercel.app.
 
 ---
 
@@ -252,6 +283,9 @@ Live `report` needs `COINGECKO_API_KEY` and `COINGECKO_PLAN` in `.env`. `--ancho
 - Provenance, not oracle truth: the number matches the CoinGecko receipt and the on-chain hash.
 - Public bundles carry cited excerpts and the SHA-256 of the full response, not the raw body.
 - The Memo proves what was committed, not that the price is still current.
+- **Replay covers three recorded mints** (Bonk, dogwifhat, SLERF). Any other input gets a helpful message, not a memo, unless an organizer starts a live run with the passcode.
+- **Freshness is not performed on the public deployment.** The public bundles carry excerpts, so a refetch is a separate check that needs a key; the memo page says so inline.
+- **Security flag:** CoinGecko returned the honeypot flag "unknown" for these tokens, so that line renders "not available from CoinGecko" rather than dressing an absence as a bound claim.
 - The hackathon Analyst key expires 31 Dec 2026. Anchored bundles stay verifiable with no key.
 
 ---

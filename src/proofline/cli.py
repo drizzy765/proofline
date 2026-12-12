@@ -251,9 +251,7 @@ def format_verify_text(result: VerifyResult, payload: Mapping[str, object]) -> s
     return "\n".join(lines)
 
 
-def _step_label(
-    step_id: str, status: str, detail: str, payload: Mapping[str, object]
-) -> str:
+def _step_label(step_id: str, status: str, detail: str, payload: Mapping[str, object]) -> str:
     if status == "fail":
         return detail
     if step_id == "V3":
