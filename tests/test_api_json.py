@@ -183,6 +183,25 @@ def test_create_report_json_empty_is_error() -> None:
     assert response.json()["kind"] == "error"
 
 
+def test_html_compare_page_renders_a_diff() -> None:
+    client = TestClient(create_app(_BUNDLE.parent))
+    response = client.get(
+        "/compare",
+        params={"a": "hand-built", "b": "01a2660d-6e70-7a22-9bb1-9c5ede23c4ac"},
+    )
+    assert response.status_code == 200
+    assert "Compare memos" in response.text
+    assert 'class="diff"' in response.text
+    assert "price_usd" in response.text or "Price" in response.text
+
+
+def test_html_compare_missing_is_404() -> None:
+    client = TestClient(create_app(_BUNDLE.parent))
+    response = client.get("/compare", params={"a": "hand-built", "b": "nope"})
+    assert response.status_code == 404
+    assert "does not exist" in response.text
+
+
 def test_cors_allows_localhost() -> None:
     response = TestClient(create_app(_BUNDLE.parent)).options(
         "/api/meta",

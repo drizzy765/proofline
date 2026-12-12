@@ -159,6 +159,41 @@ def register_report_routes(
             {"line": line},
         )
 
+    @app.get("/compare", response_class=HTMLResponse)
+    def compare_page(request: Request, a: str = "", b: str = "") -> HTMLResponse:
+        message: str | None = None
+        status_code = 200
+        left = None
+        right = None
+        if a == "" or b == "":
+            message = "compare needs two report ids"
+            status_code = 400
+        elif a == b:
+            message = "compare needs two different reports"
+            status_code = 400
+        else:
+            try:
+                left = load_report(a, bundles_dir, catalog)
+                right = load_report(b, bundles_dir, catalog)
+            except ReportNotFound:
+                message = "one of those reports does not exist"
+                status_code = 404
+            except ReportPageError:
+                message = "report cannot be shown"
+                status_code = 422
+        return templates.TemplateResponse(
+            request,
+            "compare.html",
+            {
+                "left": left,
+                "right": right,
+                "message": message,
+                "attribution_text": ATTRIBUTION_TEXT,
+                "attribution_url": ATTRIBUTION_URL,
+            },
+            status_code=status_code,
+        )
+
     @app.get("/r/{report_id}/bundle.json", response_model=None)
     def download_bundle(report_id: str) -> FileResponse | HTMLResponse:
         try:
