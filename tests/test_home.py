@@ -76,20 +76,26 @@ def test_replay_unknown_mint_shows_help() -> None:
     assert "SLERF" in response.text
 
 
-def test_replay_rate_limit() -> None:
+def test_replay_rate_limit_is_429_with_retry_after() -> None:
     replay_limiter = IpRateLimit(max_events=2, window_s=3600)
     client = TestClient(create_app(_BUNDLES, replay_rate_limit=replay_limiter))
     assert (
-        client.post("/", data={"query": "bonk", "mode": "replay"}, follow_redirects=False).status_code
+        client.post(
+            "/", data={"query": "bonk", "mode": "replay"}, follow_redirects=False
+        ).status_code
         == 303
     )
     assert (
-        client.post("/", data={"query": "slerf", "mode": "replay"}, follow_redirects=False).status_code
+        client.post(
+            "/", data={"query": "slerf", "mode": "replay"}, follow_redirects=False
+        ).status_code
         == 303
     )
     response = client.post("/", data={"query": "wif", "mode": "replay"})
-    assert response.status_code == 400
-    assert "replay rate limit" in response.text
+    assert response.status_code == 429
+    assert "Try again in" in response.text
+    assert "replay rate limit" not in response.text
+    assert response.headers["retry-after"].isdigit()
 
 
 def test_live_without_passcode_is_rejected(tmp_path) -> None:
@@ -102,16 +108,17 @@ def test_live_without_passcode_is_rejected(tmp_path) -> None:
     assert "judge passcode" in response.text
 
 
-def test_live_rate_limit(tmp_path) -> None:
+def test_live_rate_limit_is_429_with_retry_after(tmp_path) -> None:
     limiter = IpRateLimit(max_events=1, window_s=3600)
-    limiter.allow("testclient", time.time())
+    limiter.allow("ip:testclient", time.time())
     client = TestClient(create_app(tmp_path, judge_passcode="secret", rate_limit=limiter))
     response = client.post(
         "/api/reports",
         data={"query": "not-a-mint", "mode": "live", "passcode": "secret"},
     )
-    assert response.status_code == 400
-    assert "rate limit" in response.text
+    assert response.status_code == 429
+    assert "Try again in" in response.text
+    assert response.headers["retry-after"].isdigit()
 
 
 def test_blocks_page_names_fw14() -> None:

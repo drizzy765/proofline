@@ -141,7 +141,14 @@ export type ComparePayload = {
   b: MemoPayload;
 };
 
+export type RateLimitedPayload = {
+  kind: "rate_limited";
+  error: string;
+  retry_after: number;
+};
+
 export type CreateResult =
   | CreatedPayload
   | AmbiguousPayload
-  | ErrorPayload;
+  | ErrorPayload
+  | RateLimitedPayload;

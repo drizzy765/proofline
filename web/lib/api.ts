@@ -41,6 +41,7 @@ async function send<T>(
     response = await fetch(apiHref(path), {
       ...init,
       cache: "no-store",
+      credentials: "include",
       signal: AbortSignal.timeout(FETCH_MS),
     });
   } catch (err) {

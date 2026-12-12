@@ -30,7 +30,7 @@ export function MemoForm({ recordedMint }: { recordedMint: string }) {
         setCandidates(body.candidates);
         return;
       }
-      if (body.kind === "error") {
+      if (body.kind === "error" || body.kind === "rate_limited") {
         setError(body.error);
         return;
       }

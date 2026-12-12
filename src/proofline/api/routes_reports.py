@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import math
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -45,6 +46,7 @@ from proofline.api.report_page import (
     load_report,
     verify_command,
 )
+from proofline.api.session import client_key
 from proofline.coingecko.catalog import load_catalog
 from proofline.report_run import ReportError, run_report
 from proofline.verifier.verify import verify as verify_bundle
@@ -293,21 +295,29 @@ def register_report_routes(
                 if json_out:
                     return error_payload("live run needs the judge passcode")
                 return _home_error(request, templates, "live run needs the judge passcode")
-            ip = request.client.host if request.client is not None else "unknown"
-            if not limiter.allow(ip, time.time()):
-                if json_out:
-                    return error_payload("live run rate limit")
-                return _home_error(request, templates, "live run rate limit")
+            retry = limiter.allow(client_key(request), time.time())
+            if retry is not None:
+                return _rate_limited(
+                    request,
+                    templates,
+                    json_out=json_out,
+                    retry=retry,
+                    message="The live run is busy right now.",
+                )
         elif mode != "replay":
             if json_out:
                 return error_payload("mode is unknown")
             return _home_error(request, templates, "mode is unknown")
         if mode == "replay":
-            ip = request.client.host if request.client is not None else "unknown"
-            if not replay_limiter.allow(ip, time.time()):
-                if json_out:
-                    return error_payload("replay rate limit")
-                return _home_error(request, templates, "replay rate limit")
+            retry = replay_limiter.allow(client_key(request), time.time())
+            if retry is not None:
+                return _rate_limited(
+                    request,
+                    templates,
+                    json_out=json_out,
+                    retry=retry,
+                    message="You've opened a lot of memos in a minute.",
+                )
             recorded = resolve_recorded(query)
             if recorded is None:
                 if json_out:
@@ -386,7 +396,13 @@ def register_report_routes(
         return _home_error(request, templates, "unresolved")
 
 
-def _home_error(request: Request, templates: Jinja2Templates, message: str) -> HTMLResponse:
+def _home_error(
+    request: Request,
+    templates: Jinja2Templates,
+    message: str,
+    *,
+    status_code: int = 400,
+) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "home.html",
@@ -396,8 +412,30 @@ def _home_error(request: Request, templates: Jinja2Templates, message: str) -> H
             "error": message,
             "recorded": RECORDED_MEMOS,
         },
-        status_code=400,
+        status_code=status_code,
     )
+
+
+def _rate_limited(
+    request: Request,
+    templates: Jinja2Templates,
+    *,
+    json_out: bool,
+    retry: float,
+    message: str,
+) -> HTMLResponse | JSONResponse:
+    """429 with a human sentence and a correct Retry-After. Never a developer string."""
+    wait = max(1, math.ceil(retry))
+    full = f"{message} Try again in {wait} seconds."
+    if json_out:
+        response: HTMLResponse | JSONResponse = JSONResponse(
+            {"kind": "rate_limited", "error": full, "retry_after": wait},
+            status_code=429,
+        )
+    else:
+        response = _home_error(request, templates, full, status_code=429)
+    response.headers["Retry-After"] = str(wait)
+    return response
 
 
 def _passcode_ok(provided: str, expected: str) -> bool:
