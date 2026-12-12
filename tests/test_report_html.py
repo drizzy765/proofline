@@ -41,7 +41,8 @@ def test_report_page_shows_the_sentence_and_attribution() -> None:
     )
     assert 'id="share-path"' in response.text
     assert "> /r/hand-built<" in response.text or ">/r/hand-built<" in response.text
-    assert "Check freshness" in response.text
+    assert "Check freshness" not in response.text
+    assert "Freshness is a separate refetch and is not performed here." in response.text
     assert _BUNDLE.read_bytes() == before
 
 
@@ -50,6 +51,8 @@ def test_each_bound_line_opens_its_receipt() -> None:
     view = load_report("hand-built", _BUNDLE.parent, load_catalog())
     client = TestClient(create_app(_BUNDLE.parent))
     for line in view.lines:
+        if line.status != "bound":
+            continue
         response = client.get(f"/r/hand-built/lines/{line.line_id}")
         assert response.status_code == 200
         if line.kind == "calc":
@@ -91,7 +94,9 @@ def test_unavailable_line_is_rendered_from_a_copy(tmp_path: Path) -> None:
     response = TestClient(create_app(tmp_path)).get("/r/hand-built")
     assert response.status_code == 200
     assert "not available from CoinGecko" in response.text
-    assert response.text.count("<button") == 7
+    assert 'id="line-price_usd"' in response.text
+    price_row = response.text.split('id="line-price_usd"', 1)[1].split("</li>", 1)[0]
+    assert "<button" not in price_row
 
 
 def test_a_wrong_unavailable_sentence_is_not_shown(tmp_path: Path) -> None:

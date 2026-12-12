@@ -3,48 +3,85 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Token memo</title>
+  <title>{{ name ~ " · " ~ symbol if name else "Token memo" }}</title>
   <script src="/static/htmx.min.js"></script>
   <style>
-    :root { color: #1a1a1a; background: #f6f5f2; }
-    body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
-    main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
-    h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 0.5rem; }
-    p { margin: 0 0 1rem; }
-    .mint, .recorded { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
-    .definition { margin: 1.25rem 0; }
-    ol.lines { list-style: none; margin: 0; padding: 0; }
-    ol.lines li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: baseline; padding: 0.7rem 0; border-top: 1px solid #1a1a1a; }
-    #tamper ol { list-style: none; margin: 0.5rem 0 0; padding: 0; }
-    #tamper li { display: grid; grid-template-columns: 4rem 4rem 1fr; gap: 0.75rem; padding: 0.35rem 0; border-top: 1px solid #1a1a1a; }
+    :root {
+      --ink: #14161a; --ink-2: #3d434e; --ink-3: #6b7280;
+      --paper: #f8f5ec; --paper-2: #efeade; --line: rgba(20,22,26,.14);
+      --ok: #1c5c43; --ok-bg: #e3efe8; --bad: #a4271c; --bad-bg: #f8e6e3;
+      --warn: #8a5a12; --warn-bg: #f6ecd8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 44rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0 0 1.25rem; font-size: 0.95rem; }
+    nav a { color: var(--ink); text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    h1 { font-size: 1.6rem; font-weight: 650; margin: 0 0 0.35rem; }
+    .mono { font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, monospace; }
+    .sub { display: flex; align-items: baseline; gap: 0.6rem; margin: 0 0 0.75rem; }
+    .mint { font-size: 0.82rem; color: var(--ink-2); overflow-wrap: anywhere; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 1rem; }
+    .badge { font-size: 0.8rem; padding: 0.15rem 0.5rem; border-radius: 3px; border: 1px solid var(--line); }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); }
+    .badge.bad { color: var(--bad); background: var(--bad-bg); }
+    .definition { margin: 1.25rem 0; color: var(--ink-2); }
+    ol.lines { list-style: none; margin: 0 0 1.5rem; padding: 0; border-bottom: 1px solid var(--line); }
+    ol.lines li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: baseline; padding: 0.65rem 0; border-top: 1px solid var(--line); }
     .label { font-weight: 650; }
-    button { font: inherit; color: inherit; background: #fff; border: 1px solid #1a1a1a; padding: 0.35rem 0.6rem; cursor: pointer; }
-    button:focus-visible, a:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
-    #receipt { margin-top: 1.5rem; min-height: 4rem; }
-    form { margin-top: 1.5rem; }
-    #tamper { margin-top: 1rem; min-height: 2rem; }
-    footer { margin-top: 2rem; }
+    .figure { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; text-align: right; }
+    button, .btn { font: inherit; color: inherit; background: #fff; border: 1px solid var(--ink); padding: 0.3rem 0.6rem; cursor: pointer; text-decoration: none; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    #receipt { margin-top: 1rem; min-height: 3rem; }
+    #tamper, #chain { margin-top: 1rem; min-height: 2rem; }
+    footer { margin-top: 2rem; color: var(--ink-2); font-size: 0.9rem; }
     a { color: inherit; }
-    h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
-    h3 { font-size: 1rem; margin: 1rem 0 0.25rem; }
-    dl { display: grid; grid-template-columns: 7rem 1fr; gap: 0.2rem 0.75rem; margin: 0 0 1rem; }
-    dt { font-weight: 650; }
-    dd { margin: 0; overflow-wrap: anywhere; }
+    .muted { color: var(--ink-3); }
+    .derived { padding: 0.65rem 0; border-top: 1px solid var(--line); font-weight: 600; }
+    .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0 0 1rem; font-size: 0.88rem; color: var(--ink-2); }
+    .meta a { text-decoration: underline; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Token memo</h1>
+    <nav>
+      <a href="/">Proofline</a>
+      <a href="/">Memo</a>
+      <a href="/proof">Proof</a>
+      <a href="/compare">Compare</a>
+      <a href="/blocks">Blocks</a>
+      <a href="https://github.com/drizzy765/proofline">GitHub</a>
+    </nav>
+    <h1>{% if name %}{{ name }} · {{ symbol }}{% else %}Token memo{% endif %}</h1>
     {% if report.subject_id %}
-    <p class="mint">{{ report.subject_id }}</p>
+    <p class="sub">
+      <span class="mint" id="mint">{{ report.subject_id }}</span>
+      <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('mint').textContent)">Copy</button>
+    </p>
     {% endif %}
-    <p class="recorded">Recorded {{ report.created_at }}</p>
-    <p>Share <code id="share-path">{{ share_path }}</code>
+    <div class="badges">
+      {% if anchored %}
+      <span class="badge ok">Anchored on Solana</span>
+      {% else %}
+      <span class="badge warn">Not anchored</span>
+      {% endif %}
+      {% if recorded_age and recorded_age != "today" %}
+      <span class="badge warn">{{ recorded_age }}</span>
+      {% endif %}
+    </div>
+    <div class="meta">
+      {% if explorer_url %}<span>memo tx <a class="mono" href="{{ explorer_url }}">{{ signature[:20] if signature }}…</a></span>{% endif %}
+      {% if bundle_hash %}<span>bundle <span class="mono">{{ bundle_hash[:16] }}…</span></span>{% endif %}
+      <span><a href="/r/{{ report.report_id }}/bundle.json">Download bundle</a></span>
+    </div>
+    <p class="recorded muted">Recorded {{ report.created_at }}{% if recorded_age %} — {{ recorded_age }}{% endif %}.
+      Freshness is a separate refetch and is not performed here.</p>
+    <p>Share <code class="mono" id="share-path">{{ share_path }}</code>
       <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('share-path').textContent)">Copy</button>
     </p>
-    <p><a href="/r/{{ report.report_id }}/bundle.json">Download bundle</a></p>
-    <p>Verify <code>{{ verify_command }}</code></p>
-    <p class="definition">{{ sentence }}</p>
+    <p class="muted">Verify <code class="mono">{{ verify_command }}</code></p>
     <ol class="lines">
       {% for line in report.lines %}
       <li id="line-{{ line.line_id }}">
@@ -52,18 +89,27 @@
         {% if line.status == "bound" %}
         <button type="button" hx-get="/r/{{ report.report_id }}/lines/{{ line.line_id }}" hx-target="#receipt" hx-swap="innerHTML">{{ line.button_text }}</button>
         {% else %}
-        <span>{{ line.button_text }}</span>
+        <span class="figure">{{ line.button_text }}</span>
         {% endif %}
       </li>
       {% endfor %}
     </ol>
+    {% if derived %}
+    <p class="derived">
+      {% for read in derived %}
+      <span title="{{ read.fn }} {{ read.fn_version }}">{{ read.text }}</span>
+      {% endfor %}
+    </p>
+    {% endif %}
     <section id="receipt" aria-live="polite">
-      <p>Select a line to open its receipt.</p>
+      <p class="muted">Select a line to open its receipt.</p>
     </section>
-    <form hx-post="/api/reports/{{ report.report_id }}/freshness" hx-target="#freshness" hx-swap="innerHTML">
-      <button type="submit">Check freshness</button>
+    {% if anchored %}
+    <form hx-post="/api/proof/verify" hx-target="#chain" hx-swap="innerHTML">
+      <input type="hidden" name="report_id" value="{{ report.report_id }}">
+      <button type="submit">Check chain now</button>
     </form>
-    <section id="freshness" aria-live="polite"></section>
+    <section id="chain" aria-live="polite"></section>
     {% if tamper_enabled %}
     <form hx-post="/api/demo/tamper" hx-target="#tamper" hx-swap="innerHTML">
       <input type="hidden" name="report_id" value="{{ report.report_id }}">
@@ -71,6 +117,11 @@
     </form>
     <section id="tamper" aria-live="polite"></section>
     {% endif %}
+    {% elif tamper_enabled %}
+    <p class="muted">This memo is not anchored, so the tamper demo is unavailable here.
+      It runs on the recorded memos — <a href="/r/hand-built">try Bonk</a>.</p>
+    {% endif %}
+    <p class="definition">{{ sentence }}</p>
     <footer>
       <a href="{{ attribution_url }}">{{ attribution_text }}</a>
     </footer>

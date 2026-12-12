@@ -4,21 +4,28 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
+from proofline.api.recorded import RECORDED_MEMOS, name_symbol
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
     VERIFIED_SENTENCE,
     ReportNotFound,
     ReportPageError,
+    age_text,
+    anchor_explorer_url,
+    anchor_signature,
     bound_line,
     bundle_cluster,
+    derived_reads,
     find_bundle_path,
+    is_anchored,
     load_blocked,
     load_report,
     verify_command,
@@ -57,6 +64,16 @@ def meta_payload(*, tamper_enabled: bool) -> dict[str, Any]:
     return {
         "recorded_id": "hand-built",
         "recorded_mint": RECORDED_MINT,
+        "recorded": [
+            {
+                "report_id": memo["report_id"],
+                "name": memo["name"],
+                "symbol": memo["symbol"],
+                "mint": memo["mint"],
+                "share_path": f"/r/{memo['report_id']}",
+            }
+            for memo in RECORDED_MEMOS
+        ],
         "sentence": VERIFIED_SENTENCE,
         "attribution_text": ATTRIBUTION_TEXT,
         "attribution_url": ATTRIBUTION_URL,
@@ -79,12 +96,25 @@ def memo_payload(
     if not isinstance(document, dict):
         raise ReportPageError("bundle is not an object")
     cluster = bundle_cluster(document)
+    named = name_symbol(report.subject_id) if report.subject_id is not None else None
+    bundle_hash = document.get("bundle_hash")
     return {
         "kind": "memo",
         "sentence": VERIFIED_SENTENCE,
         "attribution_text": ATTRIBUTION_TEXT,
         "attribution_url": ATTRIBUTION_URL,
         "tamper_enabled": tamper_enabled,
+        "anchored": is_anchored(document),
+        "signature": anchor_signature(document),
+        "explorer_url": anchor_explorer_url(document),
+        "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
+        "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+        "name": named[0] if named is not None else None,
+        "symbol": named[1] if named is not None else None,
+        "derived": [
+            {"text": read.text, "fn": read.fn, "fn_version": read.fn_version}
+            for read in derived_reads(report)
+        ],
         "share_path": f"/r/{report.report_id}",
         "bundle_href": f"/r/{report.report_id}/bundle.json",
         "verify_command": verify_command(path.name, cluster),
@@ -163,6 +193,7 @@ def verify_payload(result: VerifyResult) -> dict[str, Any]:
     return {
         "status": result.status,
         "steps": [step.model_dump(mode="json") for step in result.steps],
+        "readback": result.readback.model_dump(mode="json") if result.readback else None,
     }
 
 

@@ -31,6 +31,7 @@ def create_app(
     tamper_enabled: bool = False,
     judge_passcode: str | None = None,
     rate_limit: IpRateLimit | None = None,
+    replay_rate_limit: IpRateLimit | None = None,
 ) -> FastAPI:
     """Build the local app. The default bundle directory is ``examples/bundles``."""
     directory = default_bundles_dir() if bundles_dir is None else bundles_dir
@@ -58,6 +59,7 @@ def create_app(
         tamper_enabled=tamper_enabled,
         judge_passcode=passcode,
         rate_limit=rate_limit,
+        replay_rate_limit=replay_rate_limit,
     )
     register_proof_routes(app, directory, rpc=rpc, tamper_enabled=tamper_enabled)
     return app

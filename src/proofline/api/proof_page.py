@@ -11,6 +11,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 
+from proofline.api.recorded import name_symbol
+
 
 class UnknownClusterError(Exception):
     """The anchor names a cluster with no Explorer URL."""
@@ -27,9 +29,13 @@ class ProofRow(BaseModel):
 
     report_id: str
     subject_id: str
+    name: str | None = None
+    symbol: str | None = None
     bundle_hash: str
     signature: str
     cluster: str
+    slot: int | None = None
+    block_time: int | None = None
     explorer_url: str
     verify_command: str
 
@@ -91,12 +97,22 @@ def explorer_url(cluster: str, signature: str) -> str:
 def _row(document: dict[str, object], anchor: dict[str, object], filename: str) -> ProofRow:
     cluster = _text(anchor, "cluster")
     signature = _text(anchor, "signature")
+    subject_id = _subject_id(document)
+    named = name_symbol(subject_id)
+    slot = anchor.get("slot")
+    block_time = anchor.get("block_time")
     return ProofRow(
         report_id=_text(document, "bundle_id"),
-        subject_id=_subject_id(document),
+        subject_id=subject_id,
+        name=named[0] if named is not None else None,
+        symbol=named[1] if named is not None else None,
         bundle_hash=_text(document, "bundle_hash"),
         signature=signature,
         cluster=cluster,
+        slot=slot if isinstance(slot, int) and not isinstance(slot, bool) else None,
+        block_time=block_time
+        if isinstance(block_time, int) and not isinstance(block_time, bool)
+        else None,
         explorer_url=explorer_url(cluster, signature),
         verify_command=f"proofline verify examples/bundles/{filename} --cluster {cluster}",
     )

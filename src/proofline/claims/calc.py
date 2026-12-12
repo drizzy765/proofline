@@ -46,7 +46,8 @@ def top_n_share(shares: list[Decimal]) -> Decimal:
 def liquidity_to_mcap(inputs: Mapping[str, Decimal]) -> Decimal:
     """Return liquidity divided by market cap.
 
-    A zero market cap, a missing input, or an inexact quotient raises ``CalcError``.
+    A zero market cap or a missing input raises ``CalcError``. The quotient is
+    rounded to the context precision; a ratio is inherently approximate.
     """
     if "liquidity" not in inputs or "mcap" not in inputs:
         raise CalcError("missing input")
@@ -57,8 +58,6 @@ def liquidity_to_mcap(inputs: Mapping[str, Decimal]) -> Decimal:
         result = inputs["liquidity"] / mcap
     except (InvalidOperation, DivisionByZero) as exc:
         raise CalcError("market cap is zero") from exc
-    if result * mcap != inputs["liquidity"]:
-        raise CalcError("inexact division")
     return result
 
 

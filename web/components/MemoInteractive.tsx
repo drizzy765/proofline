@@ -2,8 +2,10 @@
 
 import { useRef, useState } from "react";
 
+import Link from "next/link";
+
 import { apiGet, apiHref, apiPost } from "@/lib/api";
-import type { FreshnessPayload, LineView, MemoPayload, ReceiptPayload, VerifyPayload } from "@/lib/types";
+import type { LineView, MemoPayload, ReceiptPayload, VerifyPayload } from "@/lib/types";
 
 import { CopyField } from "./CopyField";
 import { ReceiptPanel } from "./ReceiptPanel";
@@ -12,7 +14,6 @@ import { StatusSteps } from "./StatusSteps";
 export function MemoInteractive({ memo }: { memo: MemoPayload }) {
   const [receipt, setReceipt] = useState<LineView | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
-  const [freshness, setFreshness] = useState<FreshnessPayload | null>(null);
   const [tamper, setTamper] = useState<VerifyPayload | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const wantedLine = useRef<string | null>(null);
@@ -51,22 +52,6 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
     }
   }
 
-  async function checkFreshness() {
-    setBusy("freshness");
-    try {
-      const { body } = await apiPost<FreshnessPayload>(
-        `/api/reports/${reportId}/freshness`,
-        {},
-      );
-      setFreshness(body);
-    } catch (err) {
-      setFreshness(null);
-      setReceiptError(err instanceof Error ? err.message : "Freshness request failed.");
-    } finally {
-      setBusy(null);
-    }
-  }
-
   async function tamperOnce() {
     setBusy("tamper");
     try {
@@ -90,7 +75,19 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
       {memo.report.subject_id ? (
         <p className="mono">{memo.report.subject_id}</p>
       ) : null}
-      <p className="muted mono">Recorded {memo.report.created_at}</p>
+      <p className="muted mono">
+        Recorded {memo.report.created_at}
+        {memo.recorded_age ? ` — ${memo.recorded_age}` : ""}. Freshness is a separate
+        refetch and is not performed here.
+      </p>
+      {memo.explorer_url && memo.signature ? (
+        <p className="mono">
+          Memo transaction:{" "}
+          <a href={memo.explorer_url} target="_blank" rel="noreferrer">
+            {memo.signature.slice(0, 20)}…
+          </a>
+        </p>
+      ) : null}
       <CopyField label="Share" value={memo.share_path} />
       <p>
         <a className="btn" href={apiHref(memo.bundle_href)}>
@@ -120,6 +117,15 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
           </li>
         ))}
       </ol>
+      {memo.derived.length > 0 ? (
+        <p className="derived">
+          {memo.derived.map((read) => (
+            <span key={read.fn} title={`${read.fn} ${read.fn_version}`}>
+              {read.text}
+            </span>
+          ))}
+        </p>
+      ) : null}
       <section className="receipt" aria-live="polite">
         {receiptError ? (
           <p className="alert" role="alert">
@@ -127,29 +133,12 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
           </p>
         ) : null}
         {receipt ? (
-          <ReceiptPanel line={receipt} />
+          <ReceiptPanel line={receipt} bundleHash={memo.bundle_hash} signature={memo.signature} />
         ) : (
           <p className="muted">Select a line to open its receipt.</p>
         )}
       </section>
-      <p>
-        <button type="button" onClick={() => void checkFreshness()} disabled={busy === "freshness"}>
-          {busy === "freshness" ? "Checking freshness" : "Check freshness"}
-        </button>
-      </p>
-      {freshness ? (
-        <section className="panel" aria-live="polite">
-          <p>{freshness.note}</p>
-          <ul className="candidates">
-            {freshness.claims.map((row) => (
-              <li key={row.id} className="mono">
-                {row.id}: {row.status}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {memo.tamper_enabled ? (
+      {memo.tamper_enabled && memo.anchored ? (
         <>
           <p>
             <button
@@ -163,6 +152,11 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
           </p>
           {tamper ? <StatusSteps result={tamper} /> : null}
         </>
+      ) : memo.tamper_enabled ? (
+        <p className="muted">
+          This memo is not anchored, so the tamper demo is unavailable here. It runs on
+          the recorded memos — <Link href="/r/hand-built">try Bonk</Link>.
+        </p>
       ) : null}
     </>
   );

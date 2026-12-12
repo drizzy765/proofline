@@ -183,6 +183,25 @@ def test_create_report_json_empty_is_error() -> None:
     assert response.json()["kind"] == "error"
 
 
+def test_html_compare_page_renders_a_diff() -> None:
+    client = TestClient(create_app(_BUNDLE.parent))
+    response = client.get(
+        "/compare",
+        params={"a": "hand-built", "b": "01a2660d-6e70-7a22-9bb1-9c5ede23c4ac"},
+    )
+    assert response.status_code == 200
+    assert "Compare memos" in response.text
+    assert 'class="diff"' in response.text
+    assert "price_usd" in response.text or "Price" in response.text
+
+
+def test_html_compare_missing_is_404() -> None:
+    client = TestClient(create_app(_BUNDLE.parent))
+    response = client.get("/compare", params={"a": "hand-built", "b": "nope"})
+    assert response.status_code == 404
+    assert "does not exist" in response.text
+
+
 def test_cors_allows_localhost() -> None:
     response = TestClient(create_app(_BUNDLE.parent)).options(
         "/api/meta",
@@ -268,7 +287,7 @@ def test_compare_blocked_is_error(tmp_path: Path) -> None:
 
 
 def test_create_report_json_then_get(tmp_path: Path) -> None:
-    client = TestClient(create_app(tmp_path))
+    client = TestClient(create_app(_BUNDLE.parent))
     created = client.post(
         "/api/reports",
         json={"query": RECORDED_MINT, "mode": "replay"},
@@ -276,6 +295,7 @@ def test_create_report_json_then_get(tmp_path: Path) -> None:
     )
     assert created.status_code == 200
     report_id = created.json()["report_id"]
+    assert report_id == "hand-built"
     fetched = client.get(f"/api/reports/{report_id}", headers=_JSON)
     assert fetched.status_code == 200
     assert fetched.json()["kind"] == "memo"

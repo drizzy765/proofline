@@ -61,6 +61,19 @@ class Freshness(BaseModel):
     status: Literal["not_checked"]
 
 
+class Readback(BaseModel):
+    """Metadata from a successful on-chain memo read-back. ``endpoint`` is a
+    short label that never embeds an RPC key."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    slot: int | None = None
+    block_time: int | None = None
+    commitment: str = "finalized"
+    endpoint: str | None = None
+    signature: str | None = None
+
+
 class VerifyResult(BaseModel):
     """Status of one verify call. ``steps`` always lists V1 through V5."""
 
@@ -69,6 +82,7 @@ class VerifyResult(BaseModel):
     status: Status
     steps: list[Step]
     freshness: list[Freshness]
+    readback: Readback | None = None
 
 
 def default_anchor_keys_path() -> Path:
@@ -146,17 +160,19 @@ def verify(
         return _finish("INVALID", steps, memo)
     steps.append(Step(id="V4", status="ok", detail="ok"))
 
-    status, v5_state, v5_detail = _anchor_step(
+    status, v5_state, v5_detail, readback = _anchor_step(
         document,
         rpc=rpc,
         offline=offline,
         allowed_signers=allowed_signers,
     )
     steps.append(Step(id="V5", status=v5_state, detail=v5_detail))
-    return _finish(status, steps, memo)
+    return _finish(status, steps, memo, readback)
 
 
-def _finish(status: Status, steps: list[Step], memo: Memo | None) -> VerifyResult:
+def _finish(
+    status: Status, steps: list[Step], memo: Memo | None, readback: Readback | None = None
+) -> VerifyResult:
     seen = {step.id for step in steps}
     for step_id in _STEP_IDS:
         if step_id not in seen:
@@ -166,7 +182,7 @@ def _finish(status: Status, steps: list[Step], memo: Memo | None) -> VerifyResul
         freshness = [
             Freshness(claim_id=claim.claim_id, status="not_checked") for claim in memo.claims
         ]
-    return VerifyResult(status=status, steps=steps, freshness=freshness)
+    return VerifyResult(status=status, steps=steps, freshness=freshness, readback=readback)
 
 
 def _schema(document: dict[str, Any]) -> tuple[Memo | None, str]:
@@ -342,12 +358,12 @@ def _anchor_step(
     rpc: Rpc | None,
     offline: bool,
     allowed_signers: AbstractSet[str] | None,
-) -> tuple[Status, StepState, str]:
+) -> tuple[Status, StepState, str, Readback | None]:
     anchor = document.get("anchor")
     if anchor is None:
-        return "UNANCHORED", "skipped", "no anchor"
+        return "UNANCHORED", "skipped", "no anchor", None
     if not isinstance(anchor, dict):
-        return "INVALID", "fail", "anchor is not an object"
+        return "INVALID", "fail", "anchor is not an object", None
     signature = anchor.get("signature")
     signer = anchor.get("signer")
     if (
@@ -356,35 +372,47 @@ def _anchor_step(
         or not isinstance(signer, str)
         or signer == ""
     ):
-        return "INVALID", "fail", "anchor is incomplete"
+        return "INVALID", "fail", "anchor is incomplete", None
     if offline or rpc is None:
-        return "UNVERIFIED", "skipped", "offline"
+        return "UNVERIFIED", "skipped", "offline", None
     try:
         signers = set(allowed_signers) if allowed_signers is not None else load_anchor_keys()
     except ValueError:
-        return "UNVERIFIED", "fail", "anchor keys are missing"
+        return "UNVERIFIED", "fail", "anchor keys are missing", None
     try:
         expected = memo_text(str(document["bundle_hash"]))
     except MemoError:
-        return "INVALID", "fail", "bundle hash is missing"
+        return "INVALID", "fail", "bundle hash is missing", None
     try:
         fetched = fetch_memo(signature, rpc)
     except RpcError:
-        return "UNVERIFIED", "fail", "rpc is unreachable"
+        return "UNVERIFIED", "fail", "could not reach Solana just now", None
     except MemoNotFound:
-        return "UNVERIFIED", "fail", "memo was not read back"
+        return "UNVERIFIED", "fail", "memo was not read back", None
     readback = classify_readback(expected, signer, signers, lambda: fetched)
     if readback == "UNVERIFIED":
-        return "UNVERIFIED", "fail", "rpc is unreachable"
+        return "UNVERIFIED", "fail", "could not reach Solana just now", None
     if readback == "MISSING":
-        return "UNVERIFIED", "fail", "memo was not read back"
+        return "UNVERIFIED", "fail", "memo was not read back", None
     if readback in {"TAMPERED", "WRONG_SIGNER"}:
-        return "TAMPERED", "fail", "memo mismatch" if readback == "TAMPERED" else "signer mismatch"
+        return (
+            "TAMPERED",
+            "fail",
+            "memo mismatch" if readback == "TAMPERED" else "signer mismatch",
+            None,
+        )
     if readback != "ok":
-        return "UNVERIFIED", "fail", "memo was not read back"
+        return "UNVERIFIED", "fail", "memo was not read back", None
     if not _block_time_ok(document, fetched.block_time):
-        return "TAMPERED", "fail", "block time is before the receipts"
-    return "VERIFIED", "ok", "ok"
+        return "TAMPERED", "fail", "block time is before the receipts", None
+    metadata = Readback(
+        slot=fetched.slot,
+        block_time=fetched.block_time,
+        commitment="finalized",
+        endpoint=fetched.endpoint,
+        signature=signature,
+    )
+    return "VERIFIED", "ok", "ok", metadata
 
 
 def _block_time_ok(document: dict[str, Any], block_time: int | None) -> bool:

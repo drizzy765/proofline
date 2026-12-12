@@ -7,11 +7,15 @@ does not treat a rendered number as a new claim.
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from proofline.claims.calc import CalcError, liquidity_to_mcap
 from proofline.claims.models import LINE_IDS, UNAVAILABLE_TEXT, Memo
 from proofline.claims.render import RenderError, format_value
 from proofline.coingecko.catalog import Catalog, find_entry, load_catalog
@@ -96,6 +100,67 @@ class ReportView(BaseModel):
     subject_id: str | None
     created_at: str
     lines: list[LineView]
+
+
+@dataclass(frozen=True)
+class DerivedRead:
+    """One receipt-bound read computed only from the six lines."""
+
+    text: str
+    fn: str
+    fn_version: str
+
+
+def derived_reads(report: ReportView) -> list[DerivedRead]:
+    """Build the derived reads shown under the six rows.
+
+    Each read is computed by a whitelisted calculator over the bound claims, so
+    it is receipt-bound without adding a line to the memo. An unavailable input,
+    a zero market cap, or a parse failure drops the read (never an estimate).
+    """
+    liquidity = _bound_value(report, "pool_liquidity_usd")
+    mcap = _bound_value(report, "market_cap_usd")
+    if liquidity is None or mcap is None:
+        return []
+    try:
+        ratio = liquidity_to_mcap({"liquidity": liquidity, "mcap": mcap})
+    except CalcError:
+        return []
+    pct = ratio * Decimal(100)
+    return [
+        DerivedRead(
+            text=f"Liquidity is {_fmt_pct(pct)} of market cap — {_liquidity_word(ratio)}.",
+            fn="liquidity_to_mcap",
+            fn_version="v1",
+        )
+    ]
+
+
+def _bound_value(report: ReportView, line_id: str) -> Decimal | None:
+    for line in report.lines:
+        if line.line_id != line_id:
+            continue
+        if line.status != "bound" or line.receipt is None:
+            return None
+        try:
+            return Decimal(line.receipt.value)
+        except InvalidOperation:
+            return None
+    return None
+
+
+def _fmt_pct(pct: Decimal) -> str:
+    if pct < Decimal("0.01"):
+        return f"{pct:.4f}%"
+    return f"{pct:.2f}%"
+
+
+def _liquidity_word(ratio: Decimal) -> str:
+    if ratio < Decimal("0.01"):
+        return "thin"
+    if ratio < Decimal("0.05"):
+        return "moderate"
+    return "deep"
 
 
 def default_bundles_dir() -> Path:
@@ -184,6 +249,55 @@ def bundle_cluster(document: dict[str, object]) -> str:
         if isinstance(cluster, str) and cluster != "":
             return cluster
     return "mainnet-beta"
+
+
+def is_anchored(document: dict[str, object]) -> bool:
+    """True when the bundle carries an anchor with a signature."""
+    anchor = document.get("anchor")
+    return (
+        isinstance(anchor, dict)
+        and isinstance(anchor.get("signature"), str)
+        and anchor.get("signature") != ""
+    )
+
+
+def anchor_signature(document: dict[str, object]) -> str | None:
+    """The memo transaction signature, or None when the bundle is unanchored."""
+    if not is_anchored(document):
+        return None
+    signature = document["anchor"]["signature"]
+    return signature if isinstance(signature, str) else None
+
+
+def anchor_explorer_url(document: dict[str, object]) -> str | None:
+    """The Solana Explorer link for the memo transaction, or None."""
+    signature = anchor_signature(document)
+    if signature is None:
+        return None
+    cluster = bundle_cluster(document)
+    if cluster == "devnet":
+        return f"https://explorer.solana.com/tx/{signature}?cluster=devnet"
+    return f"https://explorer.solana.com/tx/{signature}"
+
+
+def age_text(created_at: str, now: datetime) -> str:
+    """A short staleness label for a memo recorded at ``created_at``.
+
+    Returns ``"today"``, ``"1 day old"``, ``"N days old"``, or ``""`` when the
+    timestamp cannot be parsed.
+    """
+    try:
+        created = datetime.fromisoformat(created_at)
+    except ValueError:
+        return ""
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=now.tzinfo)
+    days = (now.date() - created.date()).days
+    if days <= 0:
+        return "today"
+    if days == 1:
+        return "1 day old"
+    return f"{days} days old"
 
 
 def load_report(report_id: str, directory: Path, catalog: Catalog | None = None) -> ReportView:
@@ -286,6 +400,14 @@ def _entity_line(memo, line_id, label, entity_id: str, receipts, catalog: Catalo
     entity = matches[0]
     if entity.name == "":
         raise ReportPageError("entity name is empty")
+    if entity.name == "unknown":
+        return LineView(
+            line_id=line_id,
+            label=label,
+            status="unavailable",
+            kind="unavailable",
+            button_text=UNAVAILABLE_TEXT,
+        )
     receipt = _require_receipt(receipts, entity.binding.receipt_id)
     entry = find_entry(catalog, _text(receipt, "endpoint_key"), entity.binding.field_path)
     if entry is None:
@@ -384,3 +506,22 @@ def _button_text(value: str, unit: str) -> str:
         return format_value(value, unit)
     except RenderError:
         raise ReportPageError("claim value cannot be shown") from None
+
+
+def citation_text(
+    line: LineView, *, bundle_hash: str | None = None, signature: str | None = None
+) -> str:
+    """A copyable citation for one memo line. No new claim, just the bound data."""
+    parts = [f"{line.label} {line.button_text}"]
+    if line.kind == "calc":
+        parts.append(f"(calculator {line.fn} {line.fn_version})")
+    elif line.receipt is not None:
+        receipt = line.receipt
+        parts.append(
+            f"— CoinGecko {receipt.endpoint_key} {receipt.field_path}, as of {receipt.as_of}"
+        )
+    if bundle_hash:
+        parts.append(f"bundle {bundle_hash[:16]}…")
+    if signature:
+        parts.append(f"Solana tx {signature[:20]}…")
+    return " ".join(parts)

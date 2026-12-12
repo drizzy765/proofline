@@ -7,10 +7,10 @@ result or a transaction with no memo raises ``MemoNotFound``.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from proofline.solana.memo import MEMO_PROGRAM_ID
-from proofline.solana.rpc import Rpc
+from proofline.solana.rpc import Rpc, safe_endpoint
 
 
 class MemoNotFound(Exception):
@@ -26,6 +26,7 @@ class FetchedMemo:
     slot: int
     block_time: int | None
     fee_lamports: int | None
+    endpoint: str | None = None
 
 
 def read_memo(signature: str, rpc: Rpc) -> str:
@@ -50,7 +51,11 @@ def fetch_memo(signature: str, rpc: Rpc) -> FetchedMemo:
         raise MemoNotFound("transaction is not on chain")
     if not isinstance(result, dict):
         raise MemoNotFound("transaction result was not an object")
-    return _parse_transaction(result)
+    fetched = _parse_transaction(result)
+    endpoint = getattr(rpc, "last_endpoint", None)
+    if isinstance(endpoint, str) and endpoint != "":
+        fetched = replace(fetched, endpoint=safe_endpoint(endpoint))
+    return fetched
 
 
 def _parse_transaction(result: dict[str, object]) -> FetchedMemo:

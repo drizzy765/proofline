@@ -1,0 +1,63 @@
+"""RPC retry, failover, and the surface-safe error message. No network."""
+
+from __future__ import annotations
+
+import httpx
+import pytest
+
+from proofline.solana.rpc import HttpxRpc, RpcError, safe_endpoint
+
+
+def _client(handler) -> httpx.Client:
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_fails_over_to_the_backup_endpoint() -> None:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        if "mainnet-beta" in str(request.url):
+            return httpx.Response(429, json={"error": {"message": "rate limited"}})
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {"ok": True}})
+
+    rpc = HttpxRpc("https://api.mainnet-beta.solana.com", client=_client(handler), attempts=1)
+    assert rpc.call("getHealth", []) == {"ok": True}
+    assert rpc.last_endpoint == "https://solana.publicnode.com"
+
+
+def test_retries_an_endpoint_before_failing_over() -> None:
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        if "mainnet-beta" in str(request.url):
+            return httpx.Response(500)
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": "ok"})
+
+    rpc = HttpxRpc(
+        "https://api.mainnet-beta.solana.com",
+        client=_client(handler),
+        attempts=3,
+        backoff_s=(0.0, 0.0),
+        sleeper=lambda s: None,
+    )
+    assert rpc.call("getHealth", []) == "ok"
+    assert calls.count("https://api.mainnet-beta.solana.com") == 3
+    assert rpc.last_endpoint == "https://solana.publicnode.com"
+
+
+def test_total_failure_message_is_surface_safe() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500)
+
+    rpc = HttpxRpc("https://api.devnet.solana.com", client=_client(handler), attempts=1)
+    with pytest.raises(RpcError) as exc:
+        rpc.call("getHealth", [])
+    assert "unreachable" not in str(exc.value)
+    assert "could not reach Solana" in str(exc.value)
+
+
+def test_safe_endpoint_never_embeds_a_key() -> None:
+    assert safe_endpoint("https://mainnet.helius-rpc.com/?api-key=secret") == "configured rpc"
+    assert "secret" not in safe_endpoint("https://mainnet.helius-rpc.com/?api-key=secret")

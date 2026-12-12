@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import json
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import parse_qs
 
@@ -24,22 +25,28 @@ from proofline.api.json_api import (
     wants_json,
 )
 from proofline.api.rate_limit import IpRateLimit
+from proofline.api.recorded import RECORDED_MEMOS, name_symbol, resolve_recorded
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
     VERIFIED_SENTENCE,
     ReportNotFound,
     ReportPageError,
+    age_text,
+    anchor_explorer_url,
+    anchor_signature,
     bound_line,
     bundle_cluster,
+    citation_text,
+    derived_reads,
     find_bundle_path,
+    is_anchored,
     load_blocked,
     load_report,
     verify_command,
 )
 from proofline.coingecko.catalog import load_catalog
-from proofline.paths import RECORDED_MINT
-from proofline.report_run import ReportError, classify_query, run_report
+from proofline.report_run import ReportError, run_report
 from proofline.verifier.verify import verify as verify_bundle
 
 _TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -52,11 +59,17 @@ def register_report_routes(
     tamper_enabled: bool = False,
     judge_passcode: str = "",
     rate_limit: IpRateLimit | None = None,
+    replay_rate_limit: IpRateLimit | None = None,
 ) -> None:
     """Add home, ``GET /r/{id}``, receipt fragments, and POST /api/reports."""
     catalog = load_catalog()
     templates = Jinja2Templates(directory=_TEMPLATES)
     limiter = rate_limit if rate_limit is not None else IpRateLimit()
+    replay_limiter = (
+        replay_rate_limit
+        if replay_rate_limit is not None
+        else IpRateLimit(max_events=10, window_s=60)
+    )
 
     @app.get("/api/meta")
     def meta() -> dict[str, object]:
@@ -74,6 +87,14 @@ def register_report_routes(
     def compare(a: str = "", b: str = "") -> JSONResponse:
         return compare_payload(a, b, bundles_dir, catalog, tamper_enabled=tamper_enabled)
 
+    @app.get("/blocks", response_class=HTMLResponse)
+    def blocks_page(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request,
+            "blocks.html",
+            {"attribution_text": ATTRIBUTION_TEXT, "attribution_url": ATTRIBUTION_URL},
+        )
+
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(
@@ -83,7 +104,7 @@ def register_report_routes(
                 "attribution_text": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
                 "error": None,
-                "recorded_href": "/r/hand-built",
+                "recorded": RECORDED_MEMOS,
             },
         )
 
@@ -121,6 +142,8 @@ def register_report_routes(
         if not isinstance(document, dict):
             return HTMLResponse("report cannot be shown", status_code=422)
         cluster = bundle_cluster(document)
+        named = name_symbol(report.subject_id) if report.subject_id is not None else None
+        bundle_hash = document.get("bundle_hash")
         return templates.TemplateResponse(
             request,
             "report.html",
@@ -130,6 +153,14 @@ def register_report_routes(
                 "attribution_text": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
                 "tamper_enabled": tamper_enabled,
+                "anchored": is_anchored(document),
+                "signature": anchor_signature(document),
+                "explorer_url": anchor_explorer_url(document),
+                "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+                "name": named[0] if named is not None else None,
+                "symbol": named[1] if named is not None else None,
+                "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
+                "derived": derived_reads(report),
                 "share_path": f"/r/{report.report_id}",
                 "verify_command": verify_command(path.name, cluster),
             },
@@ -144,10 +175,58 @@ def register_report_routes(
             return HTMLResponse("receipt not found", status_code=404)
         except ReportPageError:
             return HTMLResponse("report cannot be shown", status_code=422)
+        citation = citation_text(line)
+        try:
+            path = find_bundle_path(report_id, bundles_dir)
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError, ReportNotFound, ReportPageError):
+            document = None
+        if isinstance(document, dict):
+            bundle_hash = document.get("bundle_hash")
+            citation = citation_text(
+                line,
+                bundle_hash=bundle_hash if isinstance(bundle_hash, str) else None,
+                signature=anchor_signature(document),
+            )
         return templates.TemplateResponse(
             request,
             "receipt.html",
-            {"line": line},
+            {"line": line, "citation": citation},
+        )
+
+    @app.get("/compare", response_class=HTMLResponse)
+    def compare_page(request: Request, a: str = "", b: str = "") -> HTMLResponse:
+        message: str | None = None
+        status_code = 200
+        left = None
+        right = None
+        if a == "" or b == "":
+            message = "compare needs two report ids"
+            status_code = 400
+        elif a == b:
+            message = "compare needs two different reports"
+            status_code = 400
+        else:
+            try:
+                left = load_report(a, bundles_dir, catalog)
+                right = load_report(b, bundles_dir, catalog)
+            except ReportNotFound:
+                message = "one of those reports does not exist"
+                status_code = 404
+            except ReportPageError:
+                message = "report cannot be shown"
+                status_code = 422
+        return templates.TemplateResponse(
+            request,
+            "compare.html",
+            {
+                "left": left,
+                "right": right,
+                "message": message,
+                "attribution_text": ATTRIBUTION_TEXT,
+                "attribution_url": ATTRIBUTION_URL,
+            },
+            status_code=status_code,
         )
 
     @app.get("/r/{report_id}/bundle.json", response_model=None)
@@ -223,20 +302,52 @@ def register_report_routes(
             if json_out:
                 return error_payload("mode is unknown")
             return _home_error(request, templates, "mode is unknown")
-        kind = classify_query(query)
-        if mode == "replay" and (kind != "solana_mint" or query != RECORDED_MINT):
+        if mode == "replay":
+            ip = request.client.host if request.client is not None else "unknown"
+            if not replay_limiter.allow(ip, time.time()):
+                if json_out:
+                    return error_payload("replay rate limit")
+                return _home_error(request, templates, "replay rate limit")
+            recorded = resolve_recorded(query)
+            if recorded is None:
+                if json_out:
+                    return JSONResponse(
+                        {
+                            "kind": "error",
+                            "error": (
+                                "Replay has Bonk, dogwifhat and SLERF. Paste one of "
+                                "those, or start a live run."
+                            ),
+                            "recorded": [
+                                {
+                                    "name": memo["name"],
+                                    "symbol": memo["symbol"],
+                                    "share_path": f"/r/{memo['report_id']}",
+                                }
+                                for memo in RECORDED_MEMOS
+                            ],
+                        },
+                        status_code=400,
+                    )
+                return _home_error(
+                    request,
+                    templates,
+                    "Replay has Bonk, dogwifhat and SLERF. Paste one of those, or start a live run.",
+                )
             if json_out:
-                return error_payload("replay only runs the recorded mint")
-            return _home_error(
-                request,
-                templates,
-                "replay only runs the recorded mint",
-            )
+                return JSONResponse(
+                    {
+                        "kind": "memo",
+                        "report_id": recorded["report_id"],
+                        "share_path": f"/r/{recorded['report_id']}",
+                    }
+                )
+            return RedirectResponse(url=f"/r/{recorded['report_id']}", status_code=303)
         try:
             outcome = run_report(
                 query,
-                kind=kind,
-                replay=mode == "replay",
+                kind="solana_mint",
+                replay=False,
                 out=None,
                 do_anchor=False,
                 bundles_dir=bundles_dir,
@@ -283,7 +394,7 @@ def _home_error(request: Request, templates: Jinja2Templates, message: str) -> H
             "attribution_text": ATTRIBUTION_TEXT,
             "attribution_url": ATTRIBUTION_URL,
             "error": message,
-            "recorded_href": "/r/hand-built",
+            "recorded": RECORDED_MEMOS,
         },
         status_code=400,
     )

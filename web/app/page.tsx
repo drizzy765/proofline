@@ -32,11 +32,13 @@ export default async function HomePage() {
       <SiteHeader current="/" />
       <main id="main" className="shell">
         <header className="lede">
-          <h1>Six lines. Each figure opens a receipt. The hash is on Solana.</h1>
+          <h1>Every number, on the record.</h1>
           <p>
-            Paste a mint or a ticker. Replay uses recorded CoinGecko receipts and
-            needs no key. A live run needs the organizer passcode. Mainnet
-            anchoring stays on the CLI.
+            Paste a Solana mint. Get six figures — price, market cap, FDV, liquidity,
+            holder concentration, security flag. Each one is bound to a CoinGecko field
+            and the bundle&apos;s hash on Solana, so anyone can prove the number
+            wasn&apos;t invented. If a figure can&apos;t be bound, Proofline refuses to
+            print it.
           </p>
         </header>
         {apiError ? (
@@ -47,20 +49,29 @@ export default async function HomePage() {
         <div className="desk">
           <section className="sheet">
             <h2>Write a memo</h2>
-            {meta ? (
-              <p>
-                <Link href={`/r/${meta.recorded_id}`}>Open the recorded Bonk memo</Link>
+            <MemoForm recordedMint={meta?.recorded_mint ?? ""} />
+            {meta && meta.recorded.length > 0 ? (
+              <p className="recorded-chips">
+                <span className="muted">Recorded:</span>{" "}
+                {meta.recorded.map((memo) => (
+                  <Link key={memo.report_id} className="btn" href={`/r/${memo.report_id}`}>
+                    {memo.name}
+                  </Link>
+                ))}
               </p>
             ) : null}
-            <MemoForm recordedMint={meta?.recorded_mint ?? ""} />
           </section>
-          <section className="sheet" aria-label="Recorded Bonk memo">
+          <section className="sheet" aria-label="Recorded memo">
             {preview ? (
               <>
                 <p className="stamp" data-kind="ok">
                   Recorded
                 </p>
-                <h2>Bonk memo</h2>
+                <h2>
+                  {preview.name && preview.symbol
+                    ? `${preview.name} · ${preview.symbol}`
+                    : "Recorded memo"}
+                </h2>
                 <MemoInteractive memo={preview} />
               </>
             ) : (
@@ -70,6 +81,55 @@ export default async function HomePage() {
             )}
           </section>
         </div>
+
+        <section className="sheet stack-sheet" aria-labelledby="tamper-heading">
+          <h2 id="tamper-heading">What happens when someone edits a number</h2>
+          <div className="compare">
+            <div>
+              <p className="stamp" data-kind="ok">
+                ✓ bundle hash matches
+              </p>
+              <p>
+                The published memo carries a bundle hash and a Solana Memo transaction.
+                <code className="mono"> proofline verify</code> reads that memo back from
+                chain before it prints anything.
+              </p>
+              <p>
+                <Link href="/proof">See the anchored memos</Link>
+              </p>
+            </div>
+            <div>
+              <p className="stamp" data-kind="bad">
+                TAMPERED
+              </p>
+              <p>
+                Change one digit and the on-chain hash no longer matches the file. The
+                verifier reports <strong>memo mismatch</strong> instead of a number.
+              </p>
+              <p>
+                <Link href="/r/hand-built">Try it on Bonk</Link>
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="sheet stack-sheet" aria-labelledby="agents-heading">
+          <h2 id="agents-heading">Or let your agent ask</h2>
+          <p>
+            Proofline ships an MCP server so other agents get the same receipt-bound
+            numbers, never a bare figure.
+          </p>
+          <pre className="mono">
+            {`proofline mcp --transport stdio
+# tools: generate_verified_memo, verify_bundle, get_receipt`}
+          </pre>
+          <p className="muted">
+            Anything CoinGecko can&apos;t supply comes back as &ldquo;not available from
+            CoinGecko&rdquo;, never an estimate.
+          </p>
+        </section>
+
+        <p className="muted">{meta?.sentence ?? ""}</p>
       </main>
       <SiteFooter text={attributionText} href={attributionUrl} />
     </>

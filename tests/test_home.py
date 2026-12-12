@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -10,6 +11,8 @@ from proofline.api.app import create_app
 from proofline.api.rate_limit import IpRateLimit
 from proofline.api.report_page import ATTRIBUTION_TEXT, VERIFIED_SENTENCE
 from proofline.paths import RECORDED_MINT
+
+_BUNDLES = Path(__file__).resolve().parents[1] / "examples" / "bundles"
 
 
 def test_home_shows_replay_and_attribution(tmp_path) -> None:
@@ -19,11 +22,11 @@ def test_home_shows_replay_and_attribution(tmp_path) -> None:
     assert ATTRIBUTION_TEXT in response.text
     assert "Write memo" in response.text
     assert 'href="/r/hand-built"' in response.text
-    assert "Open the recorded Bonk memo" in response.text
+    assert "Recorded memos:" in response.text
 
 
 def test_replay_recorded_mint_redirects(tmp_path) -> None:
-    client = TestClient(create_app(tmp_path))
+    client = TestClient(create_app(_BUNDLES))
     response = client.post(
         "/",
         data={"query": RECORDED_MINT, "mode": "replay"},
@@ -36,6 +39,57 @@ def test_replay_recorded_mint_redirects(tmp_path) -> None:
     assert page.status_code == 200
     assert VERIFIED_SENTENCE in page.text
     assert ATTRIBUTION_TEXT in page.text
+
+
+def test_replay_ticker_resolves_case_insensitively() -> None:
+    client = TestClient(create_app(_BUNDLES))
+    for query in ("bonk", "Bonk", "BONK"):
+        response = client.post(
+            "/",
+            data={"query": query, "mode": "replay"},
+            follow_redirects=False,
+        )
+        assert response.status_code == 303
+        assert response.headers["location"] == "/r/hand-built"
+
+
+def test_replay_dogwifhat_mint_resolves() -> None:
+    client = TestClient(create_app(_BUNDLES))
+    response = client.post(
+        "/",
+        data={"query": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", "mode": "replay"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 303
+    assert response.headers["location"] == "/r/01a2660d-de1e-7fa3-b630-a26aecb2e507"
+
+
+def test_replay_unknown_mint_shows_help() -> None:
+    client = TestClient(create_app(_BUNDLES))
+    response = client.post(
+        "/",
+        data={"query": "not-a-recorded-mint", "mode": "replay"},
+    )
+    assert response.status_code == 400
+    assert "Bonk" in response.text
+    assert "dogwifhat" in response.text
+    assert "SLERF" in response.text
+
+
+def test_replay_rate_limit() -> None:
+    replay_limiter = IpRateLimit(max_events=2, window_s=3600)
+    client = TestClient(create_app(_BUNDLES, replay_rate_limit=replay_limiter))
+    assert (
+        client.post("/", data={"query": "bonk", "mode": "replay"}, follow_redirects=False).status_code
+        == 303
+    )
+    assert (
+        client.post("/", data={"query": "slerf", "mode": "replay"}, follow_redirects=False).status_code
+        == 303
+    )
+    response = client.post("/", data={"query": "wif", "mode": "replay"})
+    assert response.status_code == 400
+    assert "replay rate limit" in response.text
 
 
 def test_live_without_passcode_is_rejected(tmp_path) -> None:
@@ -58,6 +112,15 @@ def test_live_rate_limit(tmp_path) -> None:
     )
     assert response.status_code == 400
     assert "rate limit" in response.text
+
+
+def test_blocks_page_names_fw14() -> None:
+    client = TestClient(create_app(_BUNDLES))
+    response = client.get("/blocks")
+    assert response.status_code == 200
+    assert "FW-14" in response.text
+    assert "baseline.jsonl" in response.text
+    assert "proofline.jsonl" in response.text
 
 
 def test_blocked_page_shows_rule(tmp_path) -> None:
