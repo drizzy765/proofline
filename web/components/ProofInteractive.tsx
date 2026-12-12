@@ -35,7 +35,7 @@ function Row({ row }: { row: ProofRow }) {
 
   return (
     <article className="sheet stack-sheet">
-      <h2>{row.report_id}</h2>
+      <h2>{row.name && row.symbol ? `${row.name} · ${row.symbol}` : row.report_id}</h2>
       <p className="mono">{row.subject_id}</p>
       <dl>
         <dt>Memo</dt>
@@ -48,6 +48,18 @@ function Row({ row }: { row: ProofRow }) {
         <dd className="mono">{row.signature}</dd>
         <dt>Cluster</dt>
         <dd>{row.cluster}</dd>
+        {row.slot !== null ? (
+          <>
+            <dt>Slot</dt>
+            <dd>{row.slot}</dd>
+          </>
+        ) : null}
+        {row.block_time !== null ? (
+          <>
+            <dt>Block time</dt>
+            <dd>{row.block_time}</dd>
+          </>
+        ) : null}
         <dt>Explorer</dt>
         <dd>
           <a href={row.explorer_url} rel="noopener noreferrer">

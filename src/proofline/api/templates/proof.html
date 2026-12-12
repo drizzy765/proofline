@@ -24,6 +24,13 @@
 </head>
 <body>
   <main>
+    <nav>
+      <a href="/">Proofline</a>
+      <a href="/">Memo</a>
+      <a href="/proof">Proof</a>
+      <a href="/compare">Compare</a>
+      <a href="https://github.com/drizzy765/proofline">GitHub</a>
+    </nav>
     <h1>Anchored memos</h1>
     <p>Share <code id="share-path">/proof</code>
       <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('share-path').textContent)">Copy</button>
@@ -31,7 +38,7 @@
     {% if rows %}
     {% for row in rows %}
     <article>
-      <h2>{{ row.report_id }}</h2>
+      <h2>{% if row.name %}{{ row.name }} · {{ row.symbol }}{% else %}{{ row.report_id }}{% endif %}</h2>
       <p class="mint">{{ row.subject_id }}</p>
       <dl>
         <dt>Memo</dt>
@@ -42,6 +49,14 @@
         <dd>{{ row.signature }}</dd>
         <dt>Cluster</dt>
         <dd>{{ row.cluster }}</dd>
+        {% if row.slot is not none %}
+        <dt>Slot</dt>
+        <dd>{{ row.slot }}</dd>
+        {% endif %}
+        {% if row.block_time is not none %}
+        <dt>Block time</dt>
+        <dd>{{ row.block_time }}</dd>
+        {% endif %}
         <dt>Explorer</dt>
         <dd><a href="{{ row.explorer_url }}">View the memo transaction</a></dd>
         <dt>Verify</dt>

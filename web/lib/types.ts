@@ -116,9 +116,13 @@ export type VerifyPayload = { status: string; steps: Step[]; readback: Readback 
 export type ProofRow = {
   report_id: string;
   subject_id: string;
+  name: string | null;
+  symbol: string | null;
   bundle_hash: string;
   signature: string;
   cluster: string;
+  slot: number | null;
+  block_time: number | null;
   explorer_url: string;
   verify_command: string;
 };
