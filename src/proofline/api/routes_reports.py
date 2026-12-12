@@ -24,22 +24,25 @@ from proofline.api.json_api import (
     wants_json,
 )
 from proofline.api.rate_limit import IpRateLimit
+from proofline.api.recorded import RECORDED_MEMOS, resolve_recorded
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
     VERIFIED_SENTENCE,
     ReportNotFound,
     ReportPageError,
+    anchor_explorer_url,
+    anchor_signature,
     bound_line,
     bundle_cluster,
     find_bundle_path,
+    is_anchored,
     load_blocked,
     load_report,
     verify_command,
 )
 from proofline.coingecko.catalog import load_catalog
-from proofline.paths import RECORDED_MINT
-from proofline.report_run import ReportError, classify_query, run_report
+from proofline.report_run import ReportError, run_report
 from proofline.verifier.verify import verify as verify_bundle
 
 _TEMPLATES = Path(__file__).resolve().parent / "templates"
@@ -83,7 +86,7 @@ def register_report_routes(
                 "attribution_text": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
                 "error": None,
-                "recorded_href": "/r/hand-built",
+                "recorded": RECORDED_MEMOS,
             },
         )
 
@@ -130,6 +133,9 @@ def register_report_routes(
                 "attribution_text": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
                 "tamper_enabled": tamper_enabled,
+                "anchored": is_anchored(document),
+                "signature": anchor_signature(document),
+                "explorer_url": anchor_explorer_url(document),
                 "share_path": f"/r/{report.report_id}",
                 "verify_command": verify_command(path.name, cluster),
             },
@@ -223,20 +229,47 @@ def register_report_routes(
             if json_out:
                 return error_payload("mode is unknown")
             return _home_error(request, templates, "mode is unknown")
-        kind = classify_query(query)
-        if mode == "replay" and (kind != "solana_mint" or query != RECORDED_MINT):
+        if mode == "replay":
+            recorded = resolve_recorded(query)
+            if recorded is None:
+                if json_out:
+                    return JSONResponse(
+                        {
+                            "kind": "error",
+                            "error": (
+                                "Replay has Bonk, dogwifhat and SLERF. Paste one of "
+                                "those, or start a live run."
+                            ),
+                            "recorded": [
+                                {
+                                    "name": memo["name"],
+                                    "symbol": memo["symbol"],
+                                    "share_path": f"/r/{memo['report_id']}",
+                                }
+                                for memo in RECORDED_MEMOS
+                            ],
+                        },
+                        status_code=400,
+                    )
+                return _home_error(
+                    request,
+                    templates,
+                    "Replay has Bonk, dogwifhat and SLERF. Paste one of those, or start a live run.",
+                )
             if json_out:
-                return error_payload("replay only runs the recorded mint")
-            return _home_error(
-                request,
-                templates,
-                "replay only runs the recorded mint",
-            )
+                return JSONResponse(
+                    {
+                        "kind": "memo",
+                        "report_id": recorded["report_id"],
+                        "share_path": f"/r/{recorded['report_id']}",
+                    }
+                )
+            return RedirectResponse(url=f"/r/{recorded['report_id']}", status_code=303)
         try:
             outcome = run_report(
                 query,
-                kind=kind,
-                replay=mode == "replay",
+                kind="solana_mint",
+                replay=False,
                 out=None,
                 do_anchor=False,
                 bundles_dir=bundles_dir,
@@ -283,7 +316,7 @@ def _home_error(request: Request, templates: Jinja2Templates, message: str) -> H
             "attribution_text": ATTRIBUTION_TEXT,
             "attribution_url": ATTRIBUTION_URL,
             "error": message,
-            "recorded_href": "/r/hand-built",
+            "recorded": RECORDED_MEMOS,
         },
         status_code=400,
     )

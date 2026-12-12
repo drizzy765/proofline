@@ -10,15 +10,19 @@ from typing import Any
 from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
+from proofline.api.recorded import RECORDED_MEMOS
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
     VERIFIED_SENTENCE,
     ReportNotFound,
     ReportPageError,
+    anchor_explorer_url,
+    anchor_signature,
     bound_line,
     bundle_cluster,
     find_bundle_path,
+    is_anchored,
     load_blocked,
     load_report,
     verify_command,
@@ -57,6 +61,16 @@ def meta_payload(*, tamper_enabled: bool) -> dict[str, Any]:
     return {
         "recorded_id": "hand-built",
         "recorded_mint": RECORDED_MINT,
+        "recorded": [
+            {
+                "report_id": memo["report_id"],
+                "name": memo["name"],
+                "symbol": memo["symbol"],
+                "mint": memo["mint"],
+                "share_path": f"/r/{memo['report_id']}",
+            }
+            for memo in RECORDED_MEMOS
+        ],
         "sentence": VERIFIED_SENTENCE,
         "attribution_text": ATTRIBUTION_TEXT,
         "attribution_url": ATTRIBUTION_URL,
@@ -85,6 +99,9 @@ def memo_payload(
         "attribution_text": ATTRIBUTION_TEXT,
         "attribution_url": ATTRIBUTION_URL,
         "tamper_enabled": tamper_enabled,
+        "anchored": is_anchored(document),
+        "signature": anchor_signature(document),
+        "explorer_url": anchor_explorer_url(document),
         "share_path": f"/r/{report.report_id}",
         "bundle_href": f"/r/{report.report_id}/bundle.json",
         "verify_command": verify_command(path.name, cluster),

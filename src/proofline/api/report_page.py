@@ -186,6 +186,35 @@ def bundle_cluster(document: dict[str, object]) -> str:
     return "mainnet-beta"
 
 
+def is_anchored(document: dict[str, object]) -> bool:
+    """True when the bundle carries an anchor with a signature."""
+    anchor = document.get("anchor")
+    return (
+        isinstance(anchor, dict)
+        and isinstance(anchor.get("signature"), str)
+        and anchor.get("signature") != ""
+    )
+
+
+def anchor_signature(document: dict[str, object]) -> str | None:
+    """The memo transaction signature, or None when the bundle is unanchored."""
+    if not is_anchored(document):
+        return None
+    signature = document["anchor"]["signature"]
+    return signature if isinstance(signature, str) else None
+
+
+def anchor_explorer_url(document: dict[str, object]) -> str | None:
+    """The Solana Explorer link for the memo transaction, or None."""
+    signature = anchor_signature(document)
+    if signature is None:
+        return None
+    cluster = bundle_cluster(document)
+    if cluster == "devnet":
+        return f"https://explorer.solana.com/tx/{signature}?cluster=devnet"
+    return f"https://explorer.solana.com/tx/{signature}"
+
+
 def load_report(report_id: str, directory: Path, catalog: Catalog | None = None) -> ReportView:
     """Load the bundle whose ``bundle_id`` is ``report_id``.
 

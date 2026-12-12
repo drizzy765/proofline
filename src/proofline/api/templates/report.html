@@ -34,6 +34,9 @@
 </head>
 <body>
   <main>
+    <nav>
+      <a href="/">Memo</a> · <a href="/proof">Proof</a>
+    </nav>
     <h1>Token memo</h1>
     {% if report.subject_id %}
     <p class="mint">{{ report.subject_id }}</p>
@@ -43,6 +46,9 @@
       <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('share-path').textContent)">Copy</button>
     </p>
     <p><a href="/r/{{ report.report_id }}/bundle.json">Download bundle</a></p>
+    {% if explorer_url %}
+    <p>Memo transaction: <a href="{{ explorer_url }}">{{ signature }}</a></p>
+    {% endif %}
     <p>Verify <code>{{ verify_command }}</code></p>
     <p class="definition">{{ sentence }}</p>
     <ol class="lines">
@@ -64,12 +70,15 @@
       <button type="submit">Check freshness</button>
     </form>
     <section id="freshness" aria-live="polite"></section>
-    {% if tamper_enabled %}
+    {% if tamper_enabled and anchored %}
     <form hx-post="/api/demo/tamper" hx-target="#tamper" hx-swap="innerHTML">
       <input type="hidden" name="report_id" value="{{ report.report_id }}">
       <button type="submit">Change one digit</button>
     </form>
     <section id="tamper" aria-live="polite"></section>
+    {% elif tamper_enabled %}
+    <p>This memo is not anchored, so the tamper demo is unavailable here.
+      It runs on the recorded memos — <a href="/r/hand-built">try Bonk</a>.</p>
     {% endif %}
     <footer>
       <a href="{{ attribution_url }}">{{ attribution_text }}</a>

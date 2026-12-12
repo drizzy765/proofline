@@ -20,6 +20,10 @@
     button { font: inherit; color: inherit; background: #fff; border: 1px solid #1a1a1a; padding: 0.4rem 0.75rem; cursor: pointer; }
     button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
     .error { margin: 0 0 1rem; }
+    .recorded-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
+    .chip-label { font-weight: 650; }
+    .chip { text-decoration: none; border: 1px solid #1a1a1a; padding: 0.25rem 0.6rem; background: #fff; }
+    .chip:hover { background: #efe9dc; }
     nav { margin: 0 0 1.5rem; }
     footer { margin-top: 2rem; }
     a { color: inherit; }
@@ -32,7 +36,6 @@
     </nav>
     <h1>Proofline</h1>
     <p>Paste a Solana mint or a ticker. Replay uses recorded CoinGecko receipts and needs no key. Live runs need the judge passcode. Mainnet anchoring stays on the CLI.</p>
-    <p><a href="{{ recorded_href }}">Open the recorded Bonk memo</a></p>
     {% if error %}
     <p class="error" role="alert">{{ error }}</p>
     {% endif %}
@@ -48,6 +51,14 @@
       <input id="passcode" name="passcode" type="password" autocomplete="off">
       <p><button type="submit">Write memo</button></p>
     </form>
+    {% if recorded %}
+    <p class="recorded-chips">
+      <span class="chip-label">Recorded memos:</span>
+      {% for memo in recorded %}
+      <a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>
+      {% endfor %}
+    </p>
+    {% endif %}
     <footer>
       <a href="{{ attribution_url }}">{{ attribution_text }}</a>
     </footer>
