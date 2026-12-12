@@ -80,6 +80,13 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
         {memo.recorded_age ? ` — ${memo.recorded_age}` : ""}. Freshness is a separate
         refetch and is not performed here.
       </p>
+      {memo.anchored && memo.explorer_url ? (
+        <p>
+          <a className="badge-ok" href={memo.explorer_url} target="_blank" rel="noreferrer">
+            <span aria-hidden="true">✓</span> Anchored on Solana
+          </a>
+        </p>
+      ) : null}
       {memo.explorer_url && memo.signature ? (
         <p className="mono">
           Memo transaction:{" "}

@@ -26,7 +26,7 @@ from proofline.api.json_api import (
     wants_json,
 )
 from proofline.api.rate_limit import IpRateLimit
-from proofline.api.recorded import RECORDED_MEMOS, name_symbol, resolve_recorded
+from proofline.api.recorded import RECORDED_MEMOS, display_title, name_symbol, resolve_recorded
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -154,6 +154,7 @@ def register_report_routes(
                 "recorded_age": age_text(report.created_at, datetime.now(UTC)),
                 "name": named[0] if named is not None else None,
                 "symbol": named[1] if named is not None else None,
+                "title": display_title(named[0], named[1]) if named is not None else None,
                 "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
                 "derived": derived_reads(report),
                 "share_path": f"/r/{report.report_id}",
@@ -416,6 +417,7 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
         "report": report,
         "name": named[0] if named is not None else None,
         "symbol": named[1] if named is not None else None,
+        "title": display_title(named[0], named[1]) if named is not None else None,
         "anchored": is_anchored(document),
         "signature": anchor_signature(document),
         "explorer_url": anchor_explorer_url(document),

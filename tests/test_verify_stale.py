@@ -78,3 +78,25 @@ def test_verified_has_no_failure_message() -> None:
 
 def test_stale_exit_code_is_two() -> None:
     assert EXIT_CODES["UNVERIFIED_STALE"] == 2
+
+
+def test_format_block_time_is_human_and_relative() -> None:
+    from datetime import UTC, datetime
+
+    from proofline.solana.messages import format_block_time
+
+    now = datetime(2026, 12, 12, 16, 0, tzinfo=UTC)
+    epoch = int(datetime(2026, 12, 6, 14, 31, tzinfo=UTC).timestamp())
+    text = format_block_time(epoch, now)
+    assert text.startswith("6 Dec 2026, 14:31 UTC")
+    assert "ago" in text
+    assert str(epoch) not in text
+
+
+def test_display_title_collapses_a_duplicate() -> None:
+    from proofline.api.recorded import display_title
+
+    assert display_title("SLERF", "SLERF") == "SLERF"
+    assert display_title("Bonk", "BONK") == "Bonk · BONK"
+    assert display_title("dogwifhat", "WIF") == "dogwifhat · WIF"
+    assert display_title(None, "X") is None

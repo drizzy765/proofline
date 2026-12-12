@@ -14,7 +14,7 @@
   {% if status == "VERIFIED" %}
   <p class="verdict ver">Verified — anyone can re-run this.</p>
   {% if readback %}
-  <p class="readback">slot {{ readback.slot }} · {{ readback.commitment }}{% if readback.block_time is not none %} · block time {{ readback.block_time }}{% endif %}{% if readback.endpoint %} · {{ readback.endpoint }}{% endif %}</p>
+  <p class="readback">slot {{ readback.slot }} · {{ readback.commitment }}{% if readback.block_time_text %} · block time {{ readback.block_time_text }}{% endif %}{% if readback.endpoint %} · {{ readback.endpoint }}{% endif %}</p>
   {% endif %}
   {% elif status == "TAMPERED" %}
   <p class="verdict bad">Not verified — the hash on Solana does not match this file.</p>

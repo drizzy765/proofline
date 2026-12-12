@@ -73,6 +73,7 @@ class Readback(BaseModel):
 
     slot: int | None = None
     block_time: int | None = None
+    block_time_text: str | None = None
     commitment: str = "finalized"
     endpoint: str | None = None
     signature: str | None = None
@@ -418,7 +419,13 @@ def _anchor_step(
         return _stale_or_unverified(signature, absent=True)
     if not _block_time_ok(document, fetched.block_time):
         return "TAMPERED", "fail", "block time is before the receipts", None
-    read_at = messages.format_utc(datetime.now(UTC))
+    now = datetime.now(UTC)
+    read_at = messages.format_utc(now)
+    block_time_text = (
+        messages.format_block_time(fetched.block_time, now)
+        if fetched.block_time is not None
+        else None
+    )
     remember(
         signature,
         CachedRead(
@@ -433,6 +440,7 @@ def _anchor_step(
     metadata = Readback(
         slot=fetched.slot,
         block_time=fetched.block_time,
+        block_time_text=block_time_text,
         commitment="finalized",
         endpoint=fetched.endpoint,
         signature=signature,
@@ -448,9 +456,13 @@ def _stale_or_unverified(
     cached = recall(signature)
     if cached is not None:
         message = messages.stale_sentence(cached.read_at)
+        block_time_text = (
+            messages.format_block_time(cached.block_time) if cached.block_time is not None else None
+        )
         metadata = Readback(
             slot=cached.slot,
             block_time=cached.block_time,
+            block_time_text=block_time_text,
             commitment=cached.commitment,
             endpoint=cached.endpoint,
             signature=signature,

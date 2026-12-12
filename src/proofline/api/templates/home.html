@@ -107,7 +107,7 @@
 
       <section class="sheet" aria-label="Recorded Bonk memo">
         {% if preview %}
-        <h2>{% if preview.name %}{{ preview.name }} · {{ preview.symbol }}{% else %}Recorded memo{% endif %}</h2>
+        <h2>{% if preview.title %}{{ preview.title }}{% else %}Recorded memo{% endif %}</h2>
         <p class="sub"><span class="mint">{{ preview.report.subject_id }}</span></p>
         <div class="badges">
           {% if preview.anchored %}<span class="badge ok">Anchored on Solana</span>{% else %}<span class="badge warn">Not anchored</span>{% endif %}

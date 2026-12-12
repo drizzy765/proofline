@@ -4,6 +4,7 @@ import { BlockedView } from "@/components/BlockedView";
 import { MemoInteractive } from "@/components/MemoInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
+import { displayTitle } from "@/lib/format";
 import type { ReportGet } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -49,11 +50,7 @@ export default async function ReportPage({ params }: PageProps) {
         ) : null}
         {payload?.kind === "memo" ? (
           <article className="sheet">
-            <h1>
-              {payload.name && payload.symbol
-                ? `${payload.name} · ${payload.symbol}`
-                : "Token memo"}
-            </h1>
+            <h1>{displayTitle(payload.name, payload.symbol)}</h1>
             <MemoInteractive key={payload.report.report_id} memo={payload} />
           </article>
         ) : null}

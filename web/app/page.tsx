@@ -4,6 +4,7 @@ import { MemoForm } from "@/components/MemoForm";
 import { MemoInteractive } from "@/components/MemoInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
+import { displayTitle } from "@/lib/format";
 import type { MemoPayload, Meta } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +49,7 @@ export default async function HomePage() {
         ) : null}
         <div className="desk">
           <section className="sheet">
-            <h2>Write a memo</h2>
+            <h2>Paste a mint</h2>
             <MemoForm recordedMint={meta?.recorded_mint ?? ""} />
             {meta && meta.recorded.length > 0 ? (
               <p className="recorded-chips">
@@ -67,11 +68,7 @@ export default async function HomePage() {
                 <p className="stamp" data-kind="ok">
                   Recorded
                 </p>
-                <h2>
-                  {preview.name && preview.symbol
-                    ? `${preview.name} · ${preview.symbol}`
-                    : "Recorded memo"}
-                </h2>
+                <h2>{preview.name ? displayTitle(preview.name, preview.symbol) : "Recorded memo"}</h2>
                 <MemoInteractive memo={preview} />
               </>
             ) : (

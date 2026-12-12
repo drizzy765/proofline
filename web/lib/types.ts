@@ -109,6 +109,7 @@ export type Step = { id: string; status: string; detail: string };
 export type Readback = {
   slot: number | null;
   block_time: number | null;
+  block_time_text: string | null;
   commitment: string;
   endpoint: string | null;
   signature: string | null;
@@ -126,11 +127,13 @@ export type ProofRow = {
   subject_id: string;
   name: string | null;
   symbol: string | null;
+  title: string | null;
   bundle_hash: string;
   signature: string;
   cluster: string;
   slot: number | null;
   block_time: number | null;
+  block_time_text: string | null;
   explorer_url: string;
   verify_command: string;
 };

@@ -32,7 +32,7 @@ export function StatusSteps({ result }: { result: VerifyPayload }) {
       {rb ? (
         <p className="mono muted">
           slot {rb.slot} · {rb.commitment}
-          {rb.block_time !== null ? ` · block time ${rb.block_time}` : ""}
+          {rb.block_time_text ? ` · block time ${rb.block_time_text}` : ""}
           {rb.endpoint ? ` · ${rb.endpoint}` : ""}
         </p>
       ) : null}

@@ -39,7 +39,7 @@
     {% if rows %}
     {% for row in rows %}
     <article>
-      <h2>{% if row.name %}{{ row.name }} · {{ row.symbol }}{% else %}{{ row.report_id }}{% endif %}</h2>
+      <h2>{% if row.title %}{{ row.title }}{% else %}{{ row.report_id }}{% endif %}</h2>
       <p class="mint">{{ row.subject_id }}</p>
       <dl>
         <dt>Memo</dt>
@@ -54,9 +54,9 @@
         <dt>Slot</dt>
         <dd>{{ row.slot }}</dd>
         {% endif %}
-        {% if row.block_time is not none %}
+        {% if row.block_time_text %}
         <dt>Block time</dt>
-        <dd>{{ row.block_time }}</dd>
+        <dd>{{ row.block_time_text }}</dd>
         {% endif %}
         <dt>Explorer</dt>
         <dd><a href="{{ row.explorer_url }}">View the memo transaction</a></dd>

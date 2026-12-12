@@ -466,6 +466,68 @@ pre.mono {
   font-weight: 650;
 }
 
+.copy-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  align-items: center;
+  margin: 0 0 0.85rem;
+}
+
+.copy-label {
+  font-weight: 650;
+  flex-basis: 100%;
+}
+
+.copy-value {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+
+.badge-ok {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 14%, var(--sheet));
+  border: 1px solid color-mix(in srgb, var(--ok) 40%, transparent);
+  border-radius: 3px;
+  padding: 0.12rem 0.5rem;
+  text-decoration: none;
+}
+
+.diff-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0 0 1rem;
+}
+
+.diff-table th,
+.diff-table td {
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  padding: 0.5rem 0.6rem;
+  vertical-align: baseline;
+}
+
+.diff-table th {
+  font-weight: 650;
+}
+
+.diff-table .label {
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.diff-table .figure {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+.diff-row {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
 .candidates li {
   padding: 0.4rem 0;
   border-top: 1px solid var(--rule);

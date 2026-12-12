@@ -242,8 +242,8 @@ def format_verify_text(result: VerifyResult, payload: Mapping[str, object]) -> s
     readback = result.readback
     if readback is not None and result.status == "VERIFIED":
         parts = [f"slot={readback.slot}", f"commitment={readback.commitment}"]
-        if readback.block_time is not None:
-            parts.append(f"block_time={readback.block_time}")
+        if readback.block_time_text is not None:
+            parts.append(f"block_time={readback.block_time_text}")
         if readback.endpoint is not None:
             parts.append(f"endpoint={readback.endpoint}")
         lines.append(f"[ok]  read-back ({', '.join(parts)})")
