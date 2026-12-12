@@ -85,6 +85,14 @@ def register_report_routes(
     def compare(a: str = "", b: str = "") -> JSONResponse:
         return compare_payload(a, b, bundles_dir, catalog, tamper_enabled=tamper_enabled)
 
+    @app.get("/blocks", response_class=HTMLResponse)
+    def blocks_page(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request,
+            "blocks.html",
+            {"attribution_text": ATTRIBUTION_TEXT, "attribution_url": ATTRIBUTION_URL},
+        )
+
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(

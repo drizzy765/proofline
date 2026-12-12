@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Proofline blocks</title>
+  <style>
+    :root { color: #1a1a1a; background: #f6f5f2; }
+    body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 48rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+    h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 1rem; }
+    h2 { font-size: 1.1rem; font-weight: 650; margin: 0 0 0.5rem; }
+    p { margin: 0 0 1rem; }
+    nav { margin: 0 0 1.5rem; }
+    a { color: inherit; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .card { border: 1px solid #1a1a1a; padding: 1rem; }
+    .mono { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
+    .stamp { font-weight: 700; letter-spacing: 0.04em; border: 2px solid #a4271c; color: #a4271c; display: inline-block; padding: 0.1rem 0.45rem; }
+    .stamp.ok { border-color: #1c5c43; color: #1c5c43; }
+    footer { margin-top: 2rem; }
+    @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <nav>
+      <a href="/">Proofline</a> · <a href="/">Memo</a> · <a href="/proof">Proof</a> · <a href="/compare">Compare</a> · <a href="/blocks">Blocks</a>
+    </nav>
+    <h1>Why Proofline refuses to print</h1>
+    <p>The same five CoinGecko receipts, two agents. One writes prose; one must bind every figure to a receipt field or a whitelisted calculator.</p>
+    <div class="pair">
+      <article class="card">
+        <h2>Plain LLM</h2>
+        <p><span class="stamp">no firewall</span></p>
+        <p>A plain LLM (<span class="mono">openai/gpt-oss-120b</span>) is handed the five recorded receipts for Bonk and asked for a due-diligence memo. It returns a free-form memo with a market cap, a price, and a supply written directly into the prose — none of them pointing at a receipt field, a unit, or an as-of time.</p>
+        <p>Raw log: <span class="mono">logs/demo/baseline.jsonl</span></p>
+      </article>
+      <article class="card">
+        <h2>Proofline</h2>
+        <p><span class="stamp ok">BLOCK FW-14</span></p>
+        <p>The same receipts go through the number firewall. The draft does not parse into the fixed six-line memo schema, so the run ends <strong>blocked</strong> with rule FW-14 after three attempts — no memo, no invented number.</p>
+        <p>Raw log: <span class="mono">logs/demo/proofline.jsonl</span></p>
+      </article>
+    </div>
+    <p><a href="/r/hand-built">See the recorded Bonk memo</a></p>
+    <footer>
+      <a href="{{ attribution_url }}">{{ attribution_text }}</a>
+    </footer>
+  </main>
+</body>
+</html>

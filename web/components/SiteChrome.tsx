@@ -4,6 +4,7 @@ const LINKS = [
   { href: "/", label: "Memo" },
   { href: "/proof", label: "Proof" },
   { href: "/compare", label: "Compare" },
+  { href: "/blocks", label: "Blocks" },
 ] as const;
 
 export function SiteHeader({ current }: { current: string }) {

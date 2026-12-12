@@ -114,6 +114,15 @@ def test_live_rate_limit(tmp_path) -> None:
     assert "rate limit" in response.text
 
 
+def test_blocks_page_names_fw14() -> None:
+    client = TestClient(create_app(_BUNDLES))
+    response = client.get("/blocks")
+    assert response.status_code == 200
+    assert "FW-14" in response.text
+    assert "baseline.jsonl" in response.text
+    assert "proofline.jsonl" in response.text
+
+
 def test_blocked_page_shows_rule(tmp_path) -> None:
     (tmp_path / "blocked-1.json").write_text(
         '{"blocked": true, "report_id": "blocked-1", "rule": "FW-01",'
