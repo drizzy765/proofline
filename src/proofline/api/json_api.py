@@ -163,6 +163,7 @@ def verify_payload(result: VerifyResult) -> dict[str, Any]:
     return {
         "status": result.status,
         "steps": [step.model_dump(mode="json") for step in result.steps],
+        "readback": result.readback.model_dump(mode="json") if result.readback else None,
     }
 
 
