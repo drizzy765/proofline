@@ -42,7 +42,7 @@ proofline serve
 
 Open http://127.0.0.1:8000. Use **Replay recorded data** with mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Open `/r/hand-built` for the published Bonk memo. Click any number. Click **Change one digit**. Open `/proof`.
 
-Live mint generation on the web needs `PROOFLINE_JUDGE_PASSCODE` and is rate-limited. Organizers who need a live mint (not replay) should ask the owner for that passcode. Replay of the recorded Bonk mint stays public and needs no passcode and no CoinGecko key. Mainnet anchoring stays on the CLI so visitors cannot burn SOL.
+Live mint generation on the web needs `PROOFLINE_JUDGE_PASSCODE` and is rate-limited (5/hour/IP). Organizers who need a live mint (not replay) should ask the owner for that passcode. Replay of the recorded memos (Bonk, dogwifhat, SLERF) stays public, needs no passcode and no CoinGecko key, and is rate-limited at 10/minute/IP. The web endpoint never overwrites an existing bundle. Mainnet anchoring stays on the CLI so visitors cannot burn SOL.
 
 ### Path B: CLI verification (no CoinGecko key, no wallet)
 

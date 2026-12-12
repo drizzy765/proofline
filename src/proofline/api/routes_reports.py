@@ -57,11 +57,15 @@ def register_report_routes(
     tamper_enabled: bool = False,
     judge_passcode: str = "",
     rate_limit: IpRateLimit | None = None,
+    replay_rate_limit: IpRateLimit | None = None,
 ) -> None:
     """Add home, ``GET /r/{id}``, receipt fragments, and POST /api/reports."""
     catalog = load_catalog()
     templates = Jinja2Templates(directory=_TEMPLATES)
     limiter = rate_limit if rate_limit is not None else IpRateLimit()
+    replay_limiter = (
+        replay_rate_limit if replay_rate_limit is not None else IpRateLimit(max_events=10, window_s=60)
+    )
 
     @app.get("/api/meta")
     def meta() -> dict[str, object]:
@@ -268,6 +272,11 @@ def register_report_routes(
                 return error_payload("mode is unknown")
             return _home_error(request, templates, "mode is unknown")
         if mode == "replay":
+            ip = request.client.host if request.client is not None else "unknown"
+            if not replay_limiter.allow(ip, time.time()):
+                if json_out:
+                    return error_payload("replay rate limit")
+                return _home_error(request, templates, "replay rate limit")
             recorded = resolve_recorded(query)
             if recorded is None:
                 if json_out:
