@@ -1,17 +1,6 @@
-<h3>Receipt {{ item.receipt_id }}</h3>
-<dl>
-  <dt>Endpoint</dt>
-  <dd>{{ item.endpoint_key }}</dd>
-  <dt>Field</dt>
-  <dd>{{ item.field_path }}</dd>
-  <dt>Unit</dt>
-  <dd>{{ item.unit }}</dd>
-  <dt>Subject</dt>
-  <dd>{{ item.subject_type }} {{ item.subject_id }}</dd>
-  <dt>As of</dt>
-  <dd>{{ item.as_of }}</dd>
-  <dt>Fetched</dt>
-  <dd>{{ item.fetched_at }}</dd>
-  <dt>Value</dt>
-  <dd>{{ item.value }}</dd>
-</dl>
+<p class="hash-line"><span class="k">Receipt</span> <span class="v mono">{{ item.receipt_id }}</span></p>
+<p class="hash-line"><span class="k">Endpoint</span> <span class="v mono">{{ item.endpoint_key }}</span></p>
+<p class="hash-line"><span class="k">Field</span> <span class="v mono">{{ item.field_path }}</span></p>
+<p class="hash-line"><span class="k">Unit</span> <span class="v mono">{{ item.unit }}</span> <span class="k">Subject</span> <span class="v mono">{{ item.subject_type }} {{ item.subject_id }}</span></p>
+<p class="hash-line"><span class="k">As of</span> <span class="v mono">{{ item.as_of }}</span> <span class="k">Fetched</span> <span class="v mono">{{ item.fetched_at }}</span></p>
+<p class="hash-line"><span class="k">Value</span> <span class="v mono">{{ item.value }}</span></p>

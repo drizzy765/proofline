@@ -3,183 +3,213 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Proofline</title>
-  <script src="/static/htmx.min.js"></script>
-  <style>
-    :root {
-      --ink: #14161a; --ink-2: #3d434e; --ink-3: #6b7280;
-      --paper: #f6f5f2; --sheet: #fbfaf7; --line: rgba(20,22,26,.16);
-      --ok: #1c5c43; --ok-bg: #e3efe8; --bad: #a4271c; --bad-bg: #f8e6e3; --warn: #8a5a12; --warn-bg: #f6ecd8;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; color: var(--ink); background: var(--paper); font: 17px/1.5 "Segoe UI", system-ui, sans-serif; }
-    main { max-width: 60rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
-    nav { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0 0 1.5rem; font-size: 0.95rem; }
-    nav a { color: var(--ink); text-decoration: none; }
-    nav a:hover { text-decoration: underline; }
-    a { color: inherit; }
-    .lede { max-width: 42rem; margin: 0 0 1.5rem; }
-    h1 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 680; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
-    .lede p { margin: 0; color: var(--ink-2); }
-    .error { margin: 0 0 1rem; padding: 0.7rem 0.9rem; border: 1px solid var(--bad); background: var(--bad-bg); color: var(--bad); font-weight: 600; }
-    .desk { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; margin: 0 0 1.25rem; }
-    .sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 3px; padding: 1.25rem; }
-    h2 { font-size: 1.1rem; font-weight: 650; margin: 0 0 0.75rem; }
-    label { display: block; margin: 0.5rem 0 0.3rem; font-weight: 600; }
-    input[type="text"], input[type="password"] {
-      font: inherit; width: 100%; box-sizing: border-box; color: var(--ink);
-      background: #fff; border: 1px solid var(--ink); border-radius: 2px; padding: 0.42rem 0.5rem;
-    }
-    fieldset { border: 1px solid var(--ink); border-radius: 2px; margin: 0.75rem 0; padding: 0.5rem 0.8rem 0.6rem; }
-    legend { font-weight: 650; padding: 0 0.3rem; }
-    fieldset label { display: flex; gap: 0.4rem; align-items: baseline; margin: 0.3rem 0; font-weight: 400; }
-    button, .chip { font: inherit; color: inherit; background: #fff; border: 1px solid var(--ink); border-radius: 2px; padding: 0.4rem 0.75rem; cursor: pointer; text-decoration: none; display: inline-block; }
-    button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-    .recorded-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0 0; }
-    .chip:hover, button:hover { background: #efeade; }
-    .mono { font-family: ui-monospace, "Cascadia Mono", Menlo, monospace; font-size: 0.85rem; overflow-wrap: anywhere; }
-    .muted { color: var(--ink-3); }
-    .sub { margin: 0 0 0.5rem; }
-    .mint { font-size: 0.82rem; color: var(--ink-2); overflow-wrap: anywhere; }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0.6rem; }
-    .badge { font-size: 0.78rem; padding: 0.12rem 0.5rem; border-radius: 3px; border: 1px solid var(--line); }
-    .badge.ok { color: var(--ok); background: var(--ok-bg); }
-    .badge.warn { color: var(--warn); background: var(--warn-bg); }
-    ol.lines { list-style: none; margin: 0.5rem 0 0; padding: 0; border-bottom: 1px solid var(--line); }
-    ol.lines li { display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: baseline; padding: 0.5rem 0; border-top: 1px solid var(--line); }
-    .label { font-weight: 650; }
-    .figure { font-family: ui-monospace, Menlo, monospace; text-align: right; }
-    .derived { font-weight: 650; padding: 0.6rem 0; margin: 0; }
-    #home-receipt { margin-top: 0.75rem; }
-    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-    .stamp { display: inline-block; font-weight: 700; letter-spacing: 0.03em; border: 2px solid var(--bad); color: var(--bad); padding: 0.1rem 0.45rem; margin: 0 0 0.6rem; }
-    .stamp.ok { border-color: var(--ok); color: var(--ok); }
-    pre.mono { background: #efeade; border: 1px solid var(--line); border-radius: 2px; padding: 0.8rem 0.9rem; overflow-x: auto; white-space: pre-wrap; margin: 0.5rem 0; }
-    .sentence { color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 2rem; }
-    footer { margin-top: 1rem; color: var(--ink-3); font-size: 0.9rem; }
-    @media (max-width: 760px) { .desk, .pair { grid-template-columns: 1fr; } }
-  </style>
+  <title>Proofline — Every number, on the record.</title>
+  <link rel="icon" href="/static/proofline-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/proofline.css">
+  <script src="/static/htmx.min.js" defer></script>
 </head>
 <body>
-  <main>
-    <nav>
-      <a href="/">Proofline</a>
-      <a href="/">Memo</a>
-      <a href="/proof">Proof</a>
-      <a href="/compare">Compare</a>
-      <a href="/blocks">Blocks</a>
-      <a href="https://github.com/drizzy765/proofline">GitHub</a>
-    </nav>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="page">
+      <a class="brand" href="/" aria-label="Proofline home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+        <span class="wordmark">Proofline</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/" aria-current="page">Memo</a>
+        <a href="/proof">Proof</a>
+        <a href="/compare">Compare</a>
+        <a href="/blocks">Blocks</a>
+      </nav>
+    </div>
+  </header>
 
-    <header class="lede">
-      <h1>Every number, on the record.</h1>
-      <p>Paste a Solana mint. Get six figures — price, market cap, FDV, liquidity, holder concentration, security flag. Each one is bound to a CoinGecko field and the bundle's hash on Solana, so anyone can prove the number wasn't invented. If a figure can't be bound, Proofline refuses to print it.</p>
-    </header>
-
-    {% if error %}
-    <p class="error" role="alert">{{ error }}</p>
-    {% endif %}
-
-    <div class="desk">
-      <section class="sheet">
-        <h2>Paste a mint</h2>
-        <form method="post" action="/">
-          <label for="query">Solana mint or ticker</label>
-          <input id="query" name="query" type="text" required autocomplete="off" spellcheck="false" placeholder="DezXAZ8z7… or bonk">
-          <fieldset>
-            <legend>Mode</legend>
-            <label><input type="radio" name="mode" value="replay" checked> Replay recorded data</label>
-            <label><input type="radio" name="mode" value="live"> Live CoinGecko run</label>
-          </fieldset>
-          <div id="passcode-field">
-            <label for="passcode">Judge passcode (live only)</label>
-            <input id="passcode" name="passcode" type="password" autocomplete="off">
-          </div>
-          <p style="margin-top:0.9rem"><button type="submit">Write memo</button></p>
-        </form>
-        {% if recorded %}
-        <p class="recorded-chips">
-          <span class="muted">Recorded memos:</span>
-          {% for memo in recorded %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
-        </p>
-        {% endif %}
+  <main id="main">
+    <div class="page">
+      <section class="hero">
+        <h1 class="enter">Every number, on the record.</h1>
+        <p class="lede">Paste a Solana mint. Get six figures — price, market cap, FDV, liquidity, holder concentration, security flag. Each one is bound to a CoinGecko field and the bundle's hash on Solana, so anyone can prove the number wasn't invented. If a figure can't be bound, Proofline refuses to print it.</p>
       </section>
 
-      <section class="sheet" aria-label="Recorded Bonk memo">
-        {% if preview %}
-        <h2>{% if preview.title %}{{ preview.title }}{% else %}Recorded memo{% endif %}</h2>
-        <p class="sub"><span class="mint">{{ preview.report.subject_id }}</span></p>
-        <div class="badges">
-          {% if preview.anchored %}<span class="badge ok">Anchored on Solana</span>{% else %}<span class="badge warn">Not anchored</span>{% endif %}
-          {% if preview.recorded_age and preview.recorded_age != "today" %}<span class="badge warn">{{ preview.recorded_age }}</span>{% endif %}
+      {% if error %}
+      <p class="err-line" role="alert"><span class="glyph" aria-hidden="true">✕</span><span>{{ error }}</span></p>
+      {% endif %}
+
+      <div class="work">
+        <form class="receipt form-receipt enter-card" method="post" action="/" aria-label="Write a memo">
+          <span class="perf-top"></span><span class="perf-bottom"></span>
+          <span class="stub-line"></span><span class="punch t"></span><span class="punch b"></span>
+
+          <div class="field">
+            <label for="query">Solana mint or ticker</label>
+            <input class="input" id="query" name="query" type="text" required autocomplete="off" spellcheck="false" placeholder="DezXAZ8z7… or bonk">
+          </div>
+
+          <fieldset class="fieldset">
+            <legend>Mode</legend>
+            <label class="radio"><input type="radio" name="mode" value="replay" checked> Replay recorded data</label>
+            <label class="radio"><input type="radio" name="mode" value="live"> Live CoinGecko run</label>
+          </fieldset>
+
+          <div class="field">
+            <label for="passcode">Judge passcode (live only)</label>
+            <input class="input" id="passcode" name="passcode" type="password" autocomplete="off">
+          </div>
+
+          <button class="btn btn-primary" type="submit" style="width:100%">Write memo</button>
+
+          {% if recorded %}
+          <div class="recorded">
+            <span class="rlabel">Recorded:</span>
+            {% for memo in recorded %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+          </div>
+          {% endif %}
+        </form>
+
+        <article class="receipt memo enter-card" aria-labelledby="memo-title">
+          <span class="perf-top"></span><span class="perf-bottom"></span>
+          <span class="stub-line"></span><span class="punch t"></span><span class="punch b"></span>
+          {% if preview %}
+          <div class="memo-head">
+            <div>
+              <span class="stamp" role="img" aria-label="State: recorded">Recorded</span>
+              <h2 class="memo-title" id="memo-title" style="margin-top:14px">{% if preview.title %}{{ preview.title }}{% else %}Recorded memo{% endif %}</h2>
+              <p class="mint">{{ preview.report.subject_id }}</p>
+            </div>
+          </div>
+
+          <p class="meta-line">Recorded {{ preview.report.created_at }}{% if preview.recorded_age %} — {{ preview.recorded_age }}{% endif %}. Freshness is a separate refetch and is not performed here.</p>
+
+          {% if preview.explorer_url %}
+          <p class="hash-line"><span class="k">Memo transaction:</span> <a class="v mono-token" href="{{ preview.explorer_url }}">{{ preview.signature[:20] }}…</a></p>
+          {% endif %}
+
+          <div class="memo-tools">
+            <span class="tool-label">Share</span>
+            <span class="mono-token">{{ preview.share_path }}</span>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="navigator.clipboard.writeText('{{ preview.share_path }}')">Copy</button>
+            <a class="btn btn-secondary btn-sm" href="/r/{{ preview.report.report_id }}/bundle.json">Download bundle</a>
+          </div>
+
+          <div class="hash-line verify-line">
+            <span><span class="k">Verify</span> <span class="v">{{ preview.verify_command }}</span></span>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="navigator.clipboard.writeText('{{ preview.verify_command }}')">Copy</button>
+          </div>
+
+          <p class="meta-line" style="max-width:78ch;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-2)">{{ sentence }}</p>
+
+          <ul class="rows">
+            {% for line in preview.report.lines %}
+            <li id="line-{{ line.line_id }}">
+              {% if line.status == 'bound' %}
+              <button class="row" type="button" style="--i:{{ loop.index0 }}" aria-expanded="false"
+                hx-get="/r/{{ preview.report.report_id }}/lines/{{ line.line_id }}" hx-target="#home-receipt" hx-swap="innerHTML">
+                <span class="n">{{ loop.index }}</span>
+                <span class="k">{{ line.label }}</span>
+                <span class="v">{{ line.button_text }}</span>
+              </button>
+              {% else %}
+              <div class="row is-unbound" style="--i:{{ loop.index0 }};cursor:default">
+                <span class="n">{{ loop.index }}</span>
+                <span class="k">{{ line.label }}</span>
+                <span class="v unbound">{{ line.button_text }}</span>
+              </div>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+
+          {% if preview.derived %}
+          <p class="read">{% for read in preview.derived %}{{ read.text }}{% endfor %}</p>
+          {% endif %}
+          <p class="hint">Select a line to open its receipt.</p>
+          <div id="home-receipt" aria-live="polite"></div>
+
+          <div class="receipt-foot">
+            {% if tamper_enabled and preview.anchored %}
+            <button class="btn btn-destructive" type="button"
+              hx-post="/api/demo/tamper" hx-target="#home-tamper" hx-swap="innerHTML"
+              hx-vals='{"report_id": "{{ preview.report.report_id }}"}'>Change one digit</button>
+            {% else %}<span></span>{% endif %}
+            <span class="verdict verdict--ok"><span class="glyph" aria-hidden="true">✓</span> bundle hash matches</span>
+          </div>
+          <div id="home-tamper" aria-live="polite"></div>
+          {% else %}
+          <p class="meta-line">The recorded memo loads once the bundle is reachable.</p>
+          {% endif %}
+        </article>
+      </div>
+
+      <section class="section" aria-labelledby="edit-h">
+        <div class="section-rule"></div>
+        <h2 id="edit-h">What happens when someone edits a number</h2>
+        <div class="pair" style="margin-top:28px">
+          <div>
+            <article class="receipt mini">
+              <span class="perf-top"></span><span class="perf-bottom"></span>
+              <span class="stub-line"></span><span class="punch t"></span><span class="punch b"></span>
+              <div class="cardhead">
+                <span class="k">Published bundle</span>
+                <span class="verdict verdict--ok"><span class="glyph" aria-hidden="true">✓</span> bundle hash matches</span>
+              </div>
+              <ul class="rows">
+                <li class="row" style="cursor:default"><span class="n">1</span><span class="k">Price</span><span class="v">0.000001635</span></li>
+                <li class="row" style="cursor:default"><span class="n">2</span><span class="k">Market cap</span><span class="v">143.86M</span></li>
+                <li class="row" style="cursor:default"><span class="n">4</span><span class="k">Best-pool liquidity</span><span class="v">165.23K</span></li>
+              </ul>
+            </article>
+            <p class="caption">The published memo carries a bundle hash and a Solana Memo transaction. proofline verify reads that memo back from chain before it prints anything.</p>
+            <div class="btn-row"><a class="btn btn-secondary" href="/proof">See the anchored memos</a></div>
+          </div>
+          <div>
+            <article class="receipt mini" style="position:relative">
+              <span class="perf-top"></span><span class="perf-bottom"></span>
+              <span class="stub-line"></span><span class="punch t"></span><span class="punch b"></span>
+              <span class="stamp-wrap"><span class="stamp stamp--tampered" role="img" aria-label="State: tampered — the file no longer matches the on-chain hash">TAMPERED</span></span>
+              <div class="cardhead"><span class="k">Same file, one digit changed</span></div>
+              <ul class="rows">
+                <li class="row edited" style="cursor:default"><span class="n">1</span><span class="k">Price</span><span class="v">0.000001655</span></li>
+                <li class="row" style="cursor:default"><span class="n">2</span><span class="k">Market cap</span><span class="v">143.86M</span></li>
+                <li class="row" style="cursor:default"><span class="n">4</span><span class="k">Best-pool liquidity</span><span class="v">165.23K</span></li>
+              </ul>
+              <p class="hash-line" style="margin-top:14px"><span class="k">bundle</span> <span class="v strike">9f2c41e0…c7ab</span> <span class="k">≠</span> <span class="v">memo pzCgvz85…</span></p>
+            </article>
+            <p class="caption">Change one digit and the on-chain hash no longer matches. The verifier reports memo mismatch instead of a number.</p>
+            <div class="btn-row"><a class="btn btn-secondary" href="/r/hand-built">Try it on Bonk</a></div>
+          </div>
         </div>
-        {% if preview.explorer_url %}
-        <p class="muted" style="margin:0 0 0.5rem">memo tx <a class="mono" href="{{ preview.explorer_url }}">{{ preview.signature[:20] }}…</a></p>
-        {% endif %}
-        <ol class="lines">
-          {% for line in preview.report.lines %}
-          <li>
-            <span class="label">{{ line.label }}</span>
-            {% if line.status == "bound" %}
-            <button type="button" hx-get="/r/{{ preview.report.report_id }}/lines/{{ line.line_id }}" hx-target="#home-receipt" hx-swap="innerHTML">{{ line.button_text }}</button>
-            {% else %}
-            <span class="figure">{{ line.button_text }}</span>
-            {% endif %}
-          </li>
-          {% endfor %}
-        </ol>
-        {% if preview.derived %}
-        <p class="derived">{% for read in preview.derived %}{{ read.text }}{% endfor %}</p>
-        {% endif %}
-        <div id="home-receipt" aria-live="polite"></div>
-        {% else %}
-        <p class="muted">The recorded memo loads from the API once the bundle is reachable.</p>
-        {% endif %}
+      </section>
+
+      <section class="section" aria-labelledby="agent-h">
+        <div class="section-rule"></div>
+        <h2 id="agent-h">Or let your agent ask</h2>
+        <div class="agent" style="margin-top:26px">
+          <div>
+            <p>Proofline ships an MCP server so other agents get the same receipt-bound numbers, never a bare figure.</p>
+            <p class="note">Anything CoinGecko can't supply comes back as &ldquo;not available from CoinGecko&rdquo;, never an estimate.</p>
+          </div>
+          <div class="cmd-block">
+            <div class="head"><span class="k">MCP · stdio</span><button class="btn btn-secondary btn-sm" type="button" onclick="navigator.clipboard.writeText('proofline mcp --transport stdio')">Copy</button></div>
+            <pre>proofline mcp --transport stdio
+<span class="cmt"># tools: generate_verified_memo, verify_bundle, get_receipt</span></pre>
+          </div>
+        </div>
       </section>
     </div>
-
-    <section class="sheet" style="margin-bottom:1.25rem">
-      <h2>What happens when someone edits a number</h2>
-      <div class="pair">
-        <div>
-          <p class="stamp ok">✓ bundle hash matches</p>
-          <p>The published memo carries a bundle hash and a Solana Memo transaction. <code class="mono">proofline verify</code> reads that memo back from chain before it prints anything.</p>
-          <p><a href="/proof">See the anchored memos</a></p>
-        </div>
-        <div>
-          <p class="stamp">TAMPERED</p>
-          <p>Change one digit and the on-chain hash no longer matches the file. The verifier reports <strong>memo mismatch</strong> instead of a number.</p>
-          <p><a href="/r/hand-built">Try it on Bonk</a></p>
-        </div>
-      </div>
-    </section>
-
-    <section class="sheet">
-      <h2>Or let your agent ask</h2>
-      <p>Proofline ships an MCP server so other agents get the same receipt-bound numbers, never a bare figure.</p>
-      <pre class="mono">proofline mcp --transport stdio
-# tools: generate_verified_memo, verify_bundle, get_receipt</pre>
-      <p class="muted">Anything CoinGecko can't supply comes back as "not available from CoinGecko", never an estimate.</p>
-    </section>
-
-    <p class="sentence">{{ sentence }}</p>
-    <footer>
-      <a href="{{ attribution_url }}">{{ attribution_text }}</a>
-    </footer>
   </main>
-  <script>
-    (function () {
-      var field = document.getElementById("passcode-field");
-      if (!field) return;
-      function sync() {
-        var checked = document.querySelector('input[name="mode"]:checked');
-        field.hidden = !(checked && checked.value === "live");
-      }
-      document.querySelectorAll('input[name="mode"]').forEach(function (radio) {
-        radio.addEventListener("change", sync);
-      });
-      sync();
-    })();
-  </script>
+
+  <footer class="foot">
+    <div class="page">
+      <p class="verdict-copy"><b>VERIFIED</b> means the cited CoinGecko fields, the receipt chain, and the on-chain hash all match. It does not mean the full response was republished or that the price is still current. Freshness is a separate refetch check.</p>
+      <div class="attrib">
+        <a class="brand" href="/" aria-label="Proofline home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+          <span class="wordmark">Proofline</span>
+        </a>
+        <span class="powered"><a href="{{ attribution_url }}">{{ attribution_text }}</a></span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

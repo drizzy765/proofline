@@ -121,6 +121,7 @@ def register_report_routes(
     def home(request: Request) -> HTMLResponse:
         context = _base_home(None)
         context["preview"] = _preview_context(bundles_dir, catalog)
+        context["tamper_enabled"] = tamper_enabled
         return templates.TemplateResponse(request, "home.html", context)
 
     @app.get("/r/{report_id}", response_class=HTMLResponse)
@@ -433,6 +434,7 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
         return None
     named = name_symbol(report.subject_id) if report.subject_id is not None else None
     bundle_hash = document.get("bundle_hash")
+    cluster = bundle_cluster(document)
     return {
         "report": report,
         "name": named[0] if named is not None else None,
@@ -444,6 +446,8 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
         "recorded_age": age_text(report.created_at, datetime.now(UTC)),
         "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
         "derived": derived_reads(report),
+        "share_path": f"/r/{report.report_id}",
+        "verify_command": verify_command(path.name, cluster),
     }
 
 

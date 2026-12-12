@@ -12,9 +12,12 @@ const KIND: Record<string, "ok" | "bad" | "warn"> = {
 function verdict(status: string): string {
   switch (status) {
     case "VERIFIED":
-      return "Verified — anyone can re-run this.";
+      return "Verified — cited fields, receipt chain and on-chain hash all match.";
     case "TAMPERED":
-      return "Not verified — the hash on Solana does not match this file.";
+      return "Tampered — the verifier reports memo mismatch.";
+    case "UNVERIFIED":
+    case "UNVERIFIED_STALE":
+      return "Stale — figures are shown as previously recorded.";
     default:
       return status;
   }
@@ -24,30 +27,30 @@ export function StatusSteps({ result }: { result: VerifyPayload }) {
   const kind = KIND[result.status] ?? "warn";
   const rb = result.readback;
   return (
-    <div className="panel">
-      <p className="stamp" data-kind={kind}>
-        {result.status}
+    <div className="receipt-panel" data-state={kind}>
+      <p className="meta-line">
+        <b>{verdict(result.status)}</b>
+        {result.message ? ` ${result.message}` : ""}
       </p>
-      <p>{result.message ?? verdict(result.status)}</p>
       {rb ? (
-        <p className="mono muted">
-          slot {rb.slot} · {rb.commitment}
-          {rb.block_time_text ? ` · block time ${rb.block_time_text}` : ""}
-          {rb.endpoint ? ` · ${rb.endpoint}` : ""}
+        <p className="hash-line">
+          <span className="k">Read-back</span>{" "}
+          <span className="v mono">
+            slot {rb.slot} · {rb.commitment}
+            {rb.block_time_text ? ` · block time ${rb.block_time_text}` : ""}
+            {rb.endpoint ? ` · ${rb.endpoint}` : ""}
+          </span>
         </p>
       ) : null}
-      <details>
-        <summary>show steps</summary>
-        <ol className="steps">
-          {result.steps.map((step) => (
-            <li key={step.id}>
-              <span>{step.id}</span>
-              <span>{step.status}</span>
-              <span>{step.detail}</span>
-            </li>
-          ))}
-        </ol>
-      </details>
+      <ol className="steps">
+        {result.steps.map((step) => (
+          <li key={step.id}>
+            <span className="n">{step.id}</span>
+            <span className="s">{step.status}</span>
+            <span className="d">{step.detail}</span>
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }

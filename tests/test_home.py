@@ -22,7 +22,7 @@ def test_home_shows_replay_and_attribution(tmp_path) -> None:
     assert ATTRIBUTION_TEXT in response.text
     assert "Write memo" in response.text
     assert 'href="/r/hand-built"' in response.text
-    assert "Recorded memos:" in response.text
+    assert "Recorded:" in response.text
 
 
 def test_replay_recorded_mint_redirects(tmp_path) -> None:

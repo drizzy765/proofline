@@ -58,79 +58,101 @@ export default async function BlocksPage() {
   return (
     <>
       <SiteHeader current="/blocks" />
-      <main id="main" className="shell">
-        <header className="lede">
-          <h1>Why Proofline refuses to print</h1>
-          <p>
-            The same five CoinGecko receipts, two agents. One is allowed to write
-            prose; one must bind every figure to a receipt field or a whitelisted
-            calculator.
-          </p>
-        </header>
-        {apiError ? (
-          <p className="alert" role="alert">
-            {apiError}
-          </p>
-        ) : null}
-        {artifacts ? (
-          <>
-            <div className="desk">
-              <section className="sheet">
-                <h2>Plain LLM</h2>
-                <p className="stamp">no firewall</p>
-                <p className="muted">
-                  Model <span className="mono">{artifacts.baseline.model}</span>, recorded{" "}
-                  {artifacts.baseline.started_at}. Its memo verbatim:
-                </p>
-                <p className="legend">
-                  Highlighted figures have <mark className="unbound">no receipt field, no unit, no as-of time</mark>.
-                </p>
-                <pre className="baseline">{highlight(artifacts.baseline.text)}</pre>
-                <details>
-                  <summary>raw log entry</summary>
-                  <pre>{artifacts.raw.baseline}</pre>
-                </details>
-                <p>
-                  <a href={artifacts.links.baseline}>Open logs/demo/baseline.jsonl</a>
-                </p>
-              </section>
-              <section className="sheet">
-                <h2>Proofline</h2>
-                <p className="stamp" data-kind="ok">
-                  BLOCK {artifacts.blocked.rule}
-                </p>
-                <p>
-                  The firewall rejected the draft. FW-14 is a schema failure: the prose above
-                  does not parse into the fixed six-line memo, so no figure is bound and
-                  nothing is printed.
-                </p>
-                <dl>
-                  <dt>Rule</dt>
-                  <dd className="mono">{artifacts.blocked.rule}</dd>
-                  <dt>Outcome</dt>
-                  <dd className="mono">{artifacts.blocked.outcome}</dd>
-                  <dt>Attempts</dt>
-                  <dd className="mono">{artifacts.blocked.attempts}</dd>
-                  <dt>Model</dt>
-                  <dd className="mono">{artifacts.blocked.model}</dd>
-                  <dt>Recorded</dt>
-                  <dd className="mono">{artifacts.blocked.started_at}</dd>
-                </dl>
-                <details>
-                  <summary>raw log entry</summary>
-                  <pre>{artifacts.raw.blocked}</pre>
-                </details>
-                <p>
-                  <a href={artifacts.links.blocked}>Open logs/demo/proofline.jsonl</a>
-                </p>
-              </section>
-            </div>
-            <p>
-              <Link href="/r/hand-built">See the recorded Bonk memo</Link> — the fail-closed
-              memo that did pass.
+      <main id="main">
+        <div className="page">
+          <section className="hero" style={{ paddingBottom: "20px" }}>
+            <h1>Why Proofline refuses to print</h1>
+            <p className="lede">
+              The same five CoinGecko receipts, two agents. One is allowed to write prose;
+              one must bind every figure to a receipt field or a whitelisted calculator.
             </p>
-          </>
-        ) : null}
+          </section>
+          {apiError ? (
+            <p className="err-line" role="alert">
+              <span className="glyph" aria-hidden="true">
+                ✕
+              </span>
+              <span>{apiError}</span>
+            </p>
+          ) : null}
+          {artifacts ? (
+            <>
+              <div className="pair">
+                <div>
+                  <article className="receipt" style={{ padding: "24px 26px" }}>
+                    <p className="cardhead">
+                      <span className="k">Plain LLM · no firewall</span>
+                    </p>
+                    <p className="meta-line" style={{ marginTop: 0 }}>
+                      Model <span className="mono">{artifacts.baseline.model}</span>, recorded{" "}
+                      {artifacts.baseline.started_at}. Its memo verbatim:
+                    </p>
+                    <p className="legend">
+                      Highlighted figures have{" "}
+                      <mark className="unbound">no receipt field, no unit, no as-of time</mark>.
+                    </p>
+                    <pre className="baseline">{highlight(artifacts.baseline.text)}</pre>
+                    <details>
+                      <summary className="hint">raw log entry</summary>
+                      <pre className="raw">{artifacts.raw.baseline}</pre>
+                    </details>
+                    <p className="hint">
+                      <a href={artifacts.links.baseline}>Open logs/demo/baseline.jsonl</a>
+                    </p>
+                  </article>
+                </div>
+                <div>
+                  <article className="receipt is-tampered" style={{ padding: "24px 26px", position: "relative" }}>
+                    <span className="stamp-corner">
+                      <span
+                        className="stamp stamp--tampered"
+                        role="img"
+                        aria-label="State: blocked — the firewall rejected the draft"
+                      >
+                        BLOCK {artifacts.blocked.rule}
+                      </span>
+                    </span>
+                    <p className="cardhead" style={{ paddingRight: "140px" }}>
+                      <span className="k">Proofline</span>
+                    </p>
+                    <p className="meta-line" style={{ marginTop: 0 }}>
+                      The firewall rejected the draft. FW-14 is a schema failure: the prose
+                      does not parse into the fixed six-line memo, so no figure is bound and
+                      nothing is printed.
+                    </p>
+                    <p className="hash-line">
+                      <span className="k">Rule</span>{" "}
+                      <span className="v mono">{artifacts.blocked.rule}</span>{" "}
+                      <span className="k">Outcome</span>{" "}
+                      <span className="v mono">{artifacts.blocked.outcome}</span>
+                    </p>
+                    <p className="hash-line">
+                      <span className="k">Attempts</span>{" "}
+                      <span className="v mono">{artifacts.blocked.attempts}</span>{" "}
+                      <span className="k">Model</span>{" "}
+                      <span className="v mono">{artifacts.blocked.model}</span>
+                    </p>
+                    <p className="hash-line">
+                      <span className="k">Recorded</span>{" "}
+                      <span className="v mono">{artifacts.blocked.started_at}</span>
+                    </p>
+                    <details>
+                      <summary className="hint">raw log entry</summary>
+                      <pre className="raw">{artifacts.raw.blocked}</pre>
+                    </details>
+                    <p className="hint">
+                      <a href={artifacts.links.blocked}>Open logs/demo/proofline.jsonl</a>
+                    </p>
+                  </article>
+                </div>
+              </div>
+              <p className="hint">
+                <Link href="/r/hand-built">See the recorded Bonk memo</Link> — the
+                fail-closed memo that did pass.
+              </p>
+            </>
+          ) : null}
+        </div>
       </main>
       <SiteFooter
         text={meta?.attribution_text ?? "Powered by Coingecko API"}

@@ -42,33 +42,64 @@ export default async function ReportPage({ params }: PageProps) {
   return (
     <>
       <SiteHeader current="/" />
-      <main id="main" className="shell">
-        {apiError ? (
-          <p className="alert" role="alert">
-            {apiError}
-          </p>
-        ) : null}
-        {payload?.kind === "memo" ? (
-          <article className="sheet">
-            <h1>{displayTitle(payload.name, payload.symbol)}</h1>
-            <MemoInteractive key={payload.report.report_id} memo={payload} />
-          </article>
-        ) : null}
-        {payload?.kind === "blocked" ? <BlockedView payload={payload} /> : null}
-        {payload?.kind === "missing" ? (
-          <article className="sheet">
-            <h1>No report</h1>
-            <p>{payload.error}</p>
-          </article>
-        ) : null}
-        {payload?.kind === "error" ? (
-          <article className="sheet">
-            <h1>Report cannot be shown</h1>
-            <p className="alert" role="alert">
-              {payload.error}
+      <main id="main">
+        <div className="page">
+          {apiError ? (
+            <p className="err-line" role="alert">
+              <span className="glyph" aria-hidden="true">
+                ✕
+              </span>
+              <span>{apiError}</span>
             </p>
-          </article>
-        ) : null}
+          ) : null}
+          {payload?.kind === "memo" ? (
+            <>
+              <h1 className="sr-only">{displayTitle(payload.name, payload.symbol)}</h1>
+              <MemoInteractive key={payload.report.report_id} memo={payload} />
+            </>
+          ) : null}
+          {payload?.kind === "blocked" ? <BlockedView payload={payload} /> : null}
+          {payload?.kind === "missing" ? (
+            <article className="receipt memo">
+              <span className="perf-top" />
+              <span className="perf-bottom" />
+              <span className="stub-line" />
+              <span className="punch t" />
+              <span className="punch b" />
+              <div className="memo-head">
+                <div>
+                  <span className="stamp stamp--stale" role="img" aria-label="State: not found">
+                    Missing
+                  </span>
+                  <h2 className="memo-title" style={{ marginTop: "14px" }}>
+                    No report
+                  </h2>
+                </div>
+              </div>
+              <p className="meta-line">{payload.error}</p>
+            </article>
+          ) : null}
+          {payload?.kind === "error" ? (
+            <article className="receipt memo">
+              <span className="perf-top" />
+              <span className="perf-bottom" />
+              <span className="stub-line" />
+              <span className="punch t" />
+              <span className="punch b" />
+              <div className="memo-head">
+                <div>
+                  <span className="stamp stamp--tampered" role="img" aria-label="State: error">
+                    Invalid
+                  </span>
+                  <h2 className="memo-title" style={{ marginTop: "14px" }}>
+                    Report cannot be shown
+                  </h2>
+                </div>
+              </div>
+              <p className="meta-line">{payload.error}</p>
+            </article>
+          ) : null}
+        </div>
       </main>
       <SiteFooter text={attributionText} href={attributionUrl} />
     </>

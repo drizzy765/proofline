@@ -4,60 +4,74 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Compare memos</title>
-  <style>
-    :root { color: #1a1a1a; background: #f6f5f2; }
-    body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
-    main { max-width: 56rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
-    h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 1rem; }
-    h2 { font-size: 1.05rem; font-weight: 650; margin: 0 0 0.5rem; }
-    p { margin: 0 0 1rem; }
-    nav { margin: 0 0 1.5rem; }
-    a { color: inherit; }
-    .mint { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; overflow-wrap: anywhere; }
-    table { border-collapse: collapse; width: 100%; margin: 0 0 1rem; }
-    th, td { text-align: left; border-top: 1px solid #1a1a1a; padding: 0.45rem 0.5rem; vertical-align: baseline; }
-    th { font-weight: 650; border-top: none; }
-    td.label { font-weight: 650; white-space: nowrap; }
-    td.figure { font-family: ui-monospace, Consolas, monospace; text-align: right; }
-    tr.diff td { background: #f8e6e3; }
-    footer { margin-top: 2rem; }
-  </style>
+  <link rel="icon" href="/static/proofline-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/proofline.css">
 </head>
 <body>
-  <main>
-    <nav>
-      <a href="/">Memo</a> · <a href="/proof">Proof</a> · <a href="/compare">Compare</a>
-    </nav>
-    <h1>Compare memos</h1>
-    {% if message %}
-    <p role="alert">{{ message }}</p>
-    <p>Try <a href="/compare?a=hand-built&b=01a2660d-6e70-7a22-9bb1-9c5ede23c4ac">Bonk vs SLERF</a>.</p>
-    {% else %}
-    <h2><span class="mint">{{ left.report_id }}</span> vs <span class="mint">{{ right.report_id }}</span></h2>
-    <table>
-      <thead>
-        <tr>
-          <th></th>
-          <th>{{ left.report_id }}</th>
-          <th>{{ right.report_id }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for line in left.lines %}
-        {% set other = right.lines[loop.index0] %}
-        <tr{% if line.button_text != other.button_text %} class="diff"{% endif %}>
-          <td class="label">{{ line.label }}</td>
-          <td class="figure">{{ line.button_text }}</td>
-          <td class="figure">{{ other.button_text }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <p><a href="/r/{{ left.report_id }}">Open {{ left.report_id }}</a> · <a href="/r/{{ right.report_id }}">Open {{ right.report_id }}</a></p>
-    {% endif %}
-    <footer>
-      <a href="{{ attribution_url }}">{{ attribution_text }}</a>
-    </footer>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="page">
+      <a class="brand" href="/" aria-label="Proofline home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+        <span class="wordmark">Proofline</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/">Memo</a>
+        <a href="/proof">Proof</a>
+        <a href="/compare" aria-current="page">Compare</a>
+        <a href="/blocks">Blocks</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page">
+      <section class="hero" style="padding-bottom:20px">
+        <h1>Compare memos</h1>
+        <p class="lede">Two saved memos, side by side. This page reads files on disk; it does not call CoinGecko.</p>
+      </section>
+
+      {% if message %}
+      <p class="err-line" role="alert"><span class="glyph" aria-hidden="true">✕</span><span>{{ message }}</span></p>
+      <p class="hint">Try <a href="/compare?a=hand-built&b=01a2660d-6e70-7a22-9bb1-9c5ede23c4ac">Bonk vs SLERF</a>.</p>
+      {% else %}
+      {% set ns = namespace(identical=0) %}
+      <section class="receipt" style="padding:24px 26px">
+        <table class="diff-table">
+          <thead>
+            <tr><th></th><th>{{ left.report_id }}</th><th>{{ right.report_id }}</th></tr>
+          </thead>
+          <tbody>
+            {% for line in left.lines %}
+            {% set other = right.lines[loop.index0] %}
+            {% set same = line.button_text == other.button_text %}
+            {% if same %}{% set ns.identical = ns.identical + 1 %}{% endif %}
+            <tr{% if not same %} class="diff-row"{% endif %}>
+              <td class="label">{{ line.label }}</td>
+              <td class="figure">{{ line.button_text }}</td>
+              <td class="figure">{{ other.button_text }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="hint">{{ ns.identical }} of {{ left.lines|length }} rows identical.</p>
+        <p class="hint"><a href="/r/{{ left.report_id }}">Open {{ left.report_id }}</a> · <a href="/r/{{ right.report_id }}">Open {{ right.report_id }}</a></p>
+      </section>
+      {% endif %}
+    </div>
   </main>
+
+  <footer class="foot">
+    <div class="page">
+      <p class="verdict-copy"><b>VERIFIED</b> means the cited CoinGecko fields, the receipt chain, and the on-chain hash all match. It does not mean the full response was republished or that the price is still current. Freshness is a separate refetch check.</p>
+      <div class="attrib">
+        <a class="brand" href="/" aria-label="Proofline home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+          <span class="wordmark">Proofline</span>
+        </a>
+        <span class="powered"><a href="{{ attribution_url }}">{{ attribution_text }}</a></span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

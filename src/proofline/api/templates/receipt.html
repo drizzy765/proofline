@@ -1,14 +1,15 @@
-<article>
-  <h2>{{ line.label }}</h2>
+<article class="receipt-panel" aria-label="{{ line.label }} receipt">
+  <div class="cardhead">
+    <span class="k">{{ line.label }} receipt</span>
+    {% if citation %}
+    <button class="btn btn-secondary btn-sm" type="button" onclick="navigator.clipboard.writeText(document.getElementById('citation').textContent)">Copy citation</button>
+    {% endif %}
+  </div>
   {% if citation %}
-  <p>Citation <code class="mono" id="citation">{{ citation }}</code>
-    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('citation').textContent)">Copy citation</button>
-  </p>
+  <p class="hash-line"><span class="k">Citation</span> <span class="v mono" id="citation">{{ citation }}</span></p>
   {% endif %}
   {% if line.kind == "calc" %}
-  <p>Calculator {{ line.fn }}</p>
-  <p>Version {{ line.fn_version }}</p>
-  <p>Shown as {{ line.button_text }}</p>
+  <p class="meta-line">Calculator {{ line.fn }} · Version {{ line.fn_version }} · shown as {{ line.button_text }}</p>
   {% for item in line.inputs %}
   {% include "receipt_fields.html" %}
   {% endfor %}

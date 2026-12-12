@@ -66,61 +66,69 @@ export default async function ComparePage({ searchParams }: PageProps) {
   return (
     <>
       <SiteHeader current="/compare" />
-      <main id="main" className="shell">
-        <header className="lede">
-          <h1>Compare two saved memos</h1>
-          <p>
-            Both sides are files on disk. This page does not call CoinGecko and
-            it does not send a Solana transaction.
-          </p>
-        </header>
-        <div className="sheet stack-sheet">
-          <ComparePicker key={`${a}:${b}`} a={a} b={b} />
-        </div>
-        {apiError ? (
-          <p className="alert" role="alert">
-            {apiError}
-          </p>
-        ) : null}
-        {payload && "error" in payload ? (
-          <p className="alert" role="alert">
-            {payload.error}
-          </p>
-        ) : null}
-        {comparison ? (
-          <section className="sheet stack-sheet">
-            <p className="muted">
-              {identical} of {rows.length} rows identical.
-            </p>
-            <table className="diff-table">
-              <thead>
-                <tr>
-                  <th />
-                  <th>{labelFor(comparison.a.report.report_id)}</th>
-                  <th>{labelFor(comparison.b.report.report_id)}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.label} className={row.same ? undefined : "diff-row"}>
-                    <td className="label">{row.label}</td>
-                    <td className="figure">{row.a}</td>
-                    <td className="figure">{row.b}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="muted">
-              <Link href={`/r/${comparison.a.report.report_id}`}>
-                Open {labelFor(comparison.a.report.report_id)}
-              </Link>{" "}
-              ·{" "}
-              <Link href={`/r/${comparison.b.report.report_id}`}>
-                Open {labelFor(comparison.b.report.report_id)}
-              </Link>
+      <main id="main">
+        <div className="page">
+          <section className="hero" style={{ paddingBottom: "20px" }}>
+            <h1>Compare two saved memos</h1>
+            <p className="lede">
+              Both sides are files on disk. This page does not call CoinGecko and it does
+              not send a Solana transaction.
             </p>
           </section>
-        ) : null}
+          <div className="receipt" style={{ padding: "24px 26px", marginBottom: "26px" }}>
+            <ComparePicker key={`${a}:${b}`} a={a} b={b} />
+          </div>
+          {apiError ? (
+            <p className="err-line" role="alert">
+              <span className="glyph" aria-hidden="true">
+                ✕
+              </span>
+              <span>{apiError}</span>
+            </p>
+          ) : null}
+          {payload && "error" in payload ? (
+            <p className="err-line" role="alert">
+              <span className="glyph" aria-hidden="true">
+                ✕
+              </span>
+              <span>{payload.error}</span>
+            </p>
+          ) : null}
+          {comparison ? (
+            <section className="receipt" style={{ padding: "24px 26px" }}>
+              <p className="hint" style={{ marginTop: 0 }}>
+                {identical} of {rows.length} rows identical.
+              </p>
+              <table className="diff-table">
+                <thead>
+                  <tr>
+                    <th />
+                    <th>{labelFor(comparison.a.report.report_id)}</th>
+                    <th>{labelFor(comparison.b.report.report_id)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={row.label} className={row.same ? undefined : "diff-row"}>
+                      <td className="label">{row.label}</td>
+                      <td className="figure">{row.a}</td>
+                      <td className="figure">{row.b}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="hint">
+                <Link href={`/r/${comparison.a.report.report_id}`}>
+                  Open {labelFor(comparison.a.report.report_id)}
+                </Link>{" "}
+                ·{" "}
+                <Link href={`/r/${comparison.b.report.report_id}`}>
+                  Open {labelFor(comparison.b.report.report_id)}
+                </Link>
+              </p>
+            </section>
+          ) : null}
+        </div>
       </main>
       <SiteFooter
         text={meta?.attribution_text ?? "Powered by Coingecko API"}

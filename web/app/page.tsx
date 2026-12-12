@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { CopyButton } from "@/components/CopyButton";
 import { MemoForm } from "@/components/MemoForm";
 import { MemoInteractive } from "@/components/MemoInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
@@ -8,6 +9,9 @@ import { displayTitle } from "@/lib/format";
 import type { MemoPayload, Meta } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+const MCP_COMMAND = `proofline mcp --transport stdio
+# tools: generate_verified_memo, verify_bundle, get_receipt`;
 
 export default async function HomePage() {
   let meta: Meta | null = null;
@@ -25,110 +29,196 @@ export default async function HomePage() {
     apiError = err instanceof Error ? err.message : "The API is not reachable.";
   }
 
-  const attributionText = meta?.attribution_text ?? "Powered by Coingecko API";
-  const attributionUrl = meta?.attribution_url ?? "https://www.coingecko.com/en/api/";
-
   return (
     <>
       <SiteHeader current="/" />
-      <main id="main" className="shell">
-        <header className="lede">
-          <h1>Every number, on the record.</h1>
-          <p>
-            Paste a Solana mint. Get six figures — price, market cap, FDV, liquidity,
-            holder concentration, security flag. Each one is bound to a CoinGecko field
-            and the bundle&apos;s hash on Solana, so anyone can prove the number
-            wasn&apos;t invented. If a figure can&apos;t be bound, Proofline refuses to
-            print it.
-          </p>
-        </header>
-        {apiError ? (
-          <p className="alert" role="alert">
-            {apiError}
-          </p>
-        ) : null}
-        <div className="desk">
-          <section className="sheet">
-            <h2>Paste a mint</h2>
-            <MemoForm recordedMint={meta?.recorded_mint ?? ""} />
-            {meta && meta.recorded.length > 0 ? (
-              <p className="recorded-chips">
-                <span className="muted">Recorded:</span>{" "}
-                {meta.recorded.map((memo) => (
-                  <Link key={memo.report_id} className="btn" href={`/r/${memo.report_id}`}>
-                    {memo.name}
-                  </Link>
-                ))}
-              </p>
-            ) : null}
+      <main id="main">
+        <div className="page">
+          <section className="hero">
+            <h1 className="enter">Every number, on the record.</h1>
+            <p className="lede">
+              Paste a Solana mint. Get six figures — price, market cap, FDV, liquidity,
+              holder concentration, security flag. Each one is bound to a CoinGecko field
+              and the bundle&apos;s hash on Solana, so anyone can prove the number
+              wasn&apos;t invented. If a figure can&apos;t be bound, Proofline refuses to
+              print it.
+            </p>
           </section>
-          <section className="sheet" aria-label="Recorded memo">
+
+          {apiError ? (
+            <p className="err-line" role="alert">
+              <span className="glyph" aria-hidden="true">
+                ✕
+              </span>
+              <span>{apiError}</span>
+            </p>
+          ) : null}
+
+          <div className="work">
+            <MemoForm
+              recordedMint={meta?.recorded_mint ?? ""}
+              recorded={meta?.recorded ?? []}
+            />
             {preview ? (
-              <>
-                <p className="stamp" data-kind="ok">
-                  Recorded
-                </p>
-                <h2>{preview.name ? displayTitle(preview.name, preview.symbol) : "Recorded memo"}</h2>
-                <MemoInteractive memo={preview} />
-              </>
+              <MemoInteractive memo={preview} />
             ) : (
-              <p className="muted">
-                The recorded memo loads from the API once FastAPI is reachable.
-              </p>
+              <article className="receipt memo">
+                <span className="perf-top" />
+                <span className="perf-bottom" />
+                <span className="stub-line" />
+                <span className="punch t" />
+                <span className="punch b" />
+                <p className="meta-line">
+                  The recorded memo loads from the API once the backend is reachable.
+                </p>
+              </article>
             )}
+          </div>
+
+          <section className="section" aria-labelledby="edit-h">
+            <div className="section-rule" />
+            <h2 id="edit-h">What happens when someone edits a number</h2>
+            <div className="pair" style={{ marginTop: "28px" }}>
+              <div>
+                <article className="receipt mini">
+                  <span className="perf-top" />
+                  <span className="perf-bottom" />
+                  <span className="stub-line" />
+                  <span className="punch t" />
+                  <span className="punch b" />
+                  <div className="cardhead">
+                    <span className="k">Published bundle</span>
+                    <span className="verdict verdict--ok">
+                      <span className="glyph" aria-hidden="true">
+                        ✓
+                      </span>{" "}
+                      bundle hash matches
+                    </span>
+                  </div>
+                  <ul className="rows">
+                    <li className="row" style={{ cursor: "default" }}>
+                      <span className="n">1</span>
+                      <span className="k">Price</span>
+                      <span className="v">0.000001635</span>
+                    </li>
+                    <li className="row" style={{ cursor: "default" }}>
+                      <span className="n">2</span>
+                      <span className="k">Market cap</span>
+                      <span className="v">143.86M</span>
+                    </li>
+                    <li className="row" style={{ cursor: "default" }}>
+                      <span className="n">4</span>
+                      <span className="k">Best-pool liquidity</span>
+                      <span className="v">165.23K</span>
+                    </li>
+                  </ul>
+                  <p className="hash-line" style={{ marginTop: "14px" }}>
+                    <span className="k">bundle</span> <span className="v">9f2c41e0…c7ab</span>{" "}
+                    <span className="k">=</span> <span className="v">memo pzCgvz85…</span>
+                  </p>
+                </article>
+                <p className="caption">
+                  The published memo carries a bundle hash and a Solana Memo transaction.
+                  proofline verify reads that memo back from chain before it prints
+                  anything.
+                </p>
+                <div className="btn-row">
+                  <Link className="btn btn-secondary" href="/proof">
+                    See the anchored memos
+                  </Link>
+                </div>
+              </div>
+
+              <div>
+                <article className="receipt mini" style={{ position: "relative" }}>
+                  <span className="perf-top" />
+                  <span className="perf-bottom" />
+                  <span className="stub-line" />
+                  <span className="punch t" />
+                  <span className="punch b" />
+                  <span className="stamp-wrap">
+                    <span
+                      className="stamp stamp--tampered"
+                      role="img"
+                      aria-label="State: tampered — the file no longer matches the on-chain hash"
+                    >
+                      TAMPERED
+                    </span>
+                  </span>
+                  <div className="cardhead">
+                    <span className="k">Same file, one digit changed</span>
+                  </div>
+                  <ul className="rows">
+                    <li className="row edited" style={{ cursor: "default" }}>
+                      <span className="n">1</span>
+                      <span className="k">Price</span>
+                      <span className="v">0.000001655</span>
+                    </li>
+                    <li className="row" style={{ cursor: "default" }}>
+                      <span className="n">2</span>
+                      <span className="k">Market cap</span>
+                      <span className="v">143.86M</span>
+                    </li>
+                    <li className="row" style={{ cursor: "default" }}>
+                      <span className="n">4</span>
+                      <span className="k">Best-pool liquidity</span>
+                      <span className="v">165.23K</span>
+                    </li>
+                  </ul>
+                  <p className="hash-line" style={{ marginTop: "14px" }}>
+                    <span className="k">bundle</span>{" "}
+                    <span className="v strike">9f2c41e0…c7ab</span>{" "}
+                    <span className="k">≠</span> <span className="v">memo pzCgvz85…</span>
+                  </p>
+                </article>
+                <p className="caption">
+                  Change one digit and the on-chain hash no longer matches. The verifier
+                  reports memo mismatch instead of a number.
+                </p>
+                <div className="btn-row">
+                  <Link className="btn btn-secondary" href="/r/hand-built">
+                    Try it on Bonk
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="section" aria-labelledby="agent-h">
+            <div className="section-rule" />
+            <h2 id="agent-h">Or let your agent ask</h2>
+            <div className="agent" style={{ marginTop: "26px" }}>
+              <div>
+                <p>
+                  Proofline ships an MCP server so other agents get the same receipt-bound
+                  numbers, never a bare figure.
+                </p>
+                <p className="note">
+                  Anything CoinGecko can&apos;t supply comes back as{" "}
+                  <span>&ldquo;not available from CoinGecko&rdquo;</span>, never an
+                  estimate.
+                </p>
+              </div>
+              <div className="cmd-block">
+                <div className="head">
+                  <span className="k">MCP · stdio</span>
+                  <CopyButton value={MCP_COMMAND} />
+                </div>
+                <pre>
+                  {`proofline mcp --transport stdio\n`}
+                  <span className="cmt">
+                    # tools: generate_verified_memo, verify_bundle, get_receipt
+                  </span>
+                </pre>
+              </div>
+            </div>
           </section>
         </div>
-
-        <section className="sheet stack-sheet" aria-labelledby="tamper-heading">
-          <h2 id="tamper-heading">What happens when someone edits a number</h2>
-          <div className="compare">
-            <div>
-              <p className="stamp" data-kind="ok">
-                ✓ bundle hash matches
-              </p>
-              <p>
-                The published memo carries a bundle hash and a Solana Memo transaction.
-                <code className="mono"> proofline verify</code> reads that memo back from
-                chain before it prints anything.
-              </p>
-              <p>
-                <Link href="/proof">See the anchored memos</Link>
-              </p>
-            </div>
-            <div>
-              <p className="stamp" data-kind="bad">
-                TAMPERED
-              </p>
-              <p>
-                Change one digit and the on-chain hash no longer matches the file. The
-                verifier reports <strong>memo mismatch</strong> instead of a number.
-              </p>
-              <p>
-                <Link href="/r/hand-built">Try it on Bonk</Link>
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="sheet stack-sheet" aria-labelledby="agents-heading">
-          <h2 id="agents-heading">Or let your agent ask</h2>
-          <p>
-            Proofline ships an MCP server so other agents get the same receipt-bound
-            numbers, never a bare figure.
-          </p>
-          <pre className="mono">
-            {`proofline mcp --transport stdio
-# tools: generate_verified_memo, verify_bundle, get_receipt`}
-          </pre>
-          <p className="muted">
-            Anything CoinGecko can&apos;t supply comes back as &ldquo;not available from
-            CoinGecko&rdquo;, never an estimate.
-          </p>
-        </section>
-
-        <p className="muted">{meta?.sentence ?? ""}</p>
       </main>
-      <SiteFooter text={attributionText} href={attributionUrl} />
+      <SiteFooter
+        text={meta?.attribution_text ?? "Powered by Coingecko API"}
+        href={meta?.attribution_url ?? "https://www.coingecko.com/en/api/"}
+      />
     </>
   );
 }

@@ -4,80 +4,88 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Anchored memos</title>
-  <script src="/static/htmx.min.js"></script>
-  <style>
-    :root { color: #1a1a1a; background: #f6f5f2; }
-    body { margin: 0; font: 18px/1.45 "Segoe UI", system-ui, sans-serif; }
-    main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
-    h1 { font-size: 1.5rem; font-weight: 650; margin: 0 0 1rem; }
-    h2 { font-size: 1.1rem; font-weight: 650; margin: 0 0 0.35rem; }
-    p { margin: 0 0 1rem; }
-    .mint { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
-    dl { display: grid; grid-template-columns: 8rem 1fr; gap: 0.35rem 0.75rem; margin: 0 0 1.5rem; }
-    dt { font-weight: 650; }
-    dd { margin: 0; overflow-wrap: anywhere; }
-    code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; }
-    button { font: inherit; color: inherit; background: #fff; border: 1px solid #1a1a1a; padding: 0.35rem 0.6rem; cursor: pointer; }
-    button:focus-visible, a:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
-    footer { margin-top: 2rem; }
-  </style>
+  <link rel="icon" href="/static/proofline-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/proofline.css">
+  <script src="/static/htmx.min.js" defer></script>
 </head>
 <body>
-  <main>
-    <nav>
-      <a href="/">Proofline</a>
-      <a href="/">Memo</a>
-      <a href="/proof">Proof</a>
-      <a href="/compare">Compare</a>
-      <a href="/blocks">Blocks</a>
-      <a href="https://github.com/drizzy765/proofline">GitHub</a>
-    </nav>
-    <h1>Anchored memos</h1>
-    <p>Share <code id="share-path">/proof</code>
-      <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('share-path').textContent)">Copy</button>
-    </p>
-    {% if rows %}
-    {% for row in rows %}
-    <article>
-      <h2>{% if row.title %}{{ row.title }}{% else %}{{ row.report_id }}{% endif %}</h2>
-      <p class="mint">{{ row.subject_id }}</p>
-      <dl>
-        <dt>Memo</dt>
-        <dd><a href="/r/{{ row.report_id }}">/r/{{ row.report_id }}</a></dd>
-        <dt>Bundle hash</dt>
-        <dd>{{ row.bundle_hash }}</dd>
-        <dt>Signature</dt>
-        <dd>{{ row.signature }}</dd>
-        <dt>Cluster</dt>
-        <dd>{{ row.cluster }}</dd>
-        {% if row.slot is not none %}
-        <dt>Slot</dt>
-        <dd>{{ row.slot }}</dd>
-        {% endif %}
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="page">
+      <a class="brand" href="/" aria-label="Proofline home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+        <span class="wordmark">Proofline</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/">Memo</a>
+        <a href="/proof" aria-current="page">Proof</a>
+        <a href="/compare">Compare</a>
+        <a href="/blocks">Blocks</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page">
+      <section class="hero" style="padding-bottom:20px">
+        <h1>Anchored memos</h1>
+        <p class="lede">Each row is a saved bundle whose hash was written as a Solana Memo. Check chain now reads that memo back. It does not send a transaction.</p>
+      </section>
+      <div class="memo-tools" style="margin-bottom:26px">
+        <span class="tool-label">Share</span>
+        <span class="mono-token">/proof</span>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="navigator.clipboard.writeText('/proof')">Copy</button>
+      </div>
+
+      {% if rows %}
+      {% for row in rows %}
+      <article class="receipt memo" style="margin-bottom:26px">
+        <span class="perf-top"></span><span class="perf-bottom"></span>
+        <span class="stub-line"></span><span class="punch t"></span><span class="punch b"></span>
+        <div class="memo-head">
+          <div>
+            <span class="stamp" role="img" aria-label="State: recorded">Anchored</span>
+            <h2 class="memo-title" style="margin-top:14px">{% if row.title %}{{ row.title }}{% else %}{{ row.report_id }}{% endif %}</h2>
+            <p class="mint">{{ row.subject_id }}</p>
+          </div>
+        </div>
+        <p class="hash-line"><span class="k">Bundle hash</span> <span class="v mono">{{ row.bundle_hash }}</span></p>
+        <p class="hash-line"><span class="k">Signature</span> <span class="v mono">{{ row.signature }}</span></p>
+        <p class="hash-line"><span class="k">Cluster</span> <span class="v mono">{{ row.cluster }}</span>{% if row.slot is not none %} <span class="k">Slot</span> <span class="v mono">{{ row.slot }}</span>{% endif %}</p>
         {% if row.block_time_text %}
-        <dt>Block time</dt>
-        <dd>{{ row.block_time_text }}</dd>
+        <p class="hash-line"><span class="k">Block time</span> <span class="v mono">{{ row.block_time_text }}</span></p>
         {% endif %}
-        <dt>Explorer</dt>
-        <dd><a href="{{ row.explorer_url }}">View the memo transaction</a></dd>
-        <dt>Verify</dt>
-        <dd><code>{{ row.verify_command }}</code></dd>
-        <dt>Download</dt>
-        <dd><a href="/r/{{ row.report_id }}/bundle.json">Download bundle</a></dd>
-      </dl>
-      <form hx-post="/api/proof/verify" hx-target="#chain-{{ row.report_id }}" hx-swap="innerHTML">
-        <input type="hidden" name="report_id" value="{{ row.report_id }}">
-        <button type="submit">Check chain now</button>
-      </form>
-      <section id="chain-{{ row.report_id }}" aria-live="polite"></section>
-    </article>
-    {% endfor %}
-    {% else %}
-    <p>No anchored memo is saved.</p>
-    {% endif %}
-    <footer>
-      <a href="{{ attribution_url }}">{{ attribution_text }}</a>
-    </footer>
+        <div class="memo-tools">
+          <a class="btn btn-secondary btn-sm" href="{{ row.explorer_url }}" target="_blank" rel="noreferrer">View the memo transaction</a>
+          <a class="btn btn-secondary btn-sm" href="/r/{{ row.report_id }}">Open memo</a>
+        </div>
+        <div class="hash-line verify-line">
+          <span><span class="k">Verify</span> <span class="v">{{ row.verify_command }}</span></span>
+        </div>
+        <form class="btn-row" hx-post="/api/proof/verify" hx-target="#chain-{{ row.report_id }}" hx-swap="innerHTML">
+          <input type="hidden" name="report_id" value="{{ row.report_id }}">
+          <button class="btn btn-primary" type="submit">Check chain now</button>
+        </form>
+        <div id="chain-{{ row.report_id }}" aria-live="polite"></div>
+      </article>
+      {% endfor %}
+      {% else %}
+      <p class="meta-line">No anchored memo is saved.</p>
+      {% endif %}
+    </div>
   </main>
+
+  <footer class="foot">
+    <div class="page">
+      <p class="verdict-copy"><b>VERIFIED</b> means the cited CoinGecko fields, the receipt chain, and the on-chain hash all match. It does not mean the full response was republished or that the price is still current. Freshness is a separate refetch check.</p>
+      <div class="attrib">
+        <a class="brand" href="/" aria-label="Proofline home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+          <span class="wordmark">Proofline</span>
+        </a>
+        <span class="powered"><a href="{{ attribution_url }}">{{ attribution_text }}</a></span>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
