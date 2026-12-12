@@ -10,10 +10,14 @@ import pytest
 
 from proofline.api.report_page import (
     UNAVAILABLE_TEXT,
+    LineView,
+    ReceiptDetail,
     ReportNotFound,
     ReportPageError,
+    ReportView,
     age_text,
     anchor_explorer_url,
+    derived_reads,
     is_anchored,
     load_report,
     view_document,
@@ -111,6 +115,61 @@ def test_anchor_helpers_match_the_bundle() -> None:
     bare = {key: value for key, value in document.items() if key != "anchor"}
     assert is_anchored(bare) is False
     assert anchor_explorer_url(bare) is None
+
+
+def test_derived_read_is_receipt_bound_and_exact() -> None:
+    report = ReportView(
+        report_id="r",
+        subject_id="m",
+        created_at="2026-12-05T00:00:00Z",
+        lines=[
+            _receipt_line("pool_liquidity_usd", "110"),
+            _receipt_line("market_cap_usd", "100000"),
+        ],
+    )
+    reads = derived_reads(report)
+    assert len(reads) == 1
+    assert reads[0].fn == "liquidity_to_mcap"
+    assert reads[0].fn_version == "v1"
+    assert reads[0].text == "Liquidity is 0.11% of market cap — thin."
+
+
+def test_derived_read_dropped_when_market_cap_is_missing() -> None:
+    report = ReportView(
+        report_id="r",
+        subject_id="m",
+        created_at="2026-12-05T00:00:00Z",
+        lines=[_receipt_line("pool_liquidity_usd", "110")],
+    )
+    assert derived_reads(report) == []
+
+
+def test_recorded_bundle_has_a_liquidity_derived_read() -> None:
+    view = load_report("hand-built", _BUNDLE.parent, load_catalog())
+    reads = derived_reads(view)
+    assert reads
+    assert all(read.fn == "liquidity_to_mcap" for read in reads)
+
+
+def _receipt_line(line_id: str, value: str) -> LineView:
+    return LineView(
+        line_id=line_id,
+        label=line_id,
+        status="bound",
+        kind="receipt",
+        button_text=value,
+        receipt=ReceiptDetail(
+            receipt_id="r1",
+            endpoint_key="onchain_token",
+            field_path="/data/attributes/x",
+            unit="usd",
+            subject_type="solana_mint",
+            subject_id="m",
+            as_of="t",
+            fetched_at="t",
+            value=value,
+        ),
+    )
 
 
 def _assert_receipt(detail, claim: dict, receipts: dict) -> None:

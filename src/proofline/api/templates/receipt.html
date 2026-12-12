@@ -1,5 +1,10 @@
 <article>
   <h2>{{ line.label }}</h2>
+  {% if citation %}
+  <p>Citation <code class="mono" id="citation">{{ citation }}</code>
+    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('citation').textContent)">Copy citation</button>
+  </p>
+  {% endif %}
   {% if line.kind == "calc" %}
   <p>Calculator {{ line.fn }}</p>
   <p>Version {{ line.fn_version }}</p>

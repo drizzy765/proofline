@@ -37,6 +37,8 @@ from proofline.api.report_page import (
     anchor_signature,
     bound_line,
     bundle_cluster,
+    citation_text,
+    derived_reads,
     find_bundle_path,
     is_anchored,
     load_blocked,
@@ -148,6 +150,7 @@ def register_report_routes(
                 "name": named[0] if named is not None else None,
                 "symbol": named[1] if named is not None else None,
                 "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
+                "derived": derived_reads(report),
                 "share_path": f"/r/{report.report_id}",
                 "verify_command": verify_command(path.name, cluster),
             },
@@ -162,10 +165,23 @@ def register_report_routes(
             return HTMLResponse("receipt not found", status_code=404)
         except ReportPageError:
             return HTMLResponse("report cannot be shown", status_code=422)
+        citation = citation_text(line)
+        try:
+            path = find_bundle_path(report_id, bundles_dir)
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError, ReportNotFound, ReportPageError):
+            document = None
+        if isinstance(document, dict):
+            bundle_hash = document.get("bundle_hash")
+            citation = citation_text(
+                line,
+                bundle_hash=bundle_hash if isinstance(bundle_hash, str) else None,
+                signature=anchor_signature(document),
+            )
         return templates.TemplateResponse(
             request,
             "receipt.html",
-            {"line": line},
+            {"line": line, "citation": citation},
         )
 
     @app.get("/compare", response_class=HTMLResponse)

@@ -117,6 +117,15 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
           </li>
         ))}
       </ol>
+      {memo.derived.length > 0 ? (
+        <p className="derived">
+          {memo.derived.map((read) => (
+            <span key={read.fn} title={`${read.fn} ${read.fn_version}`}>
+              {read.text}
+            </span>
+          ))}
+        </p>
+      ) : null}
       <section className="receipt" aria-live="polite">
         {receiptError ? (
           <p className="alert" role="alert">
@@ -124,7 +133,7 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
           </p>
         ) : null}
         {receipt ? (
-          <ReceiptPanel line={receipt} />
+          <ReceiptPanel line={receipt} bundleHash={memo.bundle_hash} signature={memo.signature} />
         ) : (
           <p className="muted">Select a line to open its receipt.</p>
         )}

@@ -23,6 +23,7 @@ from proofline.api.report_page import (
     anchor_signature,
     bound_line,
     bundle_cluster,
+    derived_reads,
     find_bundle_path,
     is_anchored,
     load_blocked,
@@ -96,6 +97,7 @@ def memo_payload(
         raise ReportPageError("bundle is not an object")
     cluster = bundle_cluster(document)
     named = name_symbol(report.subject_id) if report.subject_id is not None else None
+    bundle_hash = document.get("bundle_hash")
     return {
         "kind": "memo",
         "sentence": VERIFIED_SENTENCE,
@@ -105,9 +107,14 @@ def memo_payload(
         "anchored": is_anchored(document),
         "signature": anchor_signature(document),
         "explorer_url": anchor_explorer_url(document),
+        "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
         "recorded_age": age_text(report.created_at, datetime.now(UTC)),
         "name": named[0] if named is not None else None,
         "symbol": named[1] if named is not None else None,
+        "derived": [
+            {"text": read.text, "fn": read.fn, "fn_version": read.fn_version}
+            for read in derived_reads(report)
+        ],
         "share_path": f"/r/{report.report_id}",
         "bundle_href": f"/r/{report.report_id}/bundle.json",
         "verify_command": verify_command(path.name, cluster),

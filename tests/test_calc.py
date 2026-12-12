@@ -31,8 +31,9 @@ def test_liquidity_ratio_and_zero_market_cap() -> None:
     with pytest.raises(CalcError, match="zero"):
         liquidity_to_mcap({"liquidity": Decimal(1), "mcap": Decimal(0)})
 
-    with pytest.raises(CalcError, match="inexact"):
-        liquidity_to_mcap({"liquidity": Decimal(1), "mcap": Decimal(3)})
+    assert liquidity_to_mcap({"liquidity": Decimal(1), "mcap": Decimal(3)}) == Decimal(
+        "0.3333333333333333333333333333"
+    )
 
 
 def test_unknown_calculator_is_rejected() -> None:

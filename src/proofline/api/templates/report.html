@@ -39,6 +39,7 @@
     footer { margin-top: 2rem; color: var(--ink-2); font-size: 0.9rem; }
     a { color: inherit; }
     .muted { color: var(--ink-3); }
+    .derived { padding: 0.65rem 0; border-top: 1px solid var(--line); font-weight: 600; }
     .meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0 0 1rem; font-size: 0.88rem; color: var(--ink-2); }
     .meta a { text-decoration: underline; }
   </style>
@@ -92,6 +93,13 @@
       </li>
       {% endfor %}
     </ol>
+    {% if derived %}
+    <p class="derived">
+      {% for read in derived %}
+      <span title="{{ read.fn }} {{ read.fn_version }}">{{ read.text }}</span>
+      {% endfor %}
+    </p>
+    {% endif %}
     <section id="receipt" aria-live="polite">
       <p class="muted">Select a line to open its receipt.</p>
     </section>
