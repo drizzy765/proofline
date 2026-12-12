@@ -86,7 +86,7 @@ def register_proof_routes(
         return templates.TemplateResponse(
             request,
             "tamper.html",
-            {"status": result.status, "steps": result.steps},
+            {"status": result.status, "steps": result.steps, "readback": result.readback},
         )
 
     @app.post("/api/proof/verify", response_model=None)
@@ -109,7 +109,7 @@ def register_proof_routes(
         return templates.TemplateResponse(
             request,
             "tamper.html",
-            {"status": result.status, "steps": result.steps},
+            {"status": result.status, "steps": result.steps, "readback": result.readback},
         )
 
 

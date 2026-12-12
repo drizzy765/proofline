@@ -49,7 +49,11 @@ export default async function ReportPage({ params }: PageProps) {
         ) : null}
         {payload?.kind === "memo" ? (
           <article className="sheet">
-            <h1>Token memo</h1>
+            <h1>
+              {payload.name && payload.symbol
+                ? `${payload.name} · ${payload.symbol}`
+                : "Token memo"}
+            </h1>
             <MemoInteractive key={payload.report.report_id} memo={payload} />
           </article>
         ) : null}

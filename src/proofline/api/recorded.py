@@ -54,3 +54,11 @@ def resolve_recorded(query: str) -> RecordedMemo | None:
         if q in {ticker.lower() for ticker in memo["tickers"]}:
             return memo
     return None
+
+
+def name_symbol(mint: str) -> tuple[str, str] | None:
+    """Return ``(name, symbol)`` for a recorded mint, or None when unknown."""
+    memo = resolve_recorded(mint)
+    if memo is None:
+        return None
+    return memo["name"], memo["symbol"]

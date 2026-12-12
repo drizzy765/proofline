@@ -25,7 +25,7 @@ from proofline.api.json_api import (
     wants_json,
 )
 from proofline.api.rate_limit import IpRateLimit
-from proofline.api.recorded import RECORDED_MEMOS, resolve_recorded
+from proofline.api.recorded import RECORDED_MEMOS, name_symbol, resolve_recorded
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -130,6 +130,8 @@ def register_report_routes(
         if not isinstance(document, dict):
             return HTMLResponse("report cannot be shown", status_code=422)
         cluster = bundle_cluster(document)
+        named = name_symbol(report.subject_id) if report.subject_id is not None else None
+        bundle_hash = document.get("bundle_hash")
         return templates.TemplateResponse(
             request,
             "report.html",
@@ -143,6 +145,9 @@ def register_report_routes(
                 "signature": anchor_signature(document),
                 "explorer_url": anchor_explorer_url(document),
                 "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+                "name": named[0] if named is not None else None,
+                "symbol": named[1] if named is not None else None,
+                "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
                 "share_path": f"/r/{report.report_id}",
                 "verify_command": verify_command(path.name, cluster),
             },

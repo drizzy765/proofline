@@ -94,7 +94,9 @@ def test_unavailable_line_is_rendered_from_a_copy(tmp_path: Path) -> None:
     response = TestClient(create_app(tmp_path)).get("/r/hand-built")
     assert response.status_code == 200
     assert "not available from CoinGecko" in response.text
-    assert response.text.count("<button") == 5
+    assert 'id="line-price_usd"' in response.text
+    price_row = response.text.split('id="line-price_usd"', 1)[1].split("</li>", 1)[0]
+    assert "<button" not in price_row
 
 
 def test_a_wrong_unavailable_sentence_is_not_shown(tmp_path: Path) -> None:

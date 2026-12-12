@@ -58,6 +58,8 @@ export type MemoPayload = {
   signature: string | null;
   explorer_url: string | null;
   recorded_age: string;
+  name: string | null;
+  symbol: string | null;
   share_path: string;
   bundle_href: string;
   verify_command: string;

@@ -11,7 +11,7 @@ from typing import Any
 from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from proofline.api.recorded import RECORDED_MEMOS
+from proofline.api.recorded import RECORDED_MEMOS, name_symbol
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -95,6 +95,7 @@ def memo_payload(
     if not isinstance(document, dict):
         raise ReportPageError("bundle is not an object")
     cluster = bundle_cluster(document)
+    named = name_symbol(report.subject_id) if report.subject_id is not None else None
     return {
         "kind": "memo",
         "sentence": VERIFIED_SENTENCE,
@@ -105,6 +106,8 @@ def memo_payload(
         "signature": anchor_signature(document),
         "explorer_url": anchor_explorer_url(document),
         "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+        "name": named[0] if named is not None else None,
+        "symbol": named[1] if named is not None else None,
         "share_path": f"/r/{report.report_id}",
         "bundle_href": f"/r/{report.report_id}/bundle.json",
         "verify_command": verify_command(path.name, cluster),

@@ -1,12 +1,36 @@
+<style>
+  .verdict { font-weight: 650; }
+  .verdict.ver { color: #1c5c43; }
+  .verdict.bad { color: #a4271c; }
+  .verdict.warn { color: #8a5a12; }
+  .readback { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; color: #3d434e; }
+  details { margin-top: 0.5rem; }
+  details ol { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+  details li { display: grid; grid-template-columns: 3rem 4rem 1fr; gap: 0.5rem; padding: 0.2rem 0; font-size: 0.85rem; }
+  summary { cursor: pointer; }
+</style>
 <section>
   <p>{{ status }}</p>
-  <ol>
-    {% for step in steps %}
-    <li>
-      <span>{{ step.id }}</span>
-      <span>{{ step.status }}</span>
-      <span>{{ step.detail }}</span>
-    </li>
-    {% endfor %}
-  </ol>
+  {% if status == "VERIFIED" %}
+  <p class="verdict ver">Verified — anyone can re-run this.</p>
+  {% if readback %}
+  <p class="readback">slot {{ readback.slot }} · {{ readback.commitment }}{% if readback.block_time is not none %} · block time {{ readback.block_time }}{% endif %}{% if readback.endpoint %} · {{ readback.endpoint }}{% endif %}</p>
+  {% endif %}
+  {% elif status == "TAMPERED" %}
+  <p class="verdict bad">Not verified — the hash on Solana does not match this file.</p>
+  {% elif status == "UNVERIFIED" %}
+  <p class="verdict warn">Could not reach Solana just now. The bundle still matches the hash we read before. Retrying…</p>
+  {% endif %}
+  <details>
+    <summary>show steps</summary>
+    <ol>
+      {% for step in steps %}
+      <li>
+        <span>{{ step.id }}</span>
+        <span>{{ step.status }}</span>
+        <span>{{ step.detail }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+  </details>
 </section>
