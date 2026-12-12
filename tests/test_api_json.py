@@ -191,7 +191,9 @@ def test_html_compare_page_renders_a_diff() -> None:
     )
     assert response.status_code == 200
     assert "Compare memos" in response.text
-    assert 'class="diff"' in response.text
+    assert 'class="diff-table"' in response.text
+    assert "diff-row" in response.text
+    assert "rows identical" in response.text
     assert "price_usd" in response.text or "Price" in response.text
 
 

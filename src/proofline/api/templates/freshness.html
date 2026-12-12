@@ -1,13 +1,13 @@
-<section>
-  <p>This check is not VERIFIED. Freshness is a separate refetch. Public bundles carry excerpts, so each cited claim stays not_checked and CoinGecko is not called.</p>
+<section class="receipt-panel">
+  <p class="meta-line">This check is not VERIFIED. Freshness is a separate refetch. Public bundles carry excerpts, so each cited claim stays not_checked and CoinGecko is not called.</p>
   {% if created_at %}
-  <p>Recorded {{ created_at }}</p>
+  <p class="hash-line"><span class="k">Recorded</span> <span class="v mono">{{ created_at }}</span></p>
   {% endif %}
   {% if freshness %}
-  <ul>
+  <ol class="steps">
     {% for item in freshness %}
-    <li>{{ item.claim_id }} {{ item.status }}</li>
+    <li><span class="n">{{ item.claim_id }}</span><span class="s">{{ item.status }}</span><span class="d"></span></li>
     {% endfor %}
-  </ul>
+  </ol>
   {% endif %}
 </section>
