@@ -24,12 +24,14 @@ from proofline.claims.calc import CalcError, get_calculator, top_n_share
 from proofline.claims.models import CalcBinding, Claim, Memo, ReceiptBinding
 from proofline.coingecko.catalog import Catalog, CatalogError, find_entry, load_catalog
 from proofline.ledger.models import ChainError, Receipt, verify_receipts
+from proofline.solana import messages
 from proofline.solana.memo import MemoError, memo_text
 from proofline.solana.readback import MemoNotFound, fetch_memo
+from proofline.solana.readback_cache import CachedRead, recall, remember
 from proofline.solana.rpc import Rpc, RpcError
 from proofline.verifier.anchor_status import classify_readback
 
-Status = Literal["VERIFIED", "UNANCHORED", "UNVERIFIED", "TAMPERED", "INVALID"]
+Status = Literal["VERIFIED", "UNANCHORED", "UNVERIFIED", "UNVERIFIED_STALE", "TAMPERED", "INVALID"]
 StepState = Literal["ok", "fail", "skipped"]
 _STEP_IDS = ("V1", "V2", "V3", "V4", "V5")
 _HEX64 = set("0123456789abcdef")
@@ -39,6 +41,7 @@ EXIT_CODES: dict[str, int] = {
     "INVALID": 1,
     "UNANCHORED": 1,
     "UNVERIFIED": 2,
+    "UNVERIFIED_STALE": 2,
 }
 
 
@@ -63,7 +66,8 @@ class Freshness(BaseModel):
 
 class Readback(BaseModel):
     """Metadata from a successful on-chain memo read-back. ``endpoint`` is a
-    short label that never embeds an RPC key."""
+    short label that never embeds an RPC key. ``read_at`` is the UTC time of the
+    read, and it is also what a stale result shows."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -72,6 +76,7 @@ class Readback(BaseModel):
     commitment: str = "finalized"
     endpoint: str | None = None
     signature: str | None = None
+    read_at: str | None = None
 
 
 class VerifyResult(BaseModel):
@@ -83,6 +88,14 @@ class VerifyResult(BaseModel):
     steps: list[Step]
     freshness: list[Freshness]
     readback: Readback | None = None
+
+
+def failure_message(result: VerifyResult) -> str | None:
+    """The one human sentence for a failed read-back, or None when not a failure."""
+    if result.status not in {"UNVERIFIED", "UNVERIFIED_STALE"}:
+        return None
+    v5 = next((step for step in result.steps if step.id == "V5"), None)
+    return v5.detail if v5 is not None else None
 
 
 def default_anchor_keys_path() -> Path:
@@ -386,14 +399,14 @@ def _anchor_step(
     try:
         fetched = fetch_memo(signature, rpc)
     except RpcError:
-        return "UNVERIFIED", "fail", "could not reach Solana just now", None
+        return _stale_or_unverified(signature, absent=False)
     except MemoNotFound:
-        return "UNVERIFIED", "fail", "memo was not read back", None
+        return _stale_or_unverified(signature, absent=True)
     readback = classify_readback(expected, signer, signers, lambda: fetched)
     if readback == "UNVERIFIED":
-        return "UNVERIFIED", "fail", "could not reach Solana just now", None
+        return _stale_or_unverified(signature, absent=False)
     if readback == "MISSING":
-        return "UNVERIFIED", "fail", "memo was not read back", None
+        return _stale_or_unverified(signature, absent=True)
     if readback in {"TAMPERED", "WRONG_SIGNER"}:
         return (
             "TAMPERED",
@@ -402,17 +415,50 @@ def _anchor_step(
             None,
         )
     if readback != "ok":
-        return "UNVERIFIED", "fail", "memo was not read back", None
+        return _stale_or_unverified(signature, absent=True)
     if not _block_time_ok(document, fetched.block_time):
         return "TAMPERED", "fail", "block time is before the receipts", None
+    read_at = messages.format_utc(datetime.now(UTC))
+    remember(
+        signature,
+        CachedRead(
+            signature=signature,
+            slot=fetched.slot,
+            block_time=fetched.block_time,
+            commitment="finalized",
+            endpoint=fetched.endpoint,
+            read_at=read_at,
+        ),
+    )
     metadata = Readback(
         slot=fetched.slot,
         block_time=fetched.block_time,
         commitment="finalized",
         endpoint=fetched.endpoint,
         signature=signature,
+        read_at=read_at,
     )
     return "VERIFIED", "ok", "ok", metadata
+
+
+def _stale_or_unverified(
+    signature: str, *, absent: bool
+) -> tuple[Status, StepState, str, Readback | None]:
+    """The failure path: a cached read becomes UNVERIFIED_STALE, never VERIFIED."""
+    cached = recall(signature)
+    if cached is not None:
+        message = messages.stale_sentence(cached.read_at)
+        metadata = Readback(
+            slot=cached.slot,
+            block_time=cached.block_time,
+            commitment=cached.commitment,
+            endpoint=cached.endpoint,
+            signature=signature,
+            read_at=cached.read_at,
+        )
+        return "UNVERIFIED_STALE", "fail", message, metadata
+    message = messages.ABSENT_RETRY if absent else messages.COULD_NOT_REACH
+    return "UNVERIFIED", "fail", message, None
 
 
 def _block_time_ok(document: dict[str, Any], block_time: int | None) -> bool:

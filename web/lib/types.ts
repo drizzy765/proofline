@@ -112,8 +112,14 @@ export type Readback = {
   commitment: string;
   endpoint: string | null;
   signature: string | null;
+  read_at: string | null;
 };
-export type VerifyPayload = { status: string; steps: Step[]; readback: Readback | null };
+export type VerifyPayload = {
+  status: string;
+  steps: Step[];
+  readback: Readback | null;
+  message: string | null;
+};
 
 export type ProofRow = {
   report_id: string;

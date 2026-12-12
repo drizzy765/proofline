@@ -32,7 +32,7 @@ from proofline.api.report_page import (
 )
 from proofline.coingecko.catalog import Catalog
 from proofline.paths import RECORDED_MINT
-from proofline.verifier.verify import VerifyResult
+from proofline.verifier.verify import VerifyResult, failure_message
 
 
 def wants_json(request: Request) -> bool:
@@ -194,6 +194,7 @@ def verify_payload(result: VerifyResult) -> dict[str, Any]:
         "status": result.status,
         "steps": [step.model_dump(mode="json") for step in result.steps],
         "readback": result.readback.model_dump(mode="json") if result.readback else None,
+        "message": failure_message(result),
     }
 
 
