@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,7 @@ from proofline.api.report_page import (
     VERIFIED_SENTENCE,
     ReportNotFound,
     ReportPageError,
+    age_text,
     anchor_explorer_url,
     anchor_signature,
     bound_line,
@@ -102,6 +104,7 @@ def memo_payload(
         "anchored": is_anchored(document),
         "signature": anchor_signature(document),
         "explorer_url": anchor_explorer_url(document),
+        "recorded_age": age_text(report.created_at, datetime.now(UTC)),
         "share_path": f"/r/{report.report_id}",
         "bundle_href": f"/r/{report.report_id}/bundle.json",
         "verify_command": verify_command(path.name, cluster),

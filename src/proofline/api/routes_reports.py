@@ -5,6 +5,7 @@ from __future__ import annotations
 import hmac
 import json
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import parse_qs
 
@@ -31,6 +32,7 @@ from proofline.api.report_page import (
     VERIFIED_SENTENCE,
     ReportNotFound,
     ReportPageError,
+    age_text,
     anchor_explorer_url,
     anchor_signature,
     bound_line,
@@ -136,6 +138,7 @@ def register_report_routes(
                 "anchored": is_anchored(document),
                 "signature": anchor_signature(document),
                 "explorer_url": anchor_explorer_url(document),
+                "recorded_age": age_text(report.created_at, datetime.now(UTC)),
                 "share_path": f"/r/{report.report_id}",
                 "verify_command": verify_command(path.name, cluster),
             },

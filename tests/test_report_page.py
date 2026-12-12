@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,9 @@ from proofline.api.report_page import (
     UNAVAILABLE_TEXT,
     ReportNotFound,
     ReportPageError,
+    age_text,
+    anchor_explorer_url,
+    is_anchored,
     load_report,
     view_document,
 )
@@ -85,6 +89,24 @@ def test_a_different_unavailable_sentence_is_refused() -> None:
     ]
     with pytest.raises(ReportPageError):
         view_document(document, load_catalog())
+
+
+def test_age_text_counts_days_and_handles_unparseable() -> None:
+    now = datetime(2026, 12, 12, tzinfo=UTC)
+    assert age_text("2026-12-12T10:00:00Z", now) == "today"
+    assert age_text("2026-12-11T10:00:00Z", now) == "1 day old"
+    assert age_text("2026-12-05T13:24:50Z", now) == "7 days old"
+    assert age_text("not-a-date", now) == ""
+
+
+def test_anchor_helpers_match_the_bundle() -> None:
+    document = json.loads(_BUNDLE.read_text(encoding="utf-8"))
+    assert is_anchored(document) is True
+    url = anchor_explorer_url(document)
+    assert url == "https://explorer.solana.com/tx/" + document["anchor"]["signature"]
+    bare = {key: value for key, value in document.items() if key != "anchor"}
+    assert is_anchored(bare) is False
+    assert anchor_explorer_url(bare) is None
 
 
 def _assert_receipt(detail, claim: dict, receipts: dict) -> None:

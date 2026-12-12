@@ -7,6 +7,7 @@ does not treat a rendered number as a new claim.
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
@@ -213,6 +214,26 @@ def anchor_explorer_url(document: dict[str, object]) -> str | None:
     if cluster == "devnet":
         return f"https://explorer.solana.com/tx/{signature}?cluster=devnet"
     return f"https://explorer.solana.com/tx/{signature}"
+
+
+def age_text(created_at: str, now: datetime) -> str:
+    """A short staleness label for a memo recorded at ``created_at``.
+
+    Returns ``"today"``, ``"1 day old"``, ``"N days old"``, or ``""`` when the
+    timestamp cannot be parsed.
+    """
+    try:
+        created = datetime.fromisoformat(created_at)
+    except ValueError:
+        return ""
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=now.tzinfo)
+    days = (now.date() - created.date()).days
+    if days <= 0:
+        return "today"
+    if days == 1:
+        return "1 day old"
+    return f"{days} days old"
 
 
 def load_report(report_id: str, directory: Path, catalog: Catalog | None = None) -> ReportView:

@@ -1,6 +1,15 @@
+export type RecordedMemo = {
+  report_id: string;
+  name: string;
+  symbol: string;
+  mint: string;
+  share_path: string;
+};
+
 export type Meta = {
   recorded_id: string;
   recorded_mint: string;
+  recorded: RecordedMemo[];
   sentence: string;
   attribution_text: string;
   attribution_url: string;
@@ -45,6 +54,10 @@ export type MemoPayload = {
   attribution_text: string;
   attribution_url: string;
   tamper_enabled: boolean;
+  anchored: boolean;
+  signature: string | null;
+  explorer_url: string | null;
+  recorded_age: string;
   share_path: string;
   bundle_href: string;
   verify_command: string;
@@ -89,7 +102,14 @@ export type FreshnessPayload = {
 };
 
 export type Step = { id: string; status: string; detail: string };
-export type VerifyPayload = { status: string; steps: Step[] };
+export type Readback = {
+  slot: number | null;
+  block_time: number | null;
+  commitment: string;
+  endpoint: string | null;
+  signature: string | null;
+};
+export type VerifyPayload = { status: string; steps: Step[]; readback: Readback | null };
 
 export type ProofRow = {
   report_id: string;
