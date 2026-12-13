@@ -82,7 +82,10 @@
             </div>
           </div>
 
-          <p class="meta-line">Recorded <time datetime="{{ preview.report.created_at }}">{{ preview.recorded_at_text }}</time>. Freshness is a separate refetch and is not performed here.</p>
+          <p class="meta-line">Recorded <time datetime="{{ preview.report.created_at }}">{{ preview.recorded_at_text }}</time>.{% if preview.freshness_disclosure %} {{ preview.freshness_disclosure }}{% else %} Freshness is a separate refetch and is not performed here.{% endif %}</p>
+          {% if preview.source_report_id %}
+          <p class="hint"><a href="/r/{{ preview.source_report_id }}">Original recorded memo</a></p>
+          {% endif %}
 
           {% if preview.explorer_url %}
           <p class="hash-line"><span class="k">Memo transaction:</span> <a class="v mono-token" href="{{ preview.explorer_url }}">{{ preview.signature[:20] }}…</a></p>

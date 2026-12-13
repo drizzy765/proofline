@@ -107,8 +107,16 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
         <time dateTime={memo.report.created_at}>
           {memo.recorded_at_text || formatStamp(memo.report.created_at)}
         </time>
-        . Freshness is a separate refetch and is not performed here.
+        .{" "}
+        {memo.freshness_disclosure
+          ? memo.freshness_disclosure
+          : "Freshness is a separate refetch and is not performed here."}
       </p>
+      {memo.source_report_id ? (
+        <p className="hint">
+          <a href={`/r/${memo.source_report_id}`}>Original recorded memo</a>
+        </p>
+      ) : null}
 
       {memo.explorer_url && memo.signature ? (
         <p className="hash-line">

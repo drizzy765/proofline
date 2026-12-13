@@ -19,6 +19,7 @@ from proofline.claims.calc import CalcError, liquidity_to_mcap
 from proofline.claims.models import LINE_IDS, UNAVAILABLE_TEXT, Memo
 from proofline.claims.render import RenderError, format_value
 from proofline.coingecko.catalog import Catalog, find_entry, load_catalog
+from proofline.refresh import disclosure_text
 from proofline.timestamps import format_iso_stamp
 
 VERIFIED_SENTENCE = (
@@ -304,6 +305,16 @@ def age_text(created_at: str, now: datetime) -> str:
 def recorded_at_text(created_at: str, now: datetime | None = None) -> str:
     """Absolute UTC plus relative age for a memo's ``created_at`` ISO stamp."""
     return format_iso_stamp(created_at, now)
+
+
+def freshness_fields(document: dict[str, object]) -> tuple[str | None, str | None]:
+    """Disclosure sentence and the source report id, or ``(None, None)``."""
+    raw = document.get("freshness")
+    if not isinstance(raw, dict):
+        return None, None
+    source = raw.get("source_bundle_id")
+    source_id = source if isinstance(source, str) and source != "" else None
+    return disclosure_text(raw), source_id
 
 
 def load_report(report_id: str, directory: Path, catalog: Catalog | None = None) -> ReportView:

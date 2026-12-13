@@ -60,6 +60,8 @@ export type MemoPayload = {
   bundle_hash: string | null;
   recorded_age: string;
   recorded_at_text: string;
+  freshness_disclosure?: string | null;
+  source_report_id?: string | null;
   name: string | null;
   symbol: string | null;
   derived: { text: string; fn: string; fn_version: string }[];

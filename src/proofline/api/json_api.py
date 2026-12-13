@@ -25,6 +25,7 @@ from proofline.api.report_page import (
     bundle_cluster,
     derived_reads,
     find_bundle_path,
+    freshness_fields,
     is_anchored,
     load_blocked,
     load_report,
@@ -100,6 +101,7 @@ def memo_payload(
     cluster = bundle_cluster(document)
     named = name_symbol(report.subject_id) if report.subject_id is not None else None
     bundle_hash = document.get("bundle_hash")
+    disclosure, source_id = freshness_fields(document)
     return {
         "kind": "memo",
         "sentence": VERIFIED_SENTENCE,
@@ -121,6 +123,8 @@ def memo_payload(
         "share_path": f"/r/{report.report_id}",
         "bundle_href": f"/r/{report.report_id}/bundle.json",
         "verify_command": verify_command(path.name, cluster),
+        "freshness_disclosure": disclosure,
+        "source_report_id": source_id,
         "report": report.model_dump(mode="json"),
     }
 
