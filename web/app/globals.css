@@ -244,9 +244,14 @@ a{color:inherit}
 }
 .hash-line .k{margin-right:7px}
 .verify-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}
-.verify-line .v{word-break:break-word}
+.verify-line .v{
+  display:block;overflow-x:auto;overflow-wrap:normal;word-break:normal;white-space:nowrap
+}
 .hash-line .k{color:var(--ink-3)}
 .hash-line .v{word-break:break-all}
+.hash-line.verify-line .v{
+  display:block;overflow-x:auto;overflow-wrap:normal;word-break:normal;white-space:nowrap
+}
 
 /* the six rows */
 .rows{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--line-2)}
