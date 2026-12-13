@@ -20,13 +20,13 @@ proofline tamper examples/bundles/hand-built.json --out tampered.json; proofline
 
 Hosted: https://proofline-gray-sigma.vercel.app · https://proofline-55q3.onrender.com
 
-**CLI-only vs hosted:** Anchoring is CLI-only (`proofline report --anchor`). The hosted app never spends SOL. Replay is public. Live CoinGecko fetch needs the organizer passcode (5/hour/IP).
+**CLI-only vs hosted:** Anchoring is CLI-only (`proofline report --anchor`). The hosted app never spends SOL. Replay is public. A live CoinGecko fetch on a recorded mint needs no passcode; any other mint needs the organizer passcode. Both are rate-limited (5/hour/IP).
 
 **Six lines:** Price (USD), Market cap, FDV, Best-pool liquidity, Top-holder concentration, Security flag. A missing field is rendered exactly `not available from CoinGecko` — never a dash, 0, estimate, or N/A.
 
-**Known limits:** 10 recorded mints in replay. Live runs need the passcode. Freshness exists only on the refreshed Bonk memo. `/batch` is the ten-mint table. No trading, no wallet.
+**Known limits:** 10 recorded mints in replay. Live runs on those recorded mints are public and rate-limited; other mints need the passcode. Freshness exists only on the refreshed Bonk memo. `/batch` is the ten-mint table. No trading, no wallet.
 
-**Tests:** `pytest` — 298 passed (13 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
+**Tests:** `pytest` — 308 passed (13 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
 
 Captured 13 Dec 2026, public mainnet RPC:
 
@@ -100,7 +100,7 @@ proofline serve
 
 Open http://127.0.0.1:8000. Use **Replay recorded data** with mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Open `/r/hand-built` for the published Bonk memo. Click any number. Click **Change one digit**. Open `/proof`.
 
-Live mint generation on the web needs `PROOFLINE_JUDGE_PASSCODE` and is rate-limited (5/hour/IP). Organizers who need a live mint (not replay) should ask the owner for that passcode. Replay of the 10 recorded mints stays public, needs no passcode and no CoinGecko key, and is rate-limited at 10/minute/IP. The web endpoint never overwrites an existing bundle. Mainnet anchoring stays on the CLI so visitors cannot burn SOL.
+Live generation on the web is rate-limited (5/hour/IP). A live run on one of the 10 recorded mints needs no passcode; a live run on any other mint needs `PROOFLINE_JUDGE_PASSCODE`. A recorded ticker resolves to its recorded mint, so the live run is on one explicit token. Replay of the 10 recorded mints stays public, needs no passcode and no CoinGecko key, and is rate-limited at 10/minute/IP. The web endpoint never overwrites an existing bundle. Mainnet anchoring stays on the CLI so visitors cannot burn SOL.
 
 ### Path B: CLI verification (no CoinGecko key, no wallet)
 
@@ -329,7 +329,7 @@ Live `report` needs `COINGECKO_API_KEY` and `COINGECKO_PLAN` in `.env`. `--ancho
 - Provenance, not oracle truth: the number matches the CoinGecko receipt and the on-chain hash.
 - Public bundles carry cited excerpts and the SHA-256 of the full response, not the raw body.
 - The Memo proves what was committed, not that the price is still current.
-- **Replay covers 10 recorded mints.** Any other input gets a helpful message, not a memo, unless an organizer starts a live run with the passcode.
+- **Replay covers 10 recorded mints.** A live run on those mints is public and rate-limited; any other input needs the organizer passcode.
 - **Freshness exists only on the refreshed Bonk memo** (`01a26f82-3781-78d5-bce3-bc7c13e4d913`). The original Bonk bundle is unchanged. Other recorded memos were not re-read.
 - **Security flag:** CoinGecko returned the honeypot flag "unknown" for these tokens, so that line renders "not available from CoinGecko" rather than dressing an absence as a bound claim.
 - The hackathon Analyst key expires 31 Dec 2026. Anchored bundles stay verifiable with no key.

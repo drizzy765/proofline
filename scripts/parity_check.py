@@ -17,22 +17,51 @@ VERCEL = "https://proofline-gray-sigma.vercel.app"
 _SPACE = re.compile(r"\s+")
 
 
+_VOID = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
+}
+_SKIP = {"script", "style", "noscript", "template"}
+
+
 class _Visible(HTMLParser):
+    """Tag-stripped copy of the text a reader can actually see.
+
+    ``<title>``, script/style bodies, and elements marked ``hidden`` are not
+    rendered in the page body, so they do not take part in the comparison.
+    """
+
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self._skip = 0
+        self._hidden: list[bool] = []
         self.parts: list[str] = []
 
+    def _is_hidden(self) -> bool:
+        return any(self._hidden)
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        if tag in {"script", "style", "noscript"}:
-            self._skip += 1
+        hidden = tag in _SKIP or any(name == "hidden" for name, _ in attrs)
+        if tag not in _VOID:
+            self._hidden.append(hidden)
 
     def handle_endtag(self, tag: str) -> None:
-        if tag in {"script", "style", "noscript"} and self._skip:
-            self._skip -= 1
+        if tag not in _VOID and self._hidden:
+            self._hidden.pop()
 
     def handle_data(self, data: str) -> None:
-        if self._skip:
+        if self._is_hidden():
             return
         text = data.strip()
         if text:

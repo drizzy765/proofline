@@ -24,18 +24,20 @@ from proofline.api.json_api import (
     html_or_json,
     meta_payload,
     receipt_json_response,
+    recorded_groups_payload,
     report_json_response,
     wants_json,
 )
 from proofline.api.rate_limit import IpRateLimit
 from proofline.api.recorded import (
     RECORDED_MEMOS,
+    candidate_view,
     display_title,
+    live_free_queries,
     name_symbol,
     replay_help,
     resolve_recorded,
     unique_mint_count,
-    unique_mints,
 )
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
@@ -56,6 +58,7 @@ from proofline.api.report_page import (
     load_blocked,
     load_report,
     recorded_at_text,
+    reread_stamp_text,
     verify_command,
 )
 from proofline.api.session import client_key
@@ -93,7 +96,12 @@ def register_report_routes(
 
     @app.get("/api/meta")
     def meta() -> dict[str, object]:
-        return meta_payload(tamper_enabled=tamper_enabled)
+        return meta_payload(
+            tamper_enabled=tamper_enabled,
+            bundles_dir=bundles_dir,
+            catalog=catalog,
+            live_free=live_free_queries(),
+        )
 
     @app.get("/api/reports/{report_id}", response_model=None)
     def report_json(report_id: str, via: str = "") -> JSONResponse:
@@ -146,7 +154,7 @@ def register_report_routes(
 
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request) -> HTMLResponse:
-        context = _base_home(None)
+        context = _base_home(None, bundles_dir)
         context["preview"] = _preview_context(bundles_dir, catalog)
         context["tamper_enabled"] = tamper_enabled
         return templates.TemplateResponse(request, "home.html", context)
@@ -187,6 +195,7 @@ def register_report_routes(
         cluster = bundle_cluster(document)
         named = name_symbol(report.subject_id) if report.subject_id is not None else None
         bundle_hash = document.get("bundle_hash")
+        disclosure, source_id = freshness_fields(document)
         return templates.TemplateResponse(
             request,
             "report.html",
@@ -201,8 +210,11 @@ def register_report_routes(
                 "explorer_url": anchor_explorer_url(document),
                 "recorded_age": age_text(report.created_at, datetime.now(UTC)),
                 "recorded_at_text": recorded_at_text(report.created_at),
-                "freshness_disclosure": freshness_fields(document)[0],
-                "source_report_id": freshness_fields(document)[1],
+                "freshness_disclosure": disclosure,
+                "source_report_id": source_id,
+                "reread_stamp": (
+                    reread_stamp_text(report.created_at) if source_id is not None else None
+                ),
                 "name": named[0] if named is not None else None,
                 "symbol": named[1] if named is not None else None,
                 "title": display_title(named[0], named[1]) if named is not None else None,
@@ -264,7 +276,9 @@ def register_report_routes(
         status_code = 200
         left = None
         right = None
-        if a == "" or b == "":
+        if a == "" and b == "":
+            pass
+        elif a == "" or b == "":
             message = "compare needs two report ids"
             status_code = 400
         elif a == b:
@@ -348,21 +362,23 @@ def register_report_routes(
         if anchor not in {"", "false", "0", "no"}:
             if json_out:
                 return error_payload("web never anchors")
-            return _home_error(request, templates, "web never anchors")
+            return _home_error(request, templates, bundles_dir, "web never anchors")
         if query == "":
             if json_out:
                 return error_payload("mint or ticker is empty")
-            return _home_error(request, templates, "mint or ticker is empty")
+            return _home_error(request, templates, bundles_dir, "mint or ticker is empty")
         if mode == "live":
-            if not _passcode_ok(passcode, judge_passcode):
+            live_recorded = resolve_recorded(query)
+            if live_recorded is None and not _passcode_ok(passcode, judge_passcode):
                 if json_out:
                     return error_payload("live run needs the judge passcode")
-                return _home_error(request, templates, "live run needs the judge passcode")
+                return _home_error(request, templates, bundles_dir, "live run needs the judge passcode")
             retry = limiter.allow(client_key(request), time.time())
             if retry is not None:
                 return _rate_limited(
                     request,
                     templates,
+                    bundles_dir,
                     json_out=json_out,
                     retry=retry,
                     message="The live run is busy right now.",
@@ -370,13 +386,14 @@ def register_report_routes(
         elif mode != "replay":
             if json_out:
                 return error_payload("mode is unknown")
-            return _home_error(request, templates, "mode is unknown")
+            return _home_error(request, templates, bundles_dir, "mode is unknown")
         if mode == "replay":
             retry = replay_limiter.allow(client_key(request), time.time())
             if retry is not None:
                 return _rate_limited(
                     request,
                     templates,
+                    bundles_dir,
                     json_out=json_out,
                     retry=retry,
                     message="You've opened a lot of memos in a minute.",
@@ -389,8 +406,10 @@ def register_report_routes(
                         return JSONResponse(
                             {
                                 "kind": "ambiguous",
+                                "recorded_count": unique_mint_count(),
                                 "candidates": [
-                                    {"name": row.name, "symbol": row.symbol} for row in candidates
+                                    candidate_view(row.name, row.symbol, row.coin_id)
+                                    for row in candidates
                                 ],
                             },
                             status_code=409,
@@ -424,6 +443,7 @@ def register_report_routes(
                 return _home_error(
                     request,
                     templates,
+                    bundles_dir,
                     replay_help(),
                 )
             via = query.strip() if is_ticker_query(query) else ""
@@ -443,9 +463,18 @@ def register_report_routes(
                 )
             return RedirectResponse(url=share, status_code=303)
         try:
+            # A recorded ticker uses its recorded mint, so the live run is on
+            # one explicit token and never a guessed search row.
+            recorded_live = resolve_recorded(query)
+            live_query = recorded_live["mint"] if recorded_live is not None else query
+            live_kind = (
+                "solana_mint"
+                if recorded_live is not None or not is_ticker_query(query)
+                else "ticker"
+            )
             outcome = run_report(
-                query,
-                kind="solana_mint",
+                live_query,
+                kind=live_kind,
                 replay=False,
                 out=None,
                 do_anchor=False,
@@ -454,7 +483,7 @@ def register_report_routes(
         except ReportError as exc:
             if json_out:
                 return error_payload(str(exc))
-            return _home_error(request, templates, str(exc))
+            return _home_error(request, templates, bundles_dir, str(exc))
         if outcome.kind in {"memo", "blocked"}:
             if json_out:
                 return JSONResponse(created_payload(kind=outcome.kind, report_id=outcome.report_id))
@@ -464,8 +493,10 @@ def register_report_routes(
                 return JSONResponse(
                     {
                         "kind": "ambiguous",
+                        "recorded_count": unique_mint_count(),
                         "candidates": [
-                            {"name": row.name, "symbol": row.symbol} for row in outcome.candidates
+                            candidate_view(row.name, row.symbol, row.coin_id)
+                            for row in outcome.candidates
                         ],
                     },
                     status_code=409,
@@ -482,18 +513,21 @@ def register_report_routes(
             )
         if json_out:
             return error_payload("unresolved")
-        return _home_error(request, templates, "unresolved")
+        return _home_error(request, templates, bundles_dir, "unresolved")
 
 
-def _base_home(error: str | None) -> dict[str, object]:
+def _base_home(
+    error: str | None, bundles_dir: Path | None = None
+) -> dict[str, object]:
+    groups, _recorded = recorded_groups_payload(bundles_dir)
     return {
         "attribution_text": ATTRIBUTION_TEXT,
         "attribution_url": ATTRIBUTION_URL,
         "sentence": VERIFIED_SENTENCE,
         "error": error,
         "recorded": RECORDED_MEMOS,
-        "recorded_preview": unique_mints()[:3],
-        "recorded_count": unique_mint_count(),
+        "recorded_groups": groups,
+        "recorded_count": len(groups) if groups else unique_mint_count(),
         "preview": None,
     }
 
@@ -511,6 +545,7 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
     named = name_symbol(report.subject_id) if report.subject_id is not None else None
     bundle_hash = document.get("bundle_hash")
     cluster = bundle_cluster(document)
+    disclosure, source_id = freshness_fields(document)
     return {
         "report": report,
         "name": named[0] if named is not None else None,
@@ -521,8 +556,11 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
         "explorer_url": anchor_explorer_url(document),
         "recorded_age": age_text(report.created_at, datetime.now(UTC)),
         "recorded_at_text": recorded_at_text(report.created_at),
-        "freshness_disclosure": freshness_fields(document)[0],
-        "source_report_id": freshness_fields(document)[1],
+        "freshness_disclosure": disclosure,
+        "source_report_id": source_id,
+        "reread_stamp": (
+            reread_stamp_text(report.created_at) if source_id is not None else None
+        ),
         "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
         "derived": derived_reads(report),
         "share_path": f"/r/{report.report_id}",
@@ -533,6 +571,7 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
 def _home_error(
     request: Request,
     templates: Jinja2Templates,
+    bundles_dir: Path | None,
     message: str,
     *,
     status_code: int = 400,
@@ -540,7 +579,7 @@ def _home_error(
     return templates.TemplateResponse(
         request,
         "home.html",
-        _base_home(message),
+        _base_home(message, bundles_dir),
         status_code=status_code,
     )
 
@@ -548,6 +587,7 @@ def _home_error(
 def _rate_limited(
     request: Request,
     templates: Jinja2Templates,
+    bundles_dir: Path | None,
     *,
     json_out: bool,
     retry: float,
@@ -562,7 +602,7 @@ def _rate_limited(
             status_code=429,
         )
     else:
-        response = _home_error(request, templates, full, status_code=429)
+        response = _home_error(request, templates, bundles_dir, full, status_code=429)
     response.headers["Retry-After"] = str(wait)
     return response
 

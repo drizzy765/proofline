@@ -11,7 +11,7 @@ import type { BlocksPayload, ErrorPayload, Meta } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Why Proofline blocks",
+  title: { absolute: "Why Proofline blocks" },
 };
 
 function highlight(text: string): ReactNode[] {

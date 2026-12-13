@@ -128,6 +128,77 @@ def unique_mint_count() -> int:
     return len(unique_mints())
 
 
+def grouped_memos() -> list[dict[str, object]]:
+    """Recorded memos grouped by mint, newest read last.
+
+    The first read is the canonical memo a candidate resolves to. A second
+    read of the same mint (a freshness re-read) stays in that group instead of
+    rendering as a sibling token.
+    """
+    groups: list[dict[str, object]] = []
+    index: dict[str, dict[str, object]] = {}
+    for memo in RECORDED_MEMOS:
+        group = index.get(memo["mint"])
+        if group is None:
+            group = {
+                "mint": memo["mint"],
+                "name": memo["name"],
+                "symbol": memo["symbol"],
+                "share_path": f"/r/{memo['report_id']}",
+                "reads": [],
+            }
+            index[memo["mint"]] = group
+            groups.append(group)
+        reads = group["reads"]
+        assert isinstance(reads, list)
+        reads.append(memo)
+    return groups
+
+
+def recorded_for_coin_id(coin_id: str | None) -> RecordedMemo | None:
+    """Recorded memo for a CoinGecko id, or None. Never guesses a ticker."""
+    if coin_id is None:
+        return None
+    wanted = coin_id.strip().lower()
+    if wanted == "":
+        return None
+    for memo in RECORDED_MEMOS:
+        known = memo["coingecko_id"]
+        if known is not None and known.lower() == wanted:
+            return memo
+    return None
+
+
+def live_free_queries() -> list[str]:
+    """Inputs that may start a live run without the judge passcode.
+
+    The ten recorded mints, plus the tickers replay already resolves to them.
+    The live run still uses the recorded mint, so a ticker never guesses.
+    """
+    out: list[str] = []
+    seen: set[str] = set()
+    for memo in RECORDED_MEMOS:
+        for query in (memo["mint"], *memo["tickers"]):
+            key = query.strip().lower()
+            if key == "" or key in seen:
+                continue
+            seen.add(key)
+            out.append(key)
+    return out
+
+
+def candidate_view(name: str, symbol: str, coin_id: str | None) -> dict[str, object]:
+    """One ambiguous candidate with the recorded memo it can open, if any."""
+    recorded = recorded_for_coin_id(coin_id)
+    return {
+        "name": name,
+        "symbol": symbol,
+        "coin_id": coin_id,
+        "recorded": recorded is not None,
+        "report_id": recorded["report_id"] if recorded is not None else None,
+    }
+
+
 def replay_help() -> str:
     """Unknown-input copy. Names every distinct recorded token."""
     names = [memo["name"] for memo in unique_mints()]

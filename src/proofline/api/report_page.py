@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Literal
@@ -305,6 +305,35 @@ def age_text(created_at: str, now: datetime) -> str:
 def recorded_at_text(created_at: str, now: datetime | None = None) -> str:
     """Absolute UTC plus relative age for a memo's ``created_at`` ISO stamp."""
     return format_iso_stamp(created_at, now)
+
+
+_STAMP_MONTHS = (
+    "JAN",
+    "FEB",
+    "MAR",
+    "APR",
+    "MAY",
+    "JUN",
+    "JUL",
+    "AUG",
+    "SEP",
+    "OCT",
+    "NOV",
+    "DEC",
+)
+
+
+def reread_stamp_text(created_at: str) -> str:
+    """``RE-READ 13 DEC 13:05`` for a bundle that came from a later read."""
+    try:
+        created = datetime.fromisoformat(created_at)
+    except ValueError:
+        return "RE-READ"
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=UTC)
+    created = created.astimezone(UTC)
+    month = _STAMP_MONTHS[created.month - 1]
+    return f"RE-READ {created.day} {month} {created.hour:02d}:{created.minute:02d}"
 
 
 def freshness_fields(document: dict[str, object]) -> tuple[str | None, str | None]:

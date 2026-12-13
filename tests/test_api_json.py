@@ -6,6 +6,7 @@ import json
 import shutil
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from proofline.api.app import create_app
@@ -39,9 +40,17 @@ def test_meta_is_json() -> None:
     assert payload["recorded_mint"] == RECORDED_MINT
     assert payload["recorded_count"] == 10
     assert len(payload["recorded"]) >= 10
+    assert len(payload["recorded_groups"]) == 10
+    bonk = next(
+        group for group in payload["recorded_groups"] if group["mint"] == RECORDED_MINT
+    )
+    assert bonk["read_count"] == 2
+    assert all(group["name"] != "Bonk re-read" for group in payload["recorded_groups"])
     assert payload["sentence"] == VERIFIED_SENTENCE
     assert payload["tamper_enabled"] is True
     assert payload["attribution_url"] == "https://www.coingecko.com/en/api/"
+    assert RECORDED_MINT.lower() in payload["live_free"]
+    assert "bonk" in payload["live_free"]
 
 
 def test_report_json_has_lines_and_no_html() -> None:
@@ -178,6 +187,104 @@ def test_create_report_json_replay(tmp_path: Path) -> None:
     assert payload["report_id"] != ""
 
 
+def test_ambiguous_json_marks_recorded_candidate(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from proofline.claims.models import Candidate
+
+    def _candidates(query: str) -> list[Candidate]:
+        return [
+            Candidate(name="Bonk", symbol="BONK", coin_id="bonk"),
+            Candidate(name="Solana", symbol="SOL", coin_id="solana"),
+        ]
+
+    monkeypatch.setattr("proofline.api.routes_reports.search_candidates", _candidates)
+    client = TestClient(create_app(_BUNDLE.parent))
+    response = client.post(
+        "/api/reports",
+        json={"query": "notarecordedmintxyz", "mode": "replay"},
+        headers=_JSON,
+    )
+    assert response.status_code == 409
+    payload = response.json()
+    assert payload["kind"] == "ambiguous"
+    assert payload["recorded_count"] == 10
+    bonk = next(row for row in payload["candidates"] if row["coin_id"] == "bonk")
+    assert bonk["recorded"] is True
+    assert bonk["report_id"] == "hand-built"
+    sol = next(row for row in payload["candidates"] if row["coin_id"] == "solana")
+    assert sol["recorded"] is False
+    assert sol["report_id"] is None
+
+
+def test_live_recorded_mint_needs_no_passcode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from proofline.report_run import ReportOutcome
+
+    seen: dict[str, str] = {}
+
+    def _run(raw: str, *, kind: str, **kwargs: object) -> ReportOutcome:
+        seen["raw"] = raw
+        seen["kind"] = kind
+        return ReportOutcome(
+            kind="memo", path=None, report_id="live-1", memo=None, blocked=None
+        )
+
+    monkeypatch.setattr("proofline.api.routes_reports.run_report", _run)
+    client = TestClient(create_app(_BUNDLE.parent, judge_passcode="secret"))
+    response = client.post(
+        "/api/reports",
+        json={"query": RECORDED_MINT, "mode": "live"},
+        headers=_JSON,
+    )
+    assert response.status_code == 200
+    assert response.json()["kind"] == "memo"
+    assert seen["raw"] == RECORDED_MINT
+    assert seen["kind"] == "solana_mint"
+
+
+def test_live_recorded_ticker_runs_on_its_mint(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from proofline.report_run import ReportOutcome
+
+    seen: dict[str, str] = {}
+
+    def _run(raw: str, *, kind: str, **kwargs: object) -> ReportOutcome:
+        seen["raw"] = raw
+        seen["kind"] = kind
+        return ReportOutcome(
+            kind="memo", path=None, report_id="live-2", memo=None, blocked=None
+        )
+
+    monkeypatch.setattr("proofline.api.routes_reports.run_report", _run)
+    client = TestClient(create_app(_BUNDLE.parent, judge_passcode="secret"))
+    response = client.post(
+        "/api/reports",
+        json={"query": "bonk", "mode": "live"},
+        headers=_JSON,
+    )
+    assert response.status_code == 200
+    assert seen["raw"] == RECORDED_MINT
+    assert seen["kind"] == "solana_mint"
+
+
+def test_live_other_mint_still_needs_passcode() -> None:
+    client = TestClient(create_app(_BUNDLE.parent, judge_passcode="secret"))
+    response = client.post(
+        "/api/reports",
+        json={
+            "query": "So11111111111111111111111111111111111111112",
+            "mode": "live",
+        },
+        headers=_JSON,
+    )
+    assert response.status_code == 400
+    assert response.json()["kind"] == "error"
+    assert "passcode" in response.json()["error"]
+
+
 def test_create_report_json_empty_is_error() -> None:
     response = TestClient(create_app(_BUNDLE.parent)).post(
         "/api/reports",
@@ -200,6 +307,24 @@ def test_html_compare_page_renders_a_diff() -> None:
     assert "diff-row" in response.text
     assert "rows identical" in response.text
     assert "price_usd" in response.text or "Price" in response.text
+
+
+def test_compare_no_query_is_200_empty_state() -> None:
+    client = TestClient(create_app(_BUNDLE.parent))
+    response = client.get("/compare")
+    assert response.status_code == 200
+    assert "Pick two recorded memos" in response.text
+
+
+def test_reread_bundle_carries_reread_stamp() -> None:
+    response = TestClient(create_app(_BUNDLE.parent)).get(
+        "/api/reports/01a26f82-3781-78d5-bce3-bc7c13e4d913"
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["is_reread"] is True
+    assert payload["reread_stamp"] == "RE-READ 13 DEC 13:05"
+    assert payload["source_report_id"] == "hand-built"
 
 
 def test_html_compare_missing_is_404() -> None:
@@ -225,7 +350,7 @@ def test_live_json_without_passcode() -> None:
     client = TestClient(create_app(_BUNDLE.parent, judge_passcode="secret"))
     response = client.post(
         "/api/reports",
-        json={"query": RECORDED_MINT, "mode": "live", "passcode": ""},
+        json={"query": "So11111111111111111111111111111111111111112", "mode": "live", "passcode": ""},
         headers=_JSON,
     )
     assert response.status_code == 400

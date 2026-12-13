@@ -91,7 +91,8 @@ def test_replay_unknown_mint_shows_help() -> None:
     assert "dogwifhat" in response.text
     assert "SLERF" in response.text
     assert "POPCAT" in response.text
-    assert "Bonk re-read" in response.text
+    assert "2 reads" in response.text
+    assert "Fartcoin · Fartcoin" not in response.text
 
 
 def test_replay_rate_limit_is_429_with_retry_after() -> None:
@@ -120,7 +121,7 @@ def test_live_without_passcode_is_rejected(tmp_path) -> None:
     client = TestClient(create_app(tmp_path, judge_passcode="secret"))
     response = client.post(
         "/api/reports",
-        data={"query": RECORDED_MINT, "mode": "live", "passcode": ""},
+        data={"query": "So11111111111111111111111111111111111111112", "mode": "live", "passcode": ""},
     )
     assert response.status_code == 400
     assert "judge passcode" in response.text

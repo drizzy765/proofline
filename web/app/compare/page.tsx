@@ -11,7 +11,7 @@ import type { ComparePayload, ErrorPayload, Meta } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Compare memos",
+  title: { absolute: "Compare memos" },
 };
 
 type PageProps = {
@@ -26,6 +26,7 @@ type DiffRow = { label: string; a: string; b: string; same: boolean };
 
 export default async function ComparePage({ searchParams }: PageProps) {
   const params = await searchParams;
+  const hasPair = Boolean(params.a && params.b);
   const a = params.a ?? SAVED_MEMOS[0].id;
   const b = params.b ?? SAVED_MEMOS[1].id;
 
@@ -34,14 +35,14 @@ export default async function ComparePage({ searchParams }: PageProps) {
   let apiError: string | null = null;
 
   try {
-    const [compare, landing] = await Promise.all([
-      apiGet<ComparePayload | ErrorPayload>(
-        `/api/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`,
-      ),
-      apiGet<Meta>("/api/meta"),
-    ]);
-    payload = compare.body;
+    const landing = await apiGet<Meta>("/api/meta");
     meta = landing.body;
+    if (hasPair) {
+      const compare = await apiGet<ComparePayload | ErrorPayload>(
+        `/api/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`,
+      );
+      payload = compare.body;
+    }
   } catch (err) {
     apiError = err instanceof Error ? err.message : "The API is not reachable.";
   }
@@ -75,9 +76,11 @@ export default async function ComparePage({ searchParams }: PageProps) {
               not send a Solana transaction.
             </p>
           </section>
-          <div className="receipt" style={{ padding: "24px 26px", marginBottom: "26px" }}>
-            <ComparePicker key={`${a}:${b}`} a={a} b={b} />
-          </div>
+          {hasPair ? (
+            <div className="receipt" style={{ padding: "24px 26px", marginBottom: "26px" }}>
+              <ComparePicker key={`${a}:${b}`} a={a} b={b} />
+            </div>
+          ) : null}
           {apiError ? (
             <p className="err-line" role="alert">
               <span className="glyph" aria-hidden="true">
@@ -93,6 +96,20 @@ export default async function ComparePage({ searchParams }: PageProps) {
               </span>
               <span>{payload.error}</span>
             </p>
+          ) : null}
+          {!hasPair ? (
+            <section className="receipt" style={{ padding: "24px 26px" }}>
+              <p className="hint" style={{ marginTop: 0 }}>
+                Pick two recorded memos
+              </p>
+              <p className="hint">
+                Try{" "}
+                <Link href="/compare?a=hand-built&b=01a2660d-6e70-7a22-9bb1-9c5ede23c4ac">
+                  Bonk vs SLERF
+                </Link>
+                .
+              </p>
+            </section>
           ) : null}
           {comparison ? (
             <section className="receipt" style={{ padding: "24px 26px" }}>

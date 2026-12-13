@@ -16,7 +16,15 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  return { title: `Memo ${id}` };
+  try {
+    const { body } = await apiGet<ReportGet>(`/api/reports/${id}`);
+    if (body.kind === "memo") {
+      return { title: { absolute: displayTitle(body.name, body.symbol) } };
+    }
+  } catch {
+    // The page shows the API error; the title stays generic.
+  }
+  return { title: { absolute: "Token memo" } };
 }
 
 export default async function ReportPage({ params, searchParams }: PageProps) {
@@ -56,10 +64,7 @@ export default async function ReportPage({ params, searchParams }: PageProps) {
             </p>
           ) : null}
           {payload?.kind === "memo" ? (
-            <>
-              <h1 className="sr-only">{displayTitle(payload.name, payload.symbol)}</h1>
-              <MemoInteractive key={payload.report.report_id} memo={payload} />
-            </>
+            <MemoInteractive key={payload.report.report_id} memo={payload} />
           ) : null}
           {payload?.kind === "blocked" ? <BlockedView payload={payload} /> : null}
           {payload?.kind === "missing" ? (

@@ -12,7 +12,7 @@ from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from proofline.api.batch import batch_payload as build_batch
-from proofline.api.recorded import RECORDED_MEMOS, name_symbol, unique_mint_count
+from proofline.api.recorded import grouped_memos, name_symbol, unique_mint_count
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -32,6 +32,7 @@ from proofline.api.report_page import (
     load_blocked,
     load_report,
     recorded_at_text,
+    reread_stamp_text,
     verify_command,
 )
 from proofline.api.ticker_receipt import receipt_for_report
@@ -65,26 +66,99 @@ def html_or_json(request: Request, message: str, status_code: int) -> HTMLRespon
     return HTMLResponse(message, status_code=status_code)
 
 
-def meta_payload(*, tamper_enabled: bool) -> dict[str, Any]:
-    """Landing config. No secrets."""
+def _read_stamp(report_id: str, bundles_dir: Path | None) -> dict[str, str]:
+    """Created-at text for one recorded bundle. Empty strings when unreadable."""
+    created: str | None = None
+    if bundles_dir is not None:
+        try:
+            path = find_bundle_path(report_id, bundles_dir)
+            document = json.loads(path.read_text(encoding="utf-8"))
+            report = document.get("report") if isinstance(document, dict) else None
+            value = report.get("created_at") if isinstance(report, dict) else None
+            if isinstance(value, str) and value != "":
+                created = value
+        except (
+            OSError,
+            UnicodeError,
+            json.JSONDecodeError,
+            ReportNotFound,
+            ReportPageError,
+        ):
+            created = None
+    if created is None:
+        return {"created_at": "", "recorded_at_text": "", "age": ""}
+    return {
+        "created_at": created,
+        "recorded_at_text": recorded_at_text(created),
+        "age": age_text(created, datetime.now(UTC)),
+    }
+
+
+def recorded_groups_payload(
+    bundles_dir: Path | None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Grouped reads and the flat list the old surfaces still consume."""
+    groups: list[dict[str, Any]] = []
+    recorded: list[dict[str, Any]] = []
+    for group in grouped_memos():
+        reads = group["reads"]
+        assert isinstance(reads, list)
+        read_payloads: list[dict[str, Any]] = []
+        for memo in reads:
+            stamp = _read_stamp(memo["report_id"], bundles_dir)
+            read_payloads.append(
+                {
+                    "report_id": memo["report_id"],
+                    "name": memo["name"],
+                    "symbol": memo["symbol"],
+                    "share_path": f"/r/{memo['report_id']}",
+                    **stamp,
+                }
+            )
+            recorded.append(
+                {
+                    "report_id": memo["report_id"],
+                    "name": memo["name"],
+                    "symbol": memo["symbol"],
+                    "mint": memo["mint"],
+                    "share_path": f"/r/{memo['report_id']}",
+                    "read_count": len(reads),
+                    **stamp,
+                }
+            )
+        groups.append(
+            {
+                "mint": group["mint"],
+                "name": group["name"],
+                "symbol": group["symbol"],
+                "share_path": group["share_path"],
+                "read_count": len(read_payloads),
+                "reads": read_payloads,
+            }
+        )
+    return groups, recorded
+
+
+def meta_payload(
+    *,
+    tamper_enabled: bool,
+    bundles_dir: Path | None = None,
+    catalog: Catalog | None = None,
+    live_free: list[str] | None = None,
+) -> dict[str, Any]:
+    """Landing config. No secrets. Grouped by mint so a re-read is not a token."""
+    groups, recorded = recorded_groups_payload(bundles_dir)
     return {
         "recorded_id": "hand-built",
         "recorded_mint": RECORDED_MINT,
-        "recorded_count": unique_mint_count(),
-        "recorded": [
-            {
-                "report_id": memo["report_id"],
-                "name": memo["name"],
-                "symbol": memo["symbol"],
-                "mint": memo["mint"],
-                "share_path": f"/r/{memo['report_id']}",
-            }
-            for memo in RECORDED_MEMOS
-        ],
+        "recorded_count": len(groups) if len(groups) else unique_mint_count(),
+        "recorded": recorded,
+        "recorded_groups": groups,
         "sentence": VERIFIED_SENTENCE,
         "attribution_text": ATTRIBUTION_TEXT,
         "attribution_url": ATTRIBUTION_URL,
         "tamper_enabled": tamper_enabled,
+        "live_free": live_free or [],
         "github": "https://github.com/drizzy765/proofline",
     }
 
@@ -107,6 +181,7 @@ def memo_payload(
     named = name_symbol(report.subject_id) if report.subject_id is not None else None
     bundle_hash = document.get("bundle_hash")
     disclosure, source_id = freshness_fields(document)
+    reread = reread_stamp_text(report.created_at) if source_id is not None else None
     return {
         "kind": "memo",
         "sentence": VERIFIED_SENTENCE,
@@ -119,6 +194,8 @@ def memo_payload(
         "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
         "recorded_age": age_text(report.created_at, datetime.now(UTC)),
         "recorded_at_text": recorded_at_text(report.created_at),
+        "is_reread": source_id is not None,
+        "reread_stamp": reread,
         "name": named[0] if named is not None else None,
         "symbol": named[1] if named is not None else None,
         "derived": [
