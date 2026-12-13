@@ -27,6 +27,13 @@ RECORDED_MEMOS: list[RecordedMemo] = [
         "tickers": ["bonk"],
     },
     {
+        "report_id": "01a26f82-3781-78d5-bce3-bc7c13e4d913",
+        "name": "Bonk re-read",
+        "symbol": "BONK",
+        "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "tickers": [],
+    },
+    {
         "report_id": "01a2660d-de1e-7fa3-b630-a26aecb2e507",
         "name": "dogwifhat",
         "symbol": "WIF",

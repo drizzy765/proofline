@@ -50,6 +50,17 @@ def test_report_page_shows_the_sentence_and_attribution() -> None:
     assert _BUNDLE.read_bytes() == before
 
 
+def test_refreshed_memo_shows_disclosure_and_original_link() -> None:
+    client = TestClient(create_app(_BUNDLE.parent))
+    response = client.get("/r/01a26f82-3781-78d5-bce3-bc7c13e4d913")
+    assert response.status_code == 200
+    assert "Re-read 13 Dec 2026, 13:05 UTC" in response.text
+    assert "price +" in response.text
+    assert 'href="/r/hand-built"' in response.text
+    assert "Original recorded memo" in response.text
+    assert "Freshness is a separate refetch and is not performed here." not in response.text
+
+
 def test_each_bound_line_opens_its_receipt() -> None:
     before = _BUNDLE.read_bytes()
     view = load_report("hand-built", _BUNDLE.parent, load_catalog())

@@ -144,6 +144,22 @@ def test_refresh_writes_new_bundle_and_leaves_source(tmp_path: Path) -> None:
     assert _FAKE_KEY not in (tmp_path / "fresh.json").read_text(encoding="utf-8")
 
 
+def test_recorded_refresh_bundle_discloses_and_keeps_source() -> None:
+    path = _ROOT / "examples" / "bundles" / "01a26f82-3781-78d5-bce3-bc7c13e4d913.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    record = document["freshness"]
+    assert record["source_bundle_id"] == "hand-built"
+    text = disclosure_text(record)
+    assert text.startswith("Re-read 13 Dec 2026, 13:05 UTC")
+    assert "price +" in text
+    assert UNAVAILABLE_TEXT not in text
+    source = json.loads(_SOURCE.read_text(encoding="utf-8"))
+    assert record["source_bundle_hash"] == source["bundle_hash"]
+    assert document["bundle_hash"] != source["bundle_hash"]
+    assert verify_bundle(document, offline=True).steps[1].status == "ok"
+    assert verify_bundle(source, offline=True).steps[1].status == "ok"
+
+
 def test_refresh_failure_leaves_source(tmp_path: Path) -> None:
     before = _SOURCE.read_bytes()
     with pytest.raises(ReportError, match="CoinGecko call failed"):

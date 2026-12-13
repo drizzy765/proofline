@@ -82,6 +82,7 @@ def test_replay_unknown_mint_shows_help() -> None:
     assert "Bonk" in response.text
     assert "dogwifhat" in response.text
     assert "SLERF" in response.text
+    assert "Bonk re-read" in response.text
 
 
 def test_replay_rate_limit_is_429_with_retry_after() -> None:
