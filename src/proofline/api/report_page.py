@@ -526,12 +526,24 @@ def _button_text(value: str, unit: str) -> str:
 
 
 def citation_text(
-    line: LineView, *, bundle_hash: str | None = None, signature: str | None = None
+    line: LineView,
+    *,
+    name: str | None = None,
+    bundle_hash: str | None = None,
+    signature: str | None = None,
 ) -> str:
     """A copyable citation for one memo line. No new claim, just the bound data."""
-    parts = [f"{line.label} {line.button_text}"]
+    head = f"{line.label} {line.button_text}"
+    if name:
+        head = f"{name} {line.label.lower()} {line.button_text}"
+    parts = [head]
     if line.kind == "calc":
         parts.append(f"(calculator {line.fn} {line.fn_version})")
+        if line.inputs:
+            first = line.inputs[0]
+            parts.append(
+                f"— CoinGecko {first.endpoint_key} {first.field_path}, as of {first.as_of}"
+            )
     elif line.receipt is not None:
         receipt = line.receipt
         parts.append(
@@ -540,5 +552,5 @@ def citation_text(
     if bundle_hash:
         parts.append(f"bundle {bundle_hash[:16]}…")
     if signature:
-        parts.append(f"Solana tx {signature[:20]}…")
+        parts.append(f"verified on Solana tx {signature[:20]}…")
     return " ".join(parts)

@@ -23,6 +23,7 @@ from proofline.api.report_page import (
     anchor_signature,
     bound_line,
     bundle_cluster,
+    citation_text,
     derived_reads,
     find_bundle_path,
     freshness_fields,
@@ -185,11 +186,29 @@ def receipt_json_response(
     try:
         report = load_report(report_id, directory, catalog)
         line = bound_line(report, line_id)
+        path = find_bundle_path(report_id, directory)
+        document = json.loads(path.read_text(encoding="utf-8"))
     except ReportNotFound:
         return JSONResponse({"kind": "missing", "error": "receipt not found"}, status_code=404)
     except ReportPageError:
         return JSONResponse({"kind": "error", "error": "report cannot be shown"}, status_code=422)
-    return JSONResponse({"kind": "receipt", "line": line.model_dump(mode="json")})
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return JSONResponse({"kind": "error", "error": "report cannot be shown"}, status_code=422)
+    named = name_symbol(report.subject_id) if report.subject_id is not None else None
+    bundle_hash = document.get("bundle_hash") if isinstance(document, dict) else None
+    citation = citation_text(
+        line,
+        name=named[0] if named is not None else None,
+        bundle_hash=bundle_hash if isinstance(bundle_hash, str) else None,
+        signature=anchor_signature(document) if isinstance(document, dict) else None,
+    )
+    return JSONResponse(
+        {
+            "kind": "receipt",
+            "line": line.model_dump(mode="json"),
+            "citation": citation,
+        }
+    )
 
 
 def freshness_payload(result: VerifyResult, created_at: str | None) -> dict[str, Any]:

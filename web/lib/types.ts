@@ -113,7 +113,7 @@ export type AmbiguousPayload = {
 
 export type ReportGet = MemoPayload | BlockedPayload | MissingPayload | ErrorPayload;
 
-export type ReceiptPayload = { kind: "receipt"; line: LineView };
+export type ReceiptPayload = { kind: "receipt"; line: LineView; citation?: string };
 
 export type FreshnessPayload = {
   kind: "freshness";

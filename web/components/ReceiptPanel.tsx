@@ -2,10 +2,22 @@ import type { LineView, ReceiptDetail } from "@/lib/types";
 
 import { CopyButton } from "./CopyButton";
 
-function citation(line: LineView, bundleHash: string | null, signature: string | null): string {
-  const parts = [`${line.label} ${line.button_text}`];
+function citation(
+  line: LineView,
+  bundleHash: string | null,
+  signature: string | null,
+  name: string | null,
+): string {
+  const head = name
+    ? `${name} ${line.label.toLowerCase()} ${line.button_text}`
+    : `${line.label} ${line.button_text}`;
+  const parts = [head];
   if (line.kind === "calc") {
     parts.push(`(calculator ${line.fn} ${line.fn_version})`);
+    if (line.inputs[0]) {
+      const first = line.inputs[0];
+      parts.push(`— CoinGecko ${first.endpoint_key} ${first.field_path}, as of ${first.as_of}`);
+    }
   } else if (line.receipt) {
     const r = line.receipt;
     parts.push(`— CoinGecko ${r.endpoint_key} ${r.field_path}, as of ${r.as_of}`);
@@ -14,7 +26,7 @@ function citation(line: LineView, bundleHash: string | null, signature: string |
     parts.push(`bundle ${bundleHash.slice(0, 16)}…`);
   }
   if (signature) {
-    parts.push(`Solana tx ${signature.slice(0, 20)}…`);
+    parts.push(`verified on Solana tx ${signature.slice(0, 20)}…`);
   }
   return parts.join(" ");
 }
@@ -50,19 +62,21 @@ export function ReceiptPanel({
   line,
   bundleHash = null,
   signature = null,
+  name = null,
+  citationText = null,
 }: {
   line: LineView;
   bundleHash?: string | null;
   signature?: string | null;
+  name?: string | null;
+  citationText?: string | null;
 }) {
+  const copied = citationText ?? citation(line, bundleHash, signature, name);
   return (
     <article className="receipt-panel" aria-label={`${line.label} receipt`}>
       <div className="cardhead">
         <span className="k">{line.label} receipt</span>
-        <CopyButton
-          value={citation(line, bundleHash, signature)}
-          label="Copy citation"
-        />
+        <CopyButton value={copied} label="Copy citation" />
       </div>
       {line.kind === "calc" ? (
         <>

@@ -218,7 +218,8 @@ def register_report_routes(
             return HTMLResponse("receipt not found", status_code=404)
         except ReportPageError:
             return HTMLResponse("report cannot be shown", status_code=422)
-        citation = citation_text(line)
+        named = name_symbol(report.subject_id) if report.subject_id is not None else None
+        citation = citation_text(line, name=named[0] if named is not None else None)
         try:
             path = find_bundle_path(report_id, bundles_dir)
             document = json.loads(path.read_text(encoding="utf-8"))
@@ -228,6 +229,7 @@ def register_report_routes(
             bundle_hash = document.get("bundle_hash")
             citation = citation_text(
                 line,
+                name=named[0] if named is not None else None,
                 bundle_hash=bundle_hash if isinstance(bundle_hash, str) else None,
                 signature=anchor_signature(document),
             )

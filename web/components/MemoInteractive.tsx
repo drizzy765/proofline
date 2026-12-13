@@ -12,6 +12,7 @@ import { StatusSteps } from "./StatusSteps";
 
 export function MemoInteractive({ memo }: { memo: MemoPayload }) {
   const [receipt, setReceipt] = useState<LineView | null>(null);
+  const [citation, setCitation] = useState<string | null>(null);
   const [openLine, setOpenLine] = useState<string | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
   const [tamper, setTamper] = useState<VerifyPayload | null>(null);
@@ -29,6 +30,7 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
     if (openLine === line.line_id) {
       setOpenLine(null);
       setReceipt(null);
+      setCitation(null);
       return;
     }
     setOpenLine(line.line_id);
@@ -44,6 +46,7 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
         return;
       }
       setReceipt(body.line);
+      setCitation(body.citation ?? null);
     } catch (err) {
       setReceiptError(err instanceof Error ? err.message : "Receipt request failed.");
       setReceipt(null);
@@ -223,7 +226,13 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
       ) : null}
 
       {receipt ? (
-        <ReceiptPanel line={receipt} bundleHash={memo.bundle_hash} signature={memo.signature} />
+        <ReceiptPanel
+          line={receipt}
+          bundleHash={memo.bundle_hash}
+          signature={memo.signature}
+          name={memo.name}
+          citationText={citation}
+        />
       ) : null}
 
       {stale && tamper?.message ? (
