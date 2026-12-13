@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-COULD_NOT_REACH = "Could not reach Solana just now. Retrying…"
+COULD_NOT_REACH = "Could not reach Solana just now."
 ABSENT_RETRY = "The RPC did not return the memo. Retrying…"
 STALE_STATUS = "UNVERIFIED_STALE"
 

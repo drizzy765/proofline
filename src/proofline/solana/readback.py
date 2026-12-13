@@ -7,10 +7,13 @@ result or a transaction with no memo raises ``MemoNotFound``.
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, replace
 
 from proofline.solana.memo import MEMO_PROGRAM_ID
-from proofline.solana.rpc import Rpc, safe_endpoint
+from proofline.solana.rpc import HttpxRpc, Rpc, safe_endpoint
+
+_LOG = logging.getLogger("proofline.readback")
 
 
 class MemoNotFound(Exception):
@@ -35,18 +38,23 @@ def read_memo(signature: str, rpc: Rpc) -> str:
 
 
 def fetch_memo(signature: str, rpc: Rpc) -> FetchedMemo:
-    """Fetch the transaction at ``finalized`` and parse the memo instruction."""
-    result = rpc.call(
-        "getTransaction",
-        [
-            signature,
-            {
-                "encoding": "jsonParsed",
-                "commitment": "finalized",
-                "maxSupportedTransactionVersion": 0,
-            },
-        ],
-    )
+    """Fetch the transaction at ``finalized`` and parse the memo instruction.
+
+    On ``HttpxRpc``, a missing memo text is retryable and runs the full
+    endpoint ladder before ``MemoNotFound`` is raised.
+    """
+    params: list[object] = [
+        signature,
+        {
+            "encoding": "jsonParsed",
+            "commitment": "finalized",
+            "maxSupportedTransactionVersion": 0,
+        },
+    ]
+    if isinstance(rpc, HttpxRpc):
+        result = rpc.call("getTransaction", params, retry_if=_missing_memo)
+    else:
+        result = rpc.call("getTransaction", params)
     if result is None:
         raise MemoNotFound("transaction is not on chain")
     if not isinstance(result, dict):
@@ -55,7 +63,21 @@ def fetch_memo(signature: str, rpc: Rpc) -> FetchedMemo:
     endpoint = getattr(rpc, "last_endpoint", None)
     if isinstance(endpoint, str) and endpoint != "":
         fetched = replace(fetched, endpoint=safe_endpoint(endpoint))
+    _LOG.info("readback ok endpoint=%s slot=%s", fetched.endpoint, fetched.slot)
     return fetched
+
+
+def _missing_memo(result: object) -> bool:
+    """True when the RPC body is absent or has no memo instruction to compare."""
+    if result is None:
+        return True
+    if not isinstance(result, dict):
+        return True
+    try:
+        _parse_transaction(result)
+    except MemoNotFound:
+        return True
+    return False
 
 
 def _parse_transaction(result: dict[str, object]) -> FetchedMemo:

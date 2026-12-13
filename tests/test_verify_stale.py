@@ -56,16 +56,18 @@ def test_rpc_failure_without_cache_is_human_sentence() -> None:
     assert result.status == "UNVERIFIED"
     message = failure_message(result) or ""
     assert message == messages.COULD_NOT_REACH
+    assert "Retrying" not in message
     assert "unreachable" not in message
     assert "not read back" not in message
 
 
-def test_memo_absent_without_cache_uses_retry_sentence() -> None:
+def test_memo_absent_without_cache_is_honest_not_retrying() -> None:
     document, tx = _load()
     result = verify(document, _Value(None), allowed_signers={tx["signer"]})
     assert result.status == "UNVERIFIED"
     message = failure_message(result) or ""
-    assert message == messages.ABSENT_RETRY
+    assert message == messages.COULD_NOT_REACH
+    assert "Retrying" not in message
     assert "not read back" not in message
 
 

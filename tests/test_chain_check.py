@@ -59,4 +59,6 @@ def test_check_chain_rpc_error_is_unverified() -> None:
     response = client.post("/api/proof/verify", json={"report_id": "hand-built"})
     assert response.status_code == 200
     assert "<p>UNVERIFIED</p>" in response.text
+    assert "Could not reach Solana just now." in response.text
+    assert "Retrying" not in response.text
     assert "TAMPERED" not in response.text
