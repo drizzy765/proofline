@@ -1,19 +1,53 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Mark } from "./Mark";
 
 const LINKS = [
-  { href: "/", label: "Memo" },
-  { href: "/proof", label: "Proof" },
-  { href: "/compare", label: "Compare" },
-  { href: "/blocks", label: "Blocks" },
+  { href: "/", label: "Memo", external: false },
+  { href: "/proof", label: "Proof", external: false },
+  { href: "/compare", label: "Compare", external: false },
+  { href: "/blocks", label: "Blocks", external: false },
+  { href: "https://github.com/drizzy765/proofline", label: "GitHub", external: true },
 ] as const;
 
 export function SiteHeader({ current }: { current: string }) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    }
+    function onPointer(event: PointerEvent) {
+      const target = event.target;
+      if (!(target instanceof Node)) {
+        return;
+      }
+      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) {
+        return;
+      }
+      setOpen(false);
+      buttonRef.current?.focus();
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
   return (
     <header className="topbar">
       <a className="skip" href="#main">
@@ -24,22 +58,40 @@ export function SiteHeader({ current }: { current: string }) {
           <Mark />
           <span className="wordmark">Proofline</span>
         </Link>
-        <nav className={`nav${open ? " is-open" : ""}`} aria-label="Primary">
-          {LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={current === item.href ? "page" : undefined}
-              onClick={() => setOpen(false)}
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav
+          id={panelId}
+          className={`nav${open ? " is-open" : ""}`}
+          aria-label="Primary"
+          ref={panelRef}
+        >
+          {LINKS.map((item) =>
+            item.external ? (
+              <a
+                key={item.href}
+                href={item.href}
+                rel="noreferrer"
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </a>
+            ) : (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={current === item.href ? "page" : undefined}
+                onClick={() => setOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
         <button
+          ref={buttonRef}
           type="button"
-          className="btn btn-secondary btn-sm menu-btn"
+          className="menu-btn"
           aria-expanded={open}
+          aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
         >
           Menu

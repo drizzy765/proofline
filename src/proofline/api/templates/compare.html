@@ -6,6 +6,7 @@
   <title>Compare memos</title>
   <link rel="icon" href="/static/proofline-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/proofline.css">
+  <script src="/static/menu.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -15,12 +16,14 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
         <span class="wordmark">Proofline</span>
       </a>
-      <nav class="nav" aria-label="Primary">
+      <nav id="primary-nav" class="nav" aria-label="Primary">
         <a href="/">Memo</a>
         <a href="/proof">Proof</a>
         <a href="/compare" aria-current="page">Compare</a>
         <a href="/blocks">Blocks</a>
+        <a href="https://github.com/drizzy765/proofline" rel="noreferrer">GitHub</a>
       </nav>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="primary-nav">Menu</button>
     </div>
   </header>
 
