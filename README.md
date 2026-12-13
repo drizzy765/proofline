@@ -62,6 +62,14 @@ TAMPERED
 | **60-second CLI check** | Verify an anchored bundle against Solana mainnet (no API key, no wallet) | `proofline verify examples/bundles/hand-built.json` |
 | **MCP server** | `generate_verified_memo`, `verify_bundle`, `get_receipt` | `proofline mcp` |
 
+**Judging axes**
+
+1. **Usefulness.** Paste a mint or ticker; get a six-line memo or a named BLOCK. Artifact: https://proofline-gray-sigma.vercel.app/r/hand-built
+2. **CoinGecko data at work.** Every figure is a bound CoinGecko receipt or a whitelisted calculator. Artifact: click any row; `data/field_catalog.yaml`
+3. **Execution.** Fresh clone, no key, no wallet: `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` prints `VERIFIED`. Artifact: captured output above; `pytest` 298 passed
+4. **Solana.** Bundle hash in a mainnet Memo; `/proof` reads it back this run. Artifact: Explorer `pzCgvz85…`; ten anchored mints
+5. **Design and demo.** Click-to-receipt, one-digit `TAMPERED`, `/blocks` pair. Artifact: `docs/video-shotlist.md`. Video URL stays `TBD after real run`
+
 Built for the CoinGecko x Superteam **Long Tail: AI Agents with CoinGecko Data** hackathon. Market and on-chain data powered by [CoinGecko API](https://www.coingecko.com/en/api).
 
 ---
