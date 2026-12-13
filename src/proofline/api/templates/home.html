@@ -7,6 +7,7 @@
   <link rel="icon" href="/static/proofline-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/proofline.css">
   <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/menu.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -16,12 +17,14 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
         <span class="wordmark">Proofline</span>
       </a>
-      <nav class="nav" aria-label="Primary">
+      <nav id="primary-nav" class="nav" aria-label="Primary">
         <a href="/" aria-current="page">Memo</a>
         <a href="/proof">Proof</a>
         <a href="/compare">Compare</a>
         <a href="/blocks">Blocks</a>
+        <a href="https://github.com/drizzy765/proofline" rel="noreferrer">GitHub</a>
       </nav>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="primary-nav">Menu</button>
     </div>
   </header>
 
@@ -44,6 +47,7 @@
           <div class="field">
             <label for="query">Solana mint or ticker</label>
             <input class="input" id="query" name="query" type="text" required autocomplete="off" spellcheck="false" placeholder="DezXAZ8z7… or bonk">
+            <p class="field-hint" id="form-hint">Paste a mint, or pick a recorded memo below.</p>
           </div>
 
           <fieldset class="fieldset">
@@ -52,8 +56,8 @@
             <label class="radio"><input type="radio" name="mode" value="live"> Live CoinGecko run</label>
           </fieldset>
 
-          <div class="field">
-            <label for="passcode">Judge passcode (live only)</label>
+          <div class="field" id="passcode-field" hidden>
+            <label for="passcode">Judge passcode</label>
             <input class="input" id="passcode" name="passcode" type="password" autocomplete="off">
           </div>
 
@@ -61,10 +65,24 @@
 
           {% if recorded %}
           <div class="recorded">
-            <span class="rlabel">Recorded:</span>
-            {% for memo in recorded %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+            <span class="rlabel">{{ recorded_count }} recorded memos</span>
+            {% for memo in recorded_preview %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+            <details class="see-all">
+              <summary>see all</summary>
+              <div class="chip-list">
+                {% for memo in recorded %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+              </div>
+            </details>
           </div>
           {% endif %}
+
+          <p class="hint" style="margin:12px 0 0"><a href="/batch">Ten recorded memos in one table</a></p>
+
+          <ol class="how">
+            <li>Paste a mint, or pick a recorded memo.</li>
+            <li>Each of the six lines is bound to a CoinGecko field, or it reads not available from CoinGecko.</li>
+            <li>The bundle hash is read back from a Solana Memo before VERIFIED.</li>
+          </ol>
         </form>
 
         <article class="receipt memo enter-card" aria-labelledby="memo-title">
@@ -79,7 +97,10 @@
             </div>
           </div>
 
-          <p class="meta-line">Recorded {{ preview.report.created_at }}{% if preview.recorded_age %} — {{ preview.recorded_age }}{% endif %}. Freshness is a separate refetch and is not performed here.</p>
+          <p class="meta-line">Recorded <time datetime="{{ preview.report.created_at }}">{{ preview.recorded_at_text }}</time>.{% if preview.freshness_disclosure %} {{ preview.freshness_disclosure }}{% else %} Freshness is a separate refetch and is not performed here.{% endif %}</p>
+          {% if preview.source_report_id %}
+          <p class="hint"><a href="/r/{{ preview.source_report_id }}">Original recorded memo</a></p>
+          {% endif %}
 
           {% if preview.explorer_url %}
           <p class="hash-line"><span class="k">Memo transaction:</span> <a class="v mono-token" href="{{ preview.explorer_url }}">{{ preview.signature[:20] }}…</a></p>

@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict
 
 from proofline.api.recorded import display_title, name_symbol
 from proofline.solana import messages
+from proofline.timestamps import iso_from_epoch
 
 
 class UnknownClusterError(Exception):
@@ -39,6 +40,7 @@ class ProofRow(BaseModel):
     slot: int | None = None
     block_time: int | None = None
     block_time_text: str | None = None
+    block_time_iso: str | None = None
     explorer_url: str
     verify_command: str
 
@@ -121,6 +123,7 @@ def _row(document: dict[str, object], anchor: dict[str, object], filename: str) 
         block_time_text=messages.format_block_time(block_time_value)
         if block_time_value is not None
         else None,
+        block_time_iso=iso_from_epoch(block_time_value) if block_time_value is not None else None,
         explorer_url=explorer_url(cluster, signature),
         verify_command=f"proofline verify examples/bundles/{filename} --cluster {cluster}",
     )

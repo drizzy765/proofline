@@ -1,31 +1,57 @@
 # Proofline
 
-**Every number has a receipt.** A Solana token due-diligence agent that turns a mint or a ticker into one fixed six-line memo, where every figure is bound to a saved CoinGecko receipt or a whitelisted calculator, and the bundle hash is anchored in a Solana Memo transaction you can read back from chain.
+**What it is:** A Solana token due-diligence agent that turns a mint or a ticker into one six-line memo. Every figure is bound to a saved CoinGecko receipt or a whitelisted calculator, and the bundle hash is anchored in a Solana Memo you can read back from chain.
 
-**Who it is for:** anyone who has to hand a token number to someone else and carry the risk — a KOL writing a call, a small-fund analyst, a Discord mod, or another agent calling the MCP server.
+**Who it is for:** Anyone who has to hand a token number to someone else and carry the risk — a KOL writing a call, a small-fund analyst, a Discord mod, or another agent calling the MCP server.
 
 > **PRE-SUBMIT BANNER:** The demo video is not recorded yet, so its link stays `TBD after real run`. Do not delete this banner until the video exists. Never commit `.env` or keys.
 
-## Judge path (under 5 minutes)
+## Judge path
 
 ```bash
-# 1. The 60-second check. No CoinGecko key, no wallet. Reads the hash back from Solana.
-git clone https://github.com/drizzy765/proofline.git && cd proofline
-pip install -e .
+git clone https://github.com/drizzy765/proofline.git && cd proofline && pip install -e .
 proofline verify examples/bundles/hand-built.json --cluster mainnet-beta
-# expected: V1..V5 [ok], then VERIFIED, plus the memo signature
-```
-
-```bash
-# 2. Regenerate the memo from the recorded CoinGecko responses.
+# expected: V1–V5 [ok], then VERIFIED
 proofline report --mint DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 --replay
-# expected: a bundle path and report_id; six receipted lines
+# expected: a bundle path and report_id
+proofline tamper examples/bundles/hand-built.json --out tampered.json; proofline verify tampered.json
+# expected: [fail] memo mismatch, then TAMPERED (exit 1)
 ```
 
+Hosted: https://proofline-gray-sigma.vercel.app · https://proofline-55q3.onrender.com
+
+**CLI-only vs hosted:** Anchoring is CLI-only (`proofline report --anchor`). The hosted app never spends SOL. Replay is public. Live CoinGecko fetch needs the organizer passcode (5/hour/IP).
+
+**Six lines:** Price (USD), Market cap, FDV, Best-pool liquidity, Top-holder concentration, Security flag. A missing field is rendered exactly `not available from CoinGecko` — never a dash, 0, estimate, or N/A.
+
+**Known limits:** 10 recorded mints in replay. Live runs need the passcode. Freshness exists only on the refreshed Bonk memo. `/batch` is the ten-mint table. No trading, no wallet.
+
+**Tests:** `pytest` — 298 passed (13 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
+
+Captured 13 Dec 2026, public mainnet RPC:
+
+```text
+[ok]   schema
+[ok]   bundle hash matches
+[ok]   receipt chain intact (5 receipts)
+[ok]   15/15 claims bound
+[ok]   on-chain memo matches (cluster=mainnet-beta, sig=pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR)
+[ok]  read-back (slot=478345387, commitment=finalized, block_time=6 Dec 2026, 22:11 UTC (6 days ago), endpoint=mainnet-beta (public))
+VERIFIED
 ```
-# 3. The hosted app. Replay needs no key. Click a number for its receipt; Change one digit.
-https://proofline-gray-sigma.vercel.app/r/hand-built
-https://proofline-55q3.onrender.com/            (FastAPI JSON API + HTML fallback)
+
+```text
+examples/bundles/01a26f97-4a89-708e-a620-cb7d9e1e7b57.json
+report_id 01a26f97-4a89-708e-a620-cb7d9e1e7b57
+```
+
+```text
+[ok]   schema
+[ok]   bundle hash matches
+[ok]   receipt chain intact (5 receipts)
+[ok]   15/15 claims bound
+[fail] memo mismatch
+TAMPERED
 ```
 
 | Surface | What judges can do | Link / command |
@@ -36,9 +62,13 @@ https://proofline-55q3.onrender.com/            (FastAPI JSON API + HTML fallbac
 | **60-second CLI check** | Verify an anchored bundle against Solana mainnet (no API key, no wallet) | `proofline verify examples/bundles/hand-built.json` |
 | **MCP server** | `generate_verified_memo`, `verify_bundle`, `get_receipt` | `proofline mcp` |
 
-**CLI-only vs hosted:** mainnet anchoring is CLI-only (`proofline report --anchor`), so visitors cannot spend SOL. The hosted app serves the recorded memos to anyone, and can run a live CoinGecko fetch only with the organizer passcode (5/hour/IP). Replay covers Bonk, dogwifhat and SLERF; unknown inputs get a helpful message, never a bare error.
+**Judging axes**
 
-**Tests:** `pytest` runs 259 offline tests (all passing); `ruff check .` and `mypy src` are clean. The number firewall, receipt binding, calculators, canonical hashing, and on-chain read-back all have dedicated tests.
+1. **Usefulness.** Paste a mint or ticker; get a six-line memo or a named BLOCK. Artifact: https://proofline-gray-sigma.vercel.app/r/hand-built
+2. **CoinGecko data at work.** Every figure is a bound CoinGecko receipt or a whitelisted calculator. Artifact: click any row; `data/field_catalog.yaml`
+3. **Execution.** Fresh clone, no key, no wallet: `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` prints `VERIFIED`. Artifact: captured output above; `pytest` 298 passed
+4. **Solana.** Bundle hash in a mainnet Memo; `/proof` reads it back this run. Artifact: Explorer `pzCgvz85…`; ten anchored mints
+5. **Design and demo.** Click-to-receipt, one-digit `TAMPERED`, `/blocks` pair. Artifact: `docs/video-shotlist.md`. Video URL stays `TBD after real run`
 
 Built for the CoinGecko x Superteam **Long Tail: AI Agents with CoinGecko Data** hackathon. Market and on-chain data powered by [CoinGecko API](https://www.coingecko.com/en/api).
 
@@ -70,7 +100,7 @@ proofline serve
 
 Open http://127.0.0.1:8000. Use **Replay recorded data** with mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Open `/r/hand-built` for the published Bonk memo. Click any number. Click **Change one digit**. Open `/proof`.
 
-Live mint generation on the web needs `PROOFLINE_JUDGE_PASSCODE` and is rate-limited (5/hour/IP). Organizers who need a live mint (not replay) should ask the owner for that passcode. Replay of the recorded memos (Bonk, dogwifhat, SLERF) stays public, needs no passcode and no CoinGecko key, and is rate-limited at 10/minute/IP. The web endpoint never overwrites an existing bundle. Mainnet anchoring stays on the CLI so visitors cannot burn SOL.
+Live mint generation on the web needs `PROOFLINE_JUDGE_PASSCODE` and is rate-limited (5/hour/IP). Organizers who need a live mint (not replay) should ask the owner for that passcode. Replay of the 10 recorded mints stays public, needs no passcode and no CoinGecko key, and is rate-limited at 10/minute/IP. The web endpoint never overwrites an existing bundle. Mainnet anchoring stays on the CLI so visitors cannot burn SOL.
 
 ### Path B: CLI verification (no CoinGecko key, no wallet)
 
@@ -82,7 +112,7 @@ pip install -e .
 proofline verify examples/bundles/hand-built.json
 ```
 
-Captured output (2026-12-11, public mainnet RPC):
+Captured output (13 Dec 2026, public mainnet RPC):
 
 ```text
 [ok]   schema
@@ -90,7 +120,7 @@ Captured output (2026-12-11, public mainnet RPC):
 [ok]   receipt chain intact (5 receipts)
 [ok]   15/15 claims bound
 [ok]   on-chain memo matches (cluster=mainnet-beta, sig=pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR)
-[ok]  read-back (slot=478345387, commitment=finalized, block_time=1796595062)
+[ok]  read-back (slot=478345387, commitment=finalized, block_time=6 Dec 2026, 22:11 UTC (6 days ago), endpoint=mainnet-beta (public))
 VERIFIED
 ```
 
@@ -120,19 +150,23 @@ Exit code 1.
 
 ## Mainnet-anchored memos
 
+Ten unique mints, plus one Bonk freshness re-read. Each row is a CLI-written bundle. Do not hand-edit them.
+
 | Token | Mint | Bundle | Explorer |
 |---|---|---|---|
 | Bonk | `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` | `examples/bundles/hand-built.json` | [tx](https://explorer.solana.com/tx/pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR) |
-| SLERF | `7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3` | `examples/bundles/01a2660d-6e70-7a22-9bb1-9c5ede23c4ac.json` | [tx](https://explorer.solana.com/tx/5A6b9f9fZB7dK8AN93VdiaZMfUDKZENwiGA4a8m1ia4jKBJyczo2q5VXXvxTCHKCpdz7hYaF1w85Pt8c6X3PiUrR) |
+| Bonk re-read | `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` | `examples/bundles/01a26f82-3781-78d5-bce3-bc7c13e4d913.json` | [tx](https://explorer.solana.com/tx/3nK41HwQn6SBZ3gHcZDf9iZenBkCEVZzN3WbBR3wt7LSsPHrkPcmCfaChJDCryRMPRyHfxW5SEbLCYYQEwaJ4vsN) |
 | dogwifhat | `EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm` | `examples/bundles/01a2660d-de1e-7fa3-b630-a26aecb2e507.json` | [tx](https://explorer.solana.com/tx/dVE6rjdrbv1KvGaCCmcr6X3PbtavxmpzKdBP5q2GSdA9gFqKAGLy78Q86kDchnmwERp1ZCmwhp8k3xv4Ge9yY5i) |
+| SLERF | `7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3` | `examples/bundles/01a2660d-6e70-7a22-9bb1-9c5ede23c4ac.json` | [tx](https://explorer.solana.com/tx/5A6b9f9fZB7dK8AN93VdiaZMfUDKZENwiGA4a8m1ia4jKBJyczo2q5VXXvxTCHKCpdz7hYaF1w85Pt8c6X3PiUrR) |
+| POPCAT | `7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr` | `examples/bundles/01a26f89-ef73-7960-83e2-8dea8590a705.json` | [tx](https://explorer.solana.com/tx/2k9hSSgV7mmywiZBUjHqkCvS4J6iVyPGRfhw8VkUzFsbF5XL8GmzmfXnjmMA7iDNvFQ4dhVRzq5XLa4tC7JBbzZv) |
+| MEW | `MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5` | `examples/bundles/01a26f8a-2454-7d52-a0f7-634c1d92a16e.json` | [tx](https://explorer.solana.com/tx/5xdYEAA2yViWeNH7beWbzh989aEw1xF12M4nCJ34NBZs7jEXatYDuCYh2DtsajSYgZTb4DXrP8rM74qpGWss43hH) |
+| PNUT | `2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump` | `examples/bundles/01a26f8a-5528-72d3-b364-48f02e2178a2.json` | [tx](https://explorer.solana.com/tx/ixQDXANuZnTPj4UXWE2YMuoEAywrcB6oAopYwynpnEQMutEWNXKRNzLEiTkKNZe3CPNPq6K9JUA1RryVz6jxKuR) |
+| BOME | `ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82` | `examples/bundles/01a26f8a-82b4-7cb8-8da9-043a2363db73.json` | [tx](https://explorer.solana.com/tx/5YXY8G69n6vH22ENEZJo9rG1U2Cxf3dg178ekiwmoCVjJbo25xPATH258TBPTchZGyn9uyTpYrrXxhaXHfsH5v6P) |
+| Fartcoin | `9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump` | `examples/bundles/01a26f8a-b454-7365-96c7-d24684ec29f8.json` | [tx](https://explorer.solana.com/tx/28tP2UstADBpoMmRGFGQPqwL9q2qpFtXMJNYJXzBVZdCv9PN4WN931eMWyLotqjKLKx8G8zDuFu9nvcg9zgYULCM) |
+| GIGA | `63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9` | `examples/bundles/01a26f8a-e55c-7b03-93cb-ec34defb4865.json` | [tx](https://explorer.solana.com/tx/3EyzqqaXdauuHcpEvRWNnCU3y1N5mhPUAnNAFWpknUc8fs3DyYpQEtEDDKFznmHdueqRCui2p9CoKLFakvVGZAjC) |
+| PONKE | `5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC` | `examples/bundles/01a26f8b-1654-7dc8-9b45-93be3bbd1d99.json` | [tx](https://explorer.solana.com/tx/5PiqGrkp5yAHdZgXYuHLTBamRx54cFE6mYzS3WWw4LacG4gJwtnksHzD3ZkpTL4sKD7ZFbsWbhBN5pX57rmFT6Rt) |
 
-```bash
-proofline verify examples/bundles/hand-built.json
-proofline verify examples/bundles/01a2660d-6e70-7a22-9bb1-9c5ede23c4ac.json
-proofline verify examples/bundles/01a2660d-de1e-7fa3-b630-a26aecb2e507.json
-```
-
-Each of those three printed `VERIFIED` against `mainnet-beta` on 2026-12-11.
+`proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` printed `VERIFIED` on 13 Dec 2026. The other ten bundles carry the same mainnet Memo shape. The original Bonk bundle is unchanged by the re-read.
 
 ---
 
@@ -158,19 +192,23 @@ On the recorded Bonk mint with model `openai/gpt-oss-120b`:
 - **Plain agent (no firewall):** `logs/demo/baseline.jsonl` — free-form memo with decimal figures that are not bound to claims.
 - **Proofline:** `logs/demo/proofline.jsonl` — fail-closed `blocked`, rule `FW-14`, after 3 attempts.
 
-Screenshots from the live judge UI (https://proofline-gray-sigma.vercel.app, 2026-12-13):
+Screenshots from the local Next.js judge UI on this branch (13 Dec 2026). Tamper is a live `POST /api/demo/tamper` on the recorded Bonk memo. Reduced-motion is `prefers-reduced-motion: reduce` on `/`.
 
-**Report and receipt** — click a figure to open its CoinGecko field path, unit, mint, and as-of time.
+- `/` — [1440](docs/media/landing-1440.png) · [375](docs/media/landing-375.png)
+- `/r/hand-built` — [1440](docs/media/report-1440.png) · [375](docs/media/report-375.png)
+- `/proof` — [1440](docs/media/proof-1440.png) · [375](docs/media/proof-375.png)
+- `/compare` — [1440](docs/media/compare-1440.png) · [375](docs/media/compare-375.png)
+- `/blocks` — [1440](docs/media/blocks-1440.png) · [375](docs/media/blocks-375.png)
+- Tampered — [1440](docs/media/tampered-1440.png)
+- Reduced motion — [1440](docs/media/reduced-motion-1440.png)
 
-![Report and receipt](docs/media/report-receipt.png)
+![Landing 1440](docs/media/landing-1440.png)
 
-**One-digit tamper vs mainnet** — Change one digit; V5 fails with memo mismatch. The stored bundle is unchanged.
+![Landing 375](docs/media/landing-375.png)
 
-![One-digit tamper vs mainnet](docs/media/tamper-mismatch.png)
+![Tampered memo](docs/media/tampered-1440.png)
 
-**Proof list and Explorer** — anchored memos with Explorer links and Check chain now.
-
-![Proof list and Explorer](docs/media/proof-explorer.png)
+![Blocks pair](docs/media/blocks-1440.png)
 
 ---
 
@@ -291,8 +329,8 @@ Live `report` needs `COINGECKO_API_KEY` and `COINGECKO_PLAN` in `.env`. `--ancho
 - Provenance, not oracle truth: the number matches the CoinGecko receipt and the on-chain hash.
 - Public bundles carry cited excerpts and the SHA-256 of the full response, not the raw body.
 - The Memo proves what was committed, not that the price is still current.
-- **Replay covers three recorded mints** (Bonk, dogwifhat, SLERF). Any other input gets a helpful message, not a memo, unless an organizer starts a live run with the passcode.
-- **Freshness is not performed on the public deployment.** The public bundles carry excerpts, so a refetch is a separate check that needs a key; the memo page says so inline.
+- **Replay covers 10 recorded mints.** Any other input gets a helpful message, not a memo, unless an organizer starts a live run with the passcode.
+- **Freshness exists only on the refreshed Bonk memo** (`01a26f82-3781-78d5-bce3-bc7c13e4d913`). The original Bonk bundle is unchanged. Other recorded memos were not re-read.
 - **Security flag:** CoinGecko returned the honeypot flag "unknown" for these tokens, so that line renders "not available from CoinGecko" rather than dressing an absence as a bound claim.
 - The hackathon Analyst key expires 31 Dec 2026. Anchored bundles stay verifiable with no key.
 

@@ -53,6 +53,14 @@ Usefulness (a real problem for a specific user; would someone use it next week),
 
 The user in the story pastes a Solana mint and gets a due-diligence memo, or a block that names the rule.
 
+### Submission bullets (paste into Earn)
+
+1. **Usefulness.** A KOL, analyst, or Discord mod pastes a Solana mint or ticker and gets one six-line memo, or a BLOCK that names the firewall rule. Artifact: https://proofline-gray-sigma.vercel.app/r/hand-built (10 recorded mints in replay).
+2. **CoinGecko data at work.** Every printed figure is a claim bound to a saved CoinGecko receipt (endpoint, JSON path, unit, mint, as-of) or to `fdv` / `top_n_share` / `liquidity_to_mcap`. A ticker shows its search receipt. Artifact: click any row on `/r/hand-built`; catalog in `data/field_catalog.yaml`.
+3. **Execution.** A fresh clone with no CoinGecko key and no wallet runs `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` and prints `VERIFIED`. Artifact: captured output in the README; `pytest` — 298 passed.
+4. **Solana.** Each bundle hash is a Memo on mainnet-beta (`proofline:v1:<hash>`). `/proof` **Check chain now** reads that memo back this run; one edited digit is `TAMPERED`. Artifact: Explorer tx `pzCgvz85…` on Bonk; ten unique anchored mints.
+5. **Design and demo.** Click-to-receipt, copy-citation, one-digit tamper, `/compare` (neutral diffs), `/blocks` (plain LLM vs FW-14). Artifact: `docs/video-shotlist.md` (owner records after ten consecutive `VERIFIED` chain checks). Video URL stays `TBD after real run`.
+
 Demo video outline (max 3:00; **finished 11 Dec**; every number on screen comes from a logged real run):
 
 1. 0:00–0:25 The job in one sentence: paste a Solana mint, get a memo whose numbers have receipts. Show one baseline sentence that states a number the receipt does not contain.

@@ -1,7 +1,7 @@
 <section class="receipt-panel">
   <p class="meta-line">This check is not VERIFIED. Freshness is a separate refetch. Public bundles carry excerpts, so each cited claim stays not_checked and CoinGecko is not called.</p>
   {% if created_at %}
-  <p class="hash-line"><span class="k">Recorded</span> <span class="v mono">{{ created_at }}</span></p>
+  <p class="hash-line"><span class="k">Recorded</span> <span class="v mono"><time datetime="{{ created_at }}">{% if created_at_text %}{{ created_at_text }}{% else %}{{ created_at }}{% endif %}</time></span></p>
   {% endif %}
   {% if freshness %}
   <ol class="steps">

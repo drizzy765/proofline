@@ -7,6 +7,23 @@ import { useState, type FormEvent } from "react";
 import { apiPost } from "@/lib/api";
 import type { AmbiguousPayload, CreateResult, RecordedMemo } from "@/lib/types";
 
+function uniqueByMint(recorded: RecordedMemo[]): RecordedMemo[] {
+  const seen = new Set<string>();
+  const unique: RecordedMemo[] = [];
+  for (const memo of recorded) {
+    if (seen.has(memo.mint)) {
+      continue;
+    }
+    seen.add(memo.mint);
+    unique.push(memo);
+  }
+  return unique;
+}
+
+function uniqueMintCount(recorded: RecordedMemo[]): number {
+  return uniqueByMint(recorded).length;
+}
+
 export function MemoForm({
   recordedMint,
   recorded,
@@ -46,7 +63,11 @@ export function MemoForm({
         return;
       }
       if (body.kind === "memo" || body.kind === "blocked") {
-        router.push(`/r/${body.report_id}`);
+        const via =
+          body.kind === "memo" && "via" in body && typeof body.via === "string" && body.via
+            ? `?via=${encodeURIComponent(body.via)}`
+            : "";
+        router.push(`/r/${body.report_id}${via}`);
         return;
       }
       setError("The API returned an unexpected response.");
@@ -81,6 +102,7 @@ export function MemoForm({
           placeholder={recordedMint}
           autoComplete="off"
           spellCheck={false}
+          required
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "form-error" : empty ? "form-hint" : undefined}
         />
@@ -93,7 +115,7 @@ export function MemoForm({
           </p>
         ) : empty ? (
           <p className="field-hint" id="form-hint">
-            Nothing to bind yet.
+            Paste a mint, or pick a recorded memo below.
           </p>
         ) : null}
       </div>
@@ -141,7 +163,7 @@ export function MemoForm({
         className="btn btn-primary"
         type="submit"
         style={{ width: "100%" }}
-        disabled={empty || busy}
+        disabled={busy}
         aria-busy={busy}
       >
         Write memo
@@ -149,14 +171,38 @@ export function MemoForm({
 
       {recorded.length > 0 ? (
         <div className="recorded">
-          <span className="rlabel">Recorded:</span>
-          {recorded.map((memo) => (
-            <Link key={memo.report_id} className="chip" href={`/r/${memo.report_id}`}>
-              {memo.name}
-            </Link>
-          ))}
+          <span className="rlabel">{uniqueMintCount(recorded)} recorded memos</span>
+          {uniqueByMint(recorded)
+            .slice(0, 3)
+            .map((memo) => (
+              <Link key={memo.report_id} className="chip" href={`/r/${memo.report_id}`}>
+                {memo.name}
+              </Link>
+            ))}
+          <details className="see-all">
+            <summary>see all</summary>
+            <div className="chip-list">
+              {recorded.map((memo) => (
+                <Link key={memo.report_id} className="chip" href={`/r/${memo.report_id}`}>
+                  {memo.name}
+                </Link>
+              ))}
+            </div>
+          </details>
+          <p className="hint" style={{ margin: "12px 0 0" }}>
+            <Link href="/batch">Ten recorded memos in one table</Link>
+          </p>
         </div>
       ) : null}
+
+      <ol className="how">
+        <li>Paste a mint, or pick a recorded memo.</li>
+        <li>
+          Each of the six lines is bound to a CoinGecko field, or it reads not available
+          from CoinGecko.
+        </li>
+        <li>The bundle hash is read back from a Solana Memo before VERIFIED.</li>
+      </ol>
 
       {candidates.length > 0 ? (
         <div className="field" style={{ marginTop: "16px" }}>

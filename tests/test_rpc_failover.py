@@ -5,7 +5,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from proofline.solana.rpc import HttpxRpc, RpcError, safe_endpoint
+from proofline.solana.rpc import HttpxRpc, RpcError, rpc_urls, safe_endpoint
 
 
 def _client(handler) -> httpx.Client:
@@ -59,7 +59,7 @@ def test_total_failure_message_is_surface_safe() -> None:
 
 
 def test_safe_endpoint_never_embeds_a_key() -> None:
-    assert safe_endpoint("https://mainnet.helius-rpc.com/?api-key=secret") == "configured rpc"
+    assert safe_endpoint("https://mainnet.helius-rpc.com/?api-key=secret") == "helius"
     assert "secret" not in safe_endpoint("https://mainnet.helius-rpc.com/?api-key=secret")
 
 
@@ -85,7 +85,7 @@ def test_get_transaction_retries_absent_then_fails_over() -> None:
     rpc = _rpc("https://api.mainnet-beta.solana.com", handler)
     assert rpc.call("getTransaction", ["sig", {}]) == {"slot": 1}
     assert rpc.last_endpoint == "https://solana.publicnode.com"
-    assert calls.count("https://api.mainnet-beta.solana.com") == 2
+    assert calls.count("https://api.mainnet-beta.solana.com") == 3
 
 
 def test_get_transaction_transport_failure_fails_over() -> None:
@@ -105,3 +105,56 @@ def test_get_transaction_all_absent_returns_none() -> None:
 
     rpc = _rpc("https://api.devnet.solana.com", handler)
     assert rpc.call("getTransaction", ["sig", {}]) is None
+
+
+def test_mainnet_has_four_public_endpoints() -> None:
+    urls = rpc_urls("https://api.mainnet-beta.solana.com")
+    assert len(urls) >= 4
+    assert "https://rpc.ankr.com/solana" in urls
+
+
+def test_helius_key_is_prepended_and_redacted(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HELIUS_API_KEY", "test-helius-not-a-real-key")
+    urls = rpc_urls("https://api.mainnet-beta.solana.com")
+    assert urls[0].startswith("https://mainnet.helius-rpc.com/")
+    assert safe_endpoint(urls[0]) == "helius"
+    assert "test-helius-not-a-real-key" not in safe_endpoint(urls[0])
+
+
+def test_missing_memo_body_is_retryable() -> None:
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return httpx.Response(
+                200,
+                json={"jsonrpc": "2.0", "id": 1, "result": {"slot": 1, "meta": {}}},
+            )
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": {"slot": 9}})
+
+    rpc = _rpc("https://api.devnet.solana.com", handler)
+
+    def retry_if(result: object) -> bool:
+        return not (isinstance(result, dict) and result.get("slot") == 9)
+
+    assert rpc.call("getTransaction", ["sig", {}], retry_if=retry_if) == {"slot": 9}
+    assert calls["n"] == 3
+
+
+def test_exhausted_ladder_sleeps_the_three_second_backoff() -> None:
+    waits: list[float] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": None})
+
+    rpc = HttpxRpc(
+        "https://api.mainnet-beta.solana.com",
+        client=_client(handler),
+        attempts=3,
+        backoff_s=(0.4, 1.2, 3.0),
+        sleeper=waits.append,
+    )
+    assert rpc.call("getTransaction", ["sig", {}]) is None
+    assert 3.0 in waits
+    assert sum(waits) > 3.0

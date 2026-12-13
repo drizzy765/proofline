@@ -7,6 +7,7 @@
   <link rel="icon" href="/static/proofline-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/proofline.css">
   <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/menu.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -16,12 +17,14 @@
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
         <span class="wordmark">Proofline</span>
       </a>
-      <nav class="nav" aria-label="Primary">
+      <nav id="primary-nav" class="nav" aria-label="Primary">
         <a href="/">Memo</a>
         <a href="/proof" aria-current="page">Proof</a>
         <a href="/compare">Compare</a>
         <a href="/blocks">Blocks</a>
+        <a href="https://github.com/drizzy765/proofline" rel="noreferrer">GitHub</a>
       </nav>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="primary-nav">Menu</button>
     </div>
   </header>
 
@@ -53,7 +56,7 @@
         <p class="hash-line"><span class="k">Signature</span> <span class="v mono">{{ row.signature }}</span></p>
         <p class="hash-line"><span class="k">Cluster</span> <span class="v mono">{{ row.cluster }}</span>{% if row.slot is not none %} <span class="k">Slot</span> <span class="v mono">{{ row.slot }}</span>{% endif %}</p>
         {% if row.block_time_text %}
-        <p class="hash-line"><span class="k">Block time</span> <span class="v mono">{{ row.block_time_text }}</span></p>
+        <p class="hash-line"><span class="k">Block time</span> <span class="v mono">{% if row.block_time_iso %}<time datetime="{{ row.block_time_iso }}">{{ row.block_time_text }}</time>{% else %}{{ row.block_time_text }}{% endif %}</span></p>
         {% endif %}
         <div class="memo-tools">
           <a class="btn btn-secondary btn-sm" href="{{ row.explorer_url }}" target="_blank" rel="noreferrer">View the memo transaction</a>

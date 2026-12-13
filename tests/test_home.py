@@ -22,7 +22,23 @@ def test_home_shows_replay_and_attribution(tmp_path) -> None:
     assert ATTRIBUTION_TEXT in response.text
     assert "Write memo" in response.text
     assert 'href="/r/hand-built"' in response.text
-    assert "Recorded:" in response.text
+    assert "10 recorded memos" in response.text
+    assert "see all" in response.text
+    assert "POPCAT" in response.text
+    assert "Paste a mint, or pick a recorded memo below." in response.text
+    assert "Nothing to bind yet." not in response.text
+    assert 'id="passcode-field" hidden' in response.text
+    assert "Paste a mint, or pick a recorded memo." in response.text
+    assert 'href="/batch"' in response.text
+    assert "Ten recorded memos in one table" in response.text
+
+
+def test_home_recorded_stamp_is_absolute_utc() -> None:
+    response = TestClient(create_app(_BUNDLES)).get("/")
+    assert response.status_code == 200
+    assert "5 Dec 2026, 13:24 UTC" in response.text
+    assert 'datetime="2026-12-05T13:24:50Z"' in response.text
+    assert "Recorded 2026-12-05T" not in response.text
 
 
 def test_replay_recorded_mint_redirects(tmp_path) -> None:
@@ -50,7 +66,7 @@ def test_replay_ticker_resolves_case_insensitively() -> None:
             follow_redirects=False,
         )
         assert response.status_code == 303
-        assert response.headers["location"] == "/r/hand-built"
+        assert response.headers["location"] == f"/r/hand-built?via={query}"
 
 
 def test_replay_dogwifhat_mint_resolves() -> None:
@@ -74,6 +90,8 @@ def test_replay_unknown_mint_shows_help() -> None:
     assert "Bonk" in response.text
     assert "dogwifhat" in response.text
     assert "SLERF" in response.text
+    assert "POPCAT" in response.text
+    assert "Bonk re-read" in response.text
 
 
 def test_replay_rate_limit_is_429_with_retry_after() -> None:
@@ -139,9 +157,29 @@ def test_blocks_shows_the_artifact_verbatim() -> None:
     assert api["baseline"]["text"] != ""
     page = client.get("/blocks").text
     assert '<mark class="unbound"' in page
+    assert "10 Dec 2026, 22:36 UTC" in page
+    assert "Recorded 2026-12-10T" not in page
     assert "no receipt field, no unit, no as-of time" in page
     assert "raw log entry" in page
+    assert "raw model output, markdown unrendered" in page
+    assert '<mark class="unbound">2022</mark>' not in page
+    assert '<mark class="unbound">2026</mark>' not in page
     assert "logs/demo/baseline.jsonl" in page
+
+
+def test_highlight_skips_years_and_decimal_counts() -> None:
+    from proofline.api.demo_artifacts import highlight_numbers
+
+    html = highlight_numbers(
+        "Prepared 10 December 2026. Launched in 2022 with 5 decimals. Price $0.0000016348."
+    )
+    assert "2022" in html
+    assert "2026" in html
+    assert '<mark class="unbound">2022</mark>' not in html
+    assert '<mark class="unbound">2026</mark>' not in html
+    assert '<mark class="unbound">5</mark>' not in html
+    assert "$0.0000016348" in html
+    assert "unbound" in html
 
 
 def test_blocked_page_shows_rule(tmp_path) -> None:

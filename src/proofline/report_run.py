@@ -32,6 +32,15 @@ from proofline.firewall.engine import check
 from proofline.ledger.models import Receipt, Subject
 from proofline.ledger.store import Ledger
 from proofline.paths import BUNDLES_DIR, PROTECTED_BUNDLE, RECORDED_DIR, ROOT
+from proofline.refresh import (
+    attach_freshness,
+    freshness_record,
+    iso_now,
+    load_bundle,
+    mint_from_bundle,
+    source_bytes_unchanged,
+    verify_source_hash,
+)
 from proofline.solana.anchor import MAINNET_RPC, Cluster, SentAnchor, anchor, wait_for_memo
 from proofline.solana.keys import KeyLoadError, load_keypair
 from proofline.solana.rpc import HttpxRpc
@@ -324,9 +333,7 @@ def _write_bundle(
     return path
 
 
-def _write_blocked(
-    blocked: Blocked, *, report_id: str, out: Path | None, dest: Path
-) -> Path:
+def _write_blocked(blocked: Blocked, *, report_id: str, out: Path | None, dest: Path) -> Path:
     path = out if out is not None else dest / f"{report_id}.blocked.json"
     if path.name == PROTECTED_BUNDLE:
         raise ReportError("refusing to overwrite the judge bundle")
@@ -335,6 +342,92 @@ def _write_blocked(
     payload["report_id"] = report_id
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path
+
+
+def run_refresh(
+    source_path: Path,
+    *,
+    out: Path | None,
+    do_anchor: bool,
+    cluster: Cluster = "mainnet-beta",
+    transport: Transport | None = None,
+    settings: Settings | None = None,
+    now: datetime | None = None,
+    bundles_dir: Path | None = None,
+) -> ReportOutcome:
+    """Refetch the five receipts into a new bundle. The source file is not written."""
+    dest = bundles_dir if bundles_dir is not None else BUNDLES_DIR
+    before = source_path.read_bytes()
+    try:
+        source = load_bundle(source_path)
+        verify_source_hash(source)
+        mint = mint_from_bundle(source)
+    except ValueError as exc:
+        raise ReportError(str(exc)) from exc
+    report_id = new_id()
+    run_id = report_id
+    catalog = load_catalog()
+    tolerances = load_tolerances()
+    clock = now if now is not None else datetime.now(UTC)
+    stamp = iso_now(clock)
+    with tempfile.TemporaryDirectory() as tmp:
+        ledger = Ledger(Path(tmp) / "refresh.sqlite")
+        try:
+            memo, clock = _live_memo(
+                mint,
+                ledger=ledger,
+                catalog=catalog,
+                run_id=run_id,
+                report_id=report_id,
+                transport=transport,
+                settings=settings,
+                now=clock,
+            )
+        except ReportError:
+            source_bytes_unchanged(source_path, before)
+            raise ReportError("CoinGecko call failed") from None
+        rendered = display(memo)
+        result = check(memo, ledger, catalog, tolerances, clock, rendered=rendered)
+        if not result.ok:
+            first = result.violations[0]
+            blocked = Blocked(
+                rule=first.rule,
+                claim_id=first.claim_id,
+                detail=first.detail,
+                claim_value=_claim_value(memo, first.claim_id),
+                receipt_value=first.detail,
+            )
+            source_bytes_unchanged(source_path, before)
+            path = _write_blocked(blocked, report_id=report_id, out=out, dest=dest)
+            return ReportOutcome(
+                kind="blocked",
+                path=path,
+                report_id=report_id,
+                memo=None,
+                blocked=blocked,
+            )
+        receipts = ledger.list_run(run_id)
+        document = bundle_document(
+            memo,
+            receipts,
+            catalog_bytes=file_bytes(_CATALOG),
+            tolerances_bytes=file_bytes(_TOLERANCES),
+            git_commit=_git_commit(),
+        )
+        record = freshness_record(source, memo, refreshed_at=stamp)
+        document = attach_freshness(document, record)
+        if do_anchor:
+            document = _anchor_document(document, cluster=cluster)
+        source_bytes_unchanged(source_path, before)
+        path = _write_bundle(document, report_id=report_id, out=out, dest=dest)
+        source_bytes_unchanged(source_path, before)
+        return ReportOutcome(
+            kind="memo",
+            path=path,
+            report_id=report_id,
+            memo=memo,
+            blocked=None,
+        )
 
 
 def _claim_value(memo: Memo, claim_id: str | None) -> str | None:

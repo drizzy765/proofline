@@ -9,6 +9,7 @@ export type RecordedMemo = {
 export type Meta = {
   recorded_id: string;
   recorded_mint: string;
+  recorded_count: number;
   recorded: RecordedMemo[];
   sentence: string;
   attribution_text: string;
@@ -48,6 +49,17 @@ export type ReportView = {
   lines: LineView[];
 };
 
+export type TickerReceipt = {
+  title: string;
+  query: string;
+  candidate_count: number;
+  chosen_id: string | null;
+  as_of: string;
+  as_of_text: string;
+  endpoint_key: string;
+  field_path: string;
+};
+
 export type MemoPayload = {
   kind: "memo";
   sentence: string;
@@ -59,6 +71,10 @@ export type MemoPayload = {
   explorer_url: string | null;
   bundle_hash: string | null;
   recorded_age: string;
+  recorded_at_text: string;
+  freshness_disclosure?: string | null;
+  source_report_id?: string | null;
+  ticker_receipt?: TickerReceipt | null;
   name: string | null;
   symbol: string | null;
   derived: { text: string; fn: string; fn_version: string }[];
@@ -88,6 +104,7 @@ export type CreatedPayload = {
   kind: "memo" | "blocked";
   report_id: string;
   share_path: string;
+  via?: string | null;
 };
 export type AmbiguousPayload = {
   kind: "ambiguous";
@@ -96,11 +113,12 @@ export type AmbiguousPayload = {
 
 export type ReportGet = MemoPayload | BlockedPayload | MissingPayload | ErrorPayload;
 
-export type ReceiptPayload = { kind: "receipt"; line: LineView };
+export type ReceiptPayload = { kind: "receipt"; line: LineView; citation?: string };
 
 export type FreshnessPayload = {
   kind: "freshness";
   created_at: string | null;
+  created_at_text?: string;
   claims: { id: string; status: string }[];
   note: string;
 };
@@ -134,18 +152,25 @@ export type ProofRow = {
   slot: number | null;
   block_time: number | null;
   block_time_text: string | null;
+  block_time_iso: string | null;
   explorer_url: string;
   verify_command: string;
 };
 
 export type BlocksPayload = {
-  baseline: { model: string | null; started_at: string | null; text: string };
+  baseline: {
+    model: string | null;
+    started_at: string | null;
+    started_at_text?: string;
+    text: string;
+  };
   blocked: {
     rule: string | null;
     attempts: number | null;
     model: string | null;
     outcome: string | null;
     started_at: string | null;
+    started_at_text?: string;
   };
   raw: { baseline: string; blocked: string };
   links: { baseline: string; blocked: string };
@@ -155,6 +180,28 @@ export type ComparePayload = {
   kind: "compare";
   a: MemoPayload;
   b: MemoPayload;
+};
+
+export type BatchRow = {
+  kind: "memo" | "unknown";
+  query: string;
+  token: string;
+  report_id: string | null;
+  mint: string | null;
+  share_path: string | null;
+  message: string | null;
+  price: string;
+  mcap: string;
+  liq_mcap: string;
+  top10: string;
+  verdict: string;
+  age: string;
+  age_relative: string | null;
+};
+
+export type BatchPayload = {
+  kind: "batch";
+  rows: BatchRow[];
 };
 
 export type RateLimitedPayload = {

@@ -124,7 +124,11 @@ class ChatTransport:
 
 def recorded_mint(recorded_dir: Path) -> str:
     """Return the mint from the single ``*-search.json`` file in ``recorded_dir``."""
-    matches = sorted(path for path in recorded_dir.glob("*-search.json") if path.is_file())
+    matches = sorted(
+        path
+        for path in recorded_dir.glob("*-search.json")
+        if path.is_file() and not path.name.startswith("ticker-")
+    )
     if len(matches) != 1:
         raise DemoPairError("recorded search file is missing")
     suffix = "-search.json"

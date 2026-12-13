@@ -16,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 from proofline.api.demo_artifacts import highlight_numbers, load_artifacts
 from proofline.api.json_api import (
+    batch_json_payload,
     compare_payload,
     created_payload,
     error_payload,
@@ -27,7 +28,15 @@ from proofline.api.json_api import (
     wants_json,
 )
 from proofline.api.rate_limit import IpRateLimit
-from proofline.api.recorded import RECORDED_MEMOS, display_title, name_symbol, resolve_recorded
+from proofline.api.recorded import (
+    RECORDED_MEMOS,
+    display_title,
+    name_symbol,
+    replay_help,
+    resolve_recorded,
+    unique_mint_count,
+    unique_mints,
+)
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -42,12 +51,20 @@ from proofline.api.report_page import (
     citation_text,
     derived_reads,
     find_bundle_path,
+    freshness_fields,
     is_anchored,
     load_blocked,
     load_report,
+    recorded_at_text,
     verify_command,
 )
 from proofline.api.session import client_key
+from proofline.api.ticker_receipt import (
+    is_ticker_query,
+    receipt_for_report,
+    search_candidates,
+    ticker_receipt,
+)
 from proofline.coingecko.catalog import load_catalog
 from proofline.report_run import ReportError, run_report
 from proofline.verifier.verify import verify as verify_bundle
@@ -79,8 +96,14 @@ def register_report_routes(
         return meta_payload(tamper_enabled=tamper_enabled)
 
     @app.get("/api/reports/{report_id}", response_model=None)
-    def report_json(report_id: str) -> JSONResponse:
-        return report_json_response(report_id, bundles_dir, catalog, tamper_enabled=tamper_enabled)
+    def report_json(report_id: str, via: str = "") -> JSONResponse:
+        return report_json_response(
+            report_id,
+            bundles_dir,
+            catalog,
+            tamper_enabled=tamper_enabled,
+            via=via,
+        )
 
     @app.get("/api/reports/{report_id}/lines/{line_id}", response_model=None)
     def line_receipt_json(report_id: str, line_id: str) -> JSONResponse:
@@ -89,6 +112,10 @@ def register_report_routes(
     @app.get("/api/compare", response_model=None)
     def compare(a: str = "", b: str = "") -> JSONResponse:
         return compare_payload(a, b, bundles_dir, catalog, tamper_enabled=tamper_enabled)
+
+    @app.get("/api/batch")
+    def batch_json(q: str = "") -> JSONResponse:
+        return JSONResponse(batch_json_payload(q, bundles_dir, catalog))
 
     @app.get("/api/blocks", response_model=None)
     def blocks_json() -> JSONResponse:
@@ -125,7 +152,7 @@ def register_report_routes(
         return templates.TemplateResponse(request, "home.html", context)
 
     @app.get("/r/{report_id}", response_class=HTMLResponse)
-    def report_page(request: Request, report_id: str) -> HTMLResponse:
+    def report_page(request: Request, report_id: str, via: str = "") -> HTMLResponse:
         try:
             report = load_report(report_id, bundles_dir, catalog)
         except ReportNotFound:
@@ -173,6 +200,9 @@ def register_report_routes(
                 "signature": anchor_signature(document),
                 "explorer_url": anchor_explorer_url(document),
                 "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+                "recorded_at_text": recorded_at_text(report.created_at),
+                "freshness_disclosure": freshness_fields(document)[0],
+                "source_report_id": freshness_fields(document)[1],
                 "name": named[0] if named is not None else None,
                 "symbol": named[1] if named is not None else None,
                 "title": display_title(named[0], named[1]) if named is not None else None,
@@ -180,6 +210,7 @@ def register_report_routes(
                 "derived": derived_reads(report),
                 "share_path": f"/r/{report.report_id}",
                 "verify_command": verify_command(path.name, cluster),
+                "ticker_receipt": receipt_for_report(report_id, via),
             },
         )
 
@@ -192,7 +223,8 @@ def register_report_routes(
             return HTMLResponse("receipt not found", status_code=404)
         except ReportPageError:
             return HTMLResponse("report cannot be shown", status_code=422)
-        citation = citation_text(line)
+        named = name_symbol(report.subject_id) if report.subject_id is not None else None
+        citation = citation_text(line, name=named[0] if named is not None else None)
         try:
             path = find_bundle_path(report_id, bundles_dir)
             document = json.loads(path.read_text(encoding="utf-8"))
@@ -202,6 +234,7 @@ def register_report_routes(
             bundle_hash = document.get("bundle_hash")
             citation = citation_text(
                 line,
+                name=named[0] if named is not None else None,
                 bundle_hash=bundle_hash if isinstance(bundle_hash, str) else None,
                 signature=anchor_signature(document),
             )
@@ -209,6 +242,20 @@ def register_report_routes(
             request,
             "receipt.html",
             {"line": line, "citation": citation},
+        )
+
+    @app.get("/batch", response_class=HTMLResponse)
+    def batch_page(request: Request, q: str = "") -> HTMLResponse:
+        payload = batch_json_payload(q, bundles_dir, catalog)
+        return templates.TemplateResponse(
+            request,
+            "batch.html",
+            {
+                "q": q,
+                "rows": payload["rows"],
+                "attribution_text": ATTRIBUTION_TEXT,
+                "attribution_url": ATTRIBUTION_URL,
+            },
         )
 
     @app.get("/compare", response_class=HTMLResponse)
@@ -283,6 +330,7 @@ def register_report_routes(
             {
                 "freshness": result.freshness,
                 "created_at": created,
+                "created_at_text": recorded_at_text(created) if created else "",
             },
         )
 
@@ -335,14 +383,33 @@ def register_report_routes(
                 )
             recorded = resolve_recorded(query)
             if recorded is None:
+                candidates = search_candidates(query)
+                if candidates is not None and len(candidates) > 1:
+                    if json_out:
+                        return JSONResponse(
+                            {
+                                "kind": "ambiguous",
+                                "candidates": [
+                                    {"name": row.name, "symbol": row.symbol} for row in candidates
+                                ],
+                            },
+                            status_code=409,
+                        )
+                    return templates.TemplateResponse(
+                        request,
+                        "ambiguous.html",
+                        {
+                            "candidates": candidates,
+                            "attribution_text": ATTRIBUTION_TEXT,
+                            "attribution_url": ATTRIBUTION_URL,
+                        },
+                        status_code=409,
+                    )
                 if json_out:
                     return JSONResponse(
                         {
                             "kind": "error",
-                            "error": (
-                                "Replay has Bonk, dogwifhat and SLERF. Paste one of "
-                                "those, or start a live run."
-                            ),
+                            "error": replay_help(),
                             "recorded": [
                                 {
                                     "name": memo["name"],
@@ -357,17 +424,24 @@ def register_report_routes(
                 return _home_error(
                     request,
                     templates,
-                    "Replay has Bonk, dogwifhat and SLERF. Paste one of those, or start a live run.",
+                    replay_help(),
                 )
+            via = query.strip() if is_ticker_query(query) else ""
+            share = f"/r/{recorded['report_id']}"
+            if via:
+                share = f"{share}?via={via}"
+            receipt = ticker_receipt(via, chosen_id=recorded["coingecko_id"]) if via else None
             if json_out:
                 return JSONResponse(
                     {
                         "kind": "memo",
                         "report_id": recorded["report_id"],
-                        "share_path": f"/r/{recorded['report_id']}",
+                        "share_path": share,
+                        "via": via or None,
+                        "ticker_receipt": receipt,
                     }
                 )
-            return RedirectResponse(url=f"/r/{recorded['report_id']}", status_code=303)
+            return RedirectResponse(url=share, status_code=303)
         try:
             outcome = run_report(
                 query,
@@ -418,6 +492,8 @@ def _base_home(error: str | None) -> dict[str, object]:
         "sentence": VERIFIED_SENTENCE,
         "error": error,
         "recorded": RECORDED_MEMOS,
+        "recorded_preview": unique_mints()[:3],
+        "recorded_count": unique_mint_count(),
         "preview": None,
     }
 
@@ -444,6 +520,9 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
         "signature": anchor_signature(document),
         "explorer_url": anchor_explorer_url(document),
         "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+        "recorded_at_text": recorded_at_text(report.created_at),
+        "freshness_disclosure": freshness_fields(document)[0],
+        "source_report_id": freshness_fields(document)[1],
         "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
         "derived": derived_reads(report),
         "share_path": f"/r/{report.report_id}",

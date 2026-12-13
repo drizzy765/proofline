@@ -452,7 +452,12 @@ def _anchor_step(
 def _stale_or_unverified(
     signature: str, *, absent: bool
 ) -> tuple[Status, StepState, str, Readback | None]:
-    """The failure path: a cached read becomes UNVERIFIED_STALE, never VERIFIED."""
+    """The failure path: a cached read becomes UNVERIFIED_STALE, never VERIFIED.
+
+    ``absent`` is the reason this attempt failed. The client-facing sentence
+    no longer says ``Retrying``; the ladder has already run.
+    """
+    _ = absent
     cached = recall(signature)
     if cached is not None:
         message = messages.stale_sentence(cached.read_at)
@@ -469,7 +474,7 @@ def _stale_or_unverified(
             read_at=cached.read_at,
         )
         return "UNVERIFIED_STALE", "fail", message, metadata
-    message = messages.ABSENT_RETRY if absent else messages.COULD_NOT_REACH
+    message = messages.COULD_NOT_REACH
     return "UNVERIFIED", "fail", message, None
 
 

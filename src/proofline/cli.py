@@ -189,6 +189,47 @@ def report(
 
 
 @app.command()
+def refresh(
+    bundle: Annotated[str, typer.Argument()],
+    out: Annotated[str | None, typer.Option("--out")] = None,
+    do_anchor: Annotated[bool, typer.Option("--anchor")] = False,
+    cluster: Annotated[str, typer.Option("--cluster")] = "mainnet-beta",
+) -> None:
+    """Refetch CoinGecko receipts into a new bundle. The source file is not written."""
+    if cluster not in _CLUSTERS:
+        typer.echo("usage")
+        raise typer.Exit(code=2)
+    source = fs_path(bundle)
+    if not source.is_file():
+        typer.echo("bundle file is not JSON")
+        raise typer.Exit(code=2)
+    from proofline.report_run import ReportError, run_refresh
+
+    out_path = fs_path(out) if out is not None else None
+    try:
+        outcome = run_refresh(
+            source,
+            out=out_path,
+            do_anchor=do_anchor,
+            cluster=cluster,  # type: ignore[arg-type]
+        )
+    except ReportError as exc:
+        typer.echo(str(exc))
+        raise typer.Exit(code=2) from None
+    if outcome.kind == "memo" and outcome.path is not None:
+        typer.echo(posix_display(outcome.path))
+        typer.echo(f"report_id {outcome.report_id}")
+        return
+    if outcome.kind == "blocked" and outcome.blocked is not None:
+        typer.echo(f"BLOCKED {outcome.blocked.rule}")
+        if outcome.path is not None:
+            typer.echo(posix_display(outcome.path))
+        raise typer.Exit(code=1)
+    typer.echo("refresh failed")
+    raise typer.Exit(code=2)
+
+
+@app.command()
 def bench() -> None:
     """Write raw logs under bench/runs/. Does not read the CoinGecko key."""
     from proofline.bench.metrics import from_run_dir

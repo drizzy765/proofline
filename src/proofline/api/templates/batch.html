@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batch memos</title>
+  <link rel="icon" href="/static/proofline-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/proofline.css">
+  <script src="/static/menu.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="page">
+      <a class="brand" href="/" aria-label="Proofline home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+        <span class="wordmark">Proofline</span>
+      </a>
+      <nav id="primary-nav" class="nav" aria-label="Primary">
+        <a href="/">Memo</a>
+        <a href="/proof">Proof</a>
+        <a href="/compare">Compare</a>
+        <a href="/blocks">Blocks</a>
+        <a href="https://github.com/drizzy765/proofline" rel="noreferrer">GitHub</a>
+      </nav>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page">
+      <section class="hero" style="padding-bottom:20px">
+        <h1>Ten recorded memos</h1>
+        <p class="lede">Paste up to ten mints or tickers. Each cell is bound to a saved CoinGecko receipt or reads not available from CoinGecko. This page does not call CoinGecko and it does not send a Solana transaction.</p>
+      </section>
+
+      <form class="receipt" method="get" action="/batch" style="padding:24px 26px;margin-bottom:26px">
+        <div class="field">
+          <label for="q">Mints or tickers</label>
+          <textarea class="input" id="q" name="q" rows="4" placeholder="DezXAZ8z7… or bonk, one per line">{{ q }}</textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Show table</button>
+      </form>
+
+      <section class="receipt" style="padding:24px 26px">
+        <div class="batch-wrap">
+          <table class="diff-table batch-table">
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Price</th>
+                <th>Market cap</th>
+                <th>liq/mcap</th>
+                <th>Top-10 share</th>
+                <th>Verdict</th>
+                <th>Age</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}
+              <tr>
+                <td class="label">
+                  {% if row.share_path %}
+                  <a href="{{ row.share_path }}">{{ row.token }}</a>
+                  {% else %}
+                  {{ row.token }}
+                  {% endif %}
+                  {% if row.message %}<p class="hint" style="margin:6px 0 0">{{ row.message }}</p>{% endif %}
+                </td>
+                <td class="figure{% if row.price == 'not available from CoinGecko' %} unbound{% endif %}">{{ row.price }}</td>
+                <td class="figure{% if row.mcap == 'not available from CoinGecko' %} unbound{% endif %}">{{ row.mcap }}</td>
+                <td class="figure{% if row.liq_mcap == 'not available from CoinGecko' %} unbound{% endif %}">{{ row.liq_mcap }}</td>
+                <td class="figure{% if row.top10 == 'not available from CoinGecko' %} unbound{% endif %}">{{ row.top10 }}</td>
+                <td class="figure">{{ row.verdict }}</td>
+                <td class="figure">{{ row.age }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">{{ rows|length }} of 10. Each token opens its memo.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="page">
+      <p class="verdict-copy"><b>VERIFIED</b> means the cited CoinGecko fields, the receipt chain, and the on-chain hash all match. It does not mean the full response was republished or that the price is still current. Freshness is a separate refetch check.</p>
+      <div class="attrib">
+        <a class="brand" href="/" aria-label="Proofline home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+          <span class="wordmark">Proofline</span>
+        </a>
+        <span class="powered"><a href="{{ attribution_url }}">{{ attribution_text }}</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

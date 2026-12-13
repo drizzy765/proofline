@@ -23,6 +23,7 @@ _RPC_FALLBACKS: dict[str, list[str]] = {
         "https://api.mainnet-beta.solana.com",
         "https://solana.publicnode.com",
         "https://solana.drpc.org",
+        "https://rpc.ankr.com/solana",
     ],
     "https://api.devnet.solana.com": [
         "https://api.devnet.solana.com",
@@ -45,13 +46,34 @@ class Rpc(Protocol):
 def rpc_urls(primary: str) -> list[str]:
     """Return the endpoint list for ``primary``.
 
-    ``PROOFLINE_RPC_URLS`` (comma-separated) is prepended when set, so a
-    Helius/QuickNode URL with a key can become the first endpoint. The env value
-    is never logged.
+    Keyed Helius/QuickNode URLs and ``PROOFLINE_RPC_URLS`` (comma-separated)
+    are prepended when set. Env values are never logged.
     """
-    env = os.environ.get("PROOFLINE_RPC_URLS", "")
-    extra = [item.strip() for item in env.split(",") if item.strip()]
-    return extra + _RPC_FALLBACKS.get(primary, [primary])
+    extra = _keyed_rpc_urls()
+    fallbacks = _RPC_FALLBACKS.get(primary, [primary])
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for url in extra + fallbacks:
+        if url not in seen:
+            seen.add(url)
+            ordered.append(url)
+    return ordered
+
+
+def _keyed_rpc_urls() -> list[str]:
+    """Helius, QuickNode, and ``PROOFLINE_RPC_URLS``. Never log the return value."""
+    urls: list[str] = []
+    helius = os.environ.get("HELIUS_API_KEY", "").strip()
+    if helius:
+        urls.append(f"https://mainnet.helius-rpc.com/?api-key={helius}")
+    quick = os.environ.get("QUICKNODE_RPC_URL", "").strip() or os.environ.get(
+        "PROOFLINE_QUICKNODE_URL", ""
+    ).strip()
+    if quick:
+        urls.append(quick)
+    extra = os.environ.get("PROOFLINE_RPC_URLS", "")
+    urls.extend(item.strip() for item in extra.split(",") if item.strip())
+    return urls
 
 
 def safe_endpoint(url: str) -> str:
@@ -60,6 +82,14 @@ def safe_endpoint(url: str) -> str:
         return "mainnet-beta (public)"
     if url.startswith("https://solana.publicnode.com"):
         return "publicnode"
+    if url.startswith("https://solana.drpc.org"):
+        return "drpc"
+    if url.startswith("https://rpc.ankr.com/solana"):
+        return "ankr"
+    if "helius-rpc.com" in url:
+        return "helius"
+    if "quiknode" in url or "quicknode" in url:
+        return "quicknode"
     if url.startswith("https://api.devnet.solana.com"):
         return "devnet (public)"
     return "configured rpc"
@@ -93,9 +123,9 @@ class HttpxRpc:
         self._sleeper = sleeper
         self.last_endpoint: str | None = None
 
-    def call(self, method: str, params: list[object]) -> object:
+    def call(self, method: str, params: list[object], *, retry_if=None) -> object:
         if method == "getTransaction":
-            return self._call_transaction(method, params)
+            return self._call_transaction(method, params, retry_if=retry_if)
         return self._call_plain(method, params)
 
     def _call_plain(self, method: str, params: list[object]) -> object:
@@ -113,44 +143,44 @@ class HttpxRpc:
                 return result
         raise RpcError("could not reach Solana just now") from last
 
-    def _call_transaction(self, method: str, params: list[object]) -> object:
-        """getTransaction with per-endpoint retry.
+    def _call_transaction(self, method: str, params: list[object], *, retry_if=None) -> object:
+        """getTransaction: every endpoint, up to ``attempts`` times, with backoff.
 
-        A transport failure moves to the next endpoint. A null result ("memo
-        absent in this response") retries the same endpoint once, then moves on.
-        Returns None only when every endpoint consistently returns null.
+        Null results and ``retry_if(result)`` are retryable, not terminal.
+        Returns None only after the ladder is exhausted on absent memos.
         """
         last: Exception | None = None
         saw_absent = False
-        wait = 0
-        for url in self._urls:
-            try:
-                result = self._post(url, method, params)
-            except RpcError as exc:
-                last = exc
-                wait = self._wait(wait)
-                continue
-            if result is not None:
-                self.last_endpoint = url
-                return result
-            saw_absent = True
-            wait = self._wait(wait)
-            try:
-                result = self._post(url, method, params)
-            except RpcError as exc:
-                last = exc
-                wait = self._wait(wait)
-                continue
-            if result is not None:
-                self.last_endpoint = url
-                return result
+        urls = self._urls
+        for url_index, url in enumerate(urls):
+            for attempt in range(self._attempts):
+                try:
+                    result = self._post(url, method, params)
+                except RpcError as exc:
+                    last = exc
+                    if self._more_tries(url_index, attempt, len(urls)):
+                        self._sleep_attempt(attempt)
+                    continue
+                if not _retryable_result(result, retry_if):
+                    self.last_endpoint = url
+                    return result
+                saw_absent = True
+                if self._more_tries(url_index, attempt, len(urls)):
+                    self._sleep_attempt(attempt)
         if saw_absent:
             return None
         raise RpcError("could not reach Solana just now") from last
 
+    def _more_tries(self, url_index: int, attempt: int, url_count: int) -> bool:
+        return attempt + 1 < self._attempts or url_index + 1 < url_count
+
+    def _sleep_attempt(self, attempt: int) -> None:
+        if not self._backoff:
+            return
+        self._sleeper(self._backoff[min(attempt, len(self._backoff) - 1)])
+
     def _wait(self, index: int) -> int:
-        if self._backoff:
-            self._sleeper(self._backoff[min(index, len(self._backoff) - 1)])
+        self._sleep_attempt(index)
         return index + 1
 
     def _post(self, url: str, method: str, params: list[object]) -> object:
@@ -176,3 +206,10 @@ class HttpxRpc:
     def close(self) -> None:
         if self._owns_client:
             self._client.close()
+
+
+def _retryable_result(result: object, retry_if) -> bool:
+    """True when this response should be retried on another attempt or endpoint."""
+    if retry_if is not None:
+        return bool(retry_if(result))
+    return result is None

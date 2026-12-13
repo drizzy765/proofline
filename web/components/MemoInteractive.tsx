@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 
 import { apiGet, apiHref, apiPost } from "@/lib/api";
-import { displayTitle } from "@/lib/format";
+import { displayTitle, formatStamp } from "@/lib/format";
 import type { LineView, MemoPayload, ReceiptPayload, VerifyPayload } from "@/lib/types";
 
 import { CopyButton } from "./CopyButton";
@@ -12,6 +12,7 @@ import { StatusSteps } from "./StatusSteps";
 
 export function MemoInteractive({ memo }: { memo: MemoPayload }) {
   const [receipt, setReceipt] = useState<LineView | null>(null);
+  const [citation, setCitation] = useState<string | null>(null);
   const [openLine, setOpenLine] = useState<string | null>(null);
   const [receiptError, setReceiptError] = useState<string | null>(null);
   const [tamper, setTamper] = useState<VerifyPayload | null>(null);
@@ -29,6 +30,7 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
     if (openLine === line.line_id) {
       setOpenLine(null);
       setReceipt(null);
+      setCitation(null);
       return;
     }
     setOpenLine(line.line_id);
@@ -44,6 +46,7 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
         return;
       }
       setReceipt(body.line);
+      setCitation(body.citation ?? null);
     } catch (err) {
       setReceiptError(err instanceof Error ? err.message : "Receipt request failed.");
       setReceipt(null);
@@ -103,10 +106,51 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
       </div>
 
       <p className="meta-line">
-        Recorded {memo.report.created_at}
-        {memo.recorded_age ? ` — ${memo.recorded_age}` : ""}. Freshness is a separate
-        refetch and is not performed here.
+        Recorded{" "}
+        <time dateTime={memo.report.created_at}>
+          {memo.recorded_at_text || formatStamp(memo.report.created_at)}
+        </time>
+        .{" "}
+        {memo.freshness_disclosure
+          ? memo.freshness_disclosure
+          : "Freshness is a separate refetch and is not performed here."}
       </p>
+      {memo.source_report_id ? (
+        <p className="hint">
+          <a href={`/r/${memo.source_report_id}`}>Original recorded memo</a>
+        </p>
+      ) : null}
+      {memo.ticker_receipt ? (
+        <aside className="ticker-receipt" aria-label={memo.ticker_receipt.title}>
+          <p className="cardhead">
+            <span className="k">{memo.ticker_receipt.title}</span>
+          </p>
+          <p className="hash-line">
+            <span className="k">query</span>{" "}
+            <span className="v mono">{memo.ticker_receipt.query}</span>
+          </p>
+          <p className="hash-line">
+            <span className="k">candidates</span>{" "}
+            <span className="v mono">{memo.ticker_receipt.candidate_count}</span>
+          </p>
+          {memo.ticker_receipt.chosen_id ? (
+            <p className="hash-line">
+              <span className="k">chosen id</span>{" "}
+              <span className="v mono">{memo.ticker_receipt.chosen_id}</span>
+            </p>
+          ) : null}
+          <p className="hash-line">
+            <span className="k">as of</span>{" "}
+            <time className="v" dateTime={memo.ticker_receipt.as_of}>
+              {memo.ticker_receipt.as_of_text}
+            </time>
+          </p>
+          <p className="hash-line">
+            <span className="k">{memo.ticker_receipt.endpoint_key}</span>{" "}
+            <span className="v mono">{memo.ticker_receipt.field_path}</span>
+          </p>
+        </aside>
+      ) : null}
 
       {memo.explorer_url && memo.signature ? (
         <p className="hash-line">
@@ -182,7 +226,13 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
       ) : null}
 
       {receipt ? (
-        <ReceiptPanel line={receipt} bundleHash={memo.bundle_hash} signature={memo.signature} />
+        <ReceiptPanel
+          line={receipt}
+          bundleHash={memo.bundle_hash}
+          signature={memo.signature}
+          name={memo.name}
+          citationText={citation}
+        />
       ) : null}
 
       {stale && tamper?.message ? (

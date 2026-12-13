@@ -11,7 +11,8 @@ from typing import Any
 from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from proofline.api.recorded import RECORDED_MEMOS, name_symbol
+from proofline.api.batch import batch_payload as build_batch
+from proofline.api.recorded import RECORDED_MEMOS, name_symbol, unique_mint_count
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -23,15 +24,20 @@ from proofline.api.report_page import (
     anchor_signature,
     bound_line,
     bundle_cluster,
+    citation_text,
     derived_reads,
     find_bundle_path,
+    freshness_fields,
     is_anchored,
     load_blocked,
     load_report,
+    recorded_at_text,
     verify_command,
 )
+from proofline.api.ticker_receipt import receipt_for_report
 from proofline.coingecko.catalog import Catalog
 from proofline.paths import RECORDED_MINT
+from proofline.timestamps import format_iso_stamp
 from proofline.verifier.verify import VerifyResult, failure_message
 
 
@@ -64,6 +70,7 @@ def meta_payload(*, tamper_enabled: bool) -> dict[str, Any]:
     return {
         "recorded_id": "hand-built",
         "recorded_mint": RECORDED_MINT,
+        "recorded_count": unique_mint_count(),
         "recorded": [
             {
                 "report_id": memo["report_id"],
@@ -88,6 +95,7 @@ def memo_payload(
     catalog: Catalog,
     *,
     tamper_enabled: bool,
+    via: str = "",
 ) -> dict[str, Any]:
     """One saved memo for the Next.js report page."""
     report = load_report(report_id, directory, catalog)
@@ -98,6 +106,7 @@ def memo_payload(
     cluster = bundle_cluster(document)
     named = name_symbol(report.subject_id) if report.subject_id is not None else None
     bundle_hash = document.get("bundle_hash")
+    disclosure, source_id = freshness_fields(document)
     return {
         "kind": "memo",
         "sentence": VERIFIED_SENTENCE,
@@ -109,6 +118,7 @@ def memo_payload(
         "explorer_url": anchor_explorer_url(document),
         "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
         "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+        "recorded_at_text": recorded_at_text(report.created_at),
         "name": named[0] if named is not None else None,
         "symbol": named[1] if named is not None else None,
         "derived": [
@@ -118,6 +128,9 @@ def memo_payload(
         "share_path": f"/r/{report.report_id}",
         "bundle_href": f"/r/{report.report_id}/bundle.json",
         "verify_command": verify_command(path.name, cluster),
+        "freshness_disclosure": disclosure,
+        "source_report_id": source_id,
+        "ticker_receipt": receipt_for_report(report_id, via),
         "report": report.model_dump(mode="json"),
     }
 
@@ -128,11 +141,18 @@ def report_json_response(
     catalog: Catalog,
     *,
     tamper_enabled: bool,
+    via: str = "",
 ) -> JSONResponse:
     """Memo, blocked, or missing JSON."""
     try:
         return JSONResponse(
-            memo_payload(report_id, directory, catalog, tamper_enabled=tamper_enabled)
+            memo_payload(
+                report_id,
+                directory,
+                catalog,
+                tamper_enabled=tamper_enabled,
+                via=via,
+            )
         )
     except ReportNotFound:
         try:
@@ -167,11 +187,29 @@ def receipt_json_response(
     try:
         report = load_report(report_id, directory, catalog)
         line = bound_line(report, line_id)
+        path = find_bundle_path(report_id, directory)
+        document = json.loads(path.read_text(encoding="utf-8"))
     except ReportNotFound:
         return JSONResponse({"kind": "missing", "error": "receipt not found"}, status_code=404)
     except ReportPageError:
         return JSONResponse({"kind": "error", "error": "report cannot be shown"}, status_code=422)
-    return JSONResponse({"kind": "receipt", "line": line.model_dump(mode="json")})
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return JSONResponse({"kind": "error", "error": "report cannot be shown"}, status_code=422)
+    named = name_symbol(report.subject_id) if report.subject_id is not None else None
+    bundle_hash = document.get("bundle_hash") if isinstance(document, dict) else None
+    citation = citation_text(
+        line,
+        name=named[0] if named is not None else None,
+        bundle_hash=bundle_hash if isinstance(bundle_hash, str) else None,
+        signature=anchor_signature(document) if isinstance(document, dict) else None,
+    )
+    return JSONResponse(
+        {
+            "kind": "receipt",
+            "line": line.model_dump(mode="json"),
+            "citation": citation,
+        }
+    )
 
 
 def freshness_payload(result: VerifyResult, created_at: str | None) -> dict[str, Any]:
@@ -179,6 +217,7 @@ def freshness_payload(result: VerifyResult, created_at: str | None) -> dict[str,
     return {
         "kind": "freshness",
         "created_at": created_at,
+        "created_at_text": format_iso_stamp(created_at) if created_at else "",
         "claims": [{"id": row.claim_id, "status": row.status} for row in result.freshness],
         "note": (
             "This check is not VERIFIED. Freshness is a separate refetch. "
@@ -234,3 +273,8 @@ def compare_payload(
     if right_body.get("kind") != "memo":
         return error_payload("compare needs two saved memos")
     return JSONResponse({"kind": "compare", "a": left_body, "b": right_body})
+
+
+def batch_json_payload(raw: str, directory: Path, catalog: Catalog) -> dict[str, Any]:
+    """Ten-mint table. Unknown queries stay in the rows; this is always 200."""
+    return build_batch(raw, directory, catalog)

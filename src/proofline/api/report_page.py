@@ -19,6 +19,8 @@ from proofline.claims.calc import CalcError, liquidity_to_mcap
 from proofline.claims.models import LINE_IDS, UNAVAILABLE_TEXT, Memo
 from proofline.claims.render import RenderError, format_value
 from proofline.coingecko.catalog import Catalog, find_entry, load_catalog
+from proofline.refresh import disclosure_text
+from proofline.timestamps import format_iso_stamp
 
 VERIFIED_SENTENCE = (
     "VERIFIED means the cited CoinGecko fields, the receipt chain, and the "
@@ -284,7 +286,7 @@ def age_text(created_at: str, now: datetime) -> str:
     """A short staleness label for a memo recorded at ``created_at``.
 
     Returns ``"today"``, ``"1 day old"``, ``"N days old"``, or ``""`` when the
-    timestamp cannot be parsed.
+    timestamp cannot be parsed. Human-facing copy uses ``recorded_at_text``.
     """
     try:
         created = datetime.fromisoformat(created_at)
@@ -298,6 +300,21 @@ def age_text(created_at: str, now: datetime) -> str:
     if days == 1:
         return "1 day old"
     return f"{days} days old"
+
+
+def recorded_at_text(created_at: str, now: datetime | None = None) -> str:
+    """Absolute UTC plus relative age for a memo's ``created_at`` ISO stamp."""
+    return format_iso_stamp(created_at, now)
+
+
+def freshness_fields(document: dict[str, object]) -> tuple[str | None, str | None]:
+    """Disclosure sentence and the source report id, or ``(None, None)``."""
+    raw = document.get("freshness")
+    if not isinstance(raw, dict):
+        return None, None
+    source = raw.get("source_bundle_id")
+    source_id = source if isinstance(source, str) and source != "" else None
+    return disclosure_text(raw), source_id
 
 
 def load_report(report_id: str, directory: Path, catalog: Catalog | None = None) -> ReportView:
@@ -509,12 +526,24 @@ def _button_text(value: str, unit: str) -> str:
 
 
 def citation_text(
-    line: LineView, *, bundle_hash: str | None = None, signature: str | None = None
+    line: LineView,
+    *,
+    name: str | None = None,
+    bundle_hash: str | None = None,
+    signature: str | None = None,
 ) -> str:
     """A copyable citation for one memo line. No new claim, just the bound data."""
-    parts = [f"{line.label} {line.button_text}"]
+    head = f"{line.label} {line.button_text}"
+    if name:
+        head = f"{name} {line.label.lower()} {line.button_text}"
+    parts = [head]
     if line.kind == "calc":
         parts.append(f"(calculator {line.fn} {line.fn_version})")
+        if line.inputs:
+            first = line.inputs[0]
+            parts.append(
+                f"— CoinGecko {first.endpoint_key} {first.field_path}, as of {first.as_of}"
+            )
     elif line.receipt is not None:
         receipt = line.receipt
         parts.append(
@@ -523,5 +552,5 @@ def citation_text(
     if bundle_hash:
         parts.append(f"bundle {bundle_hash[:16]}…")
     if signature:
-        parts.append(f"Solana tx {signature[:20]}…")
+        parts.append(f"verified on Solana tx {signature[:20]}…")
     return " ".join(parts)

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import httpx
+
 from proofline.solana.memo import MEMO_PROGRAM_ID
 from proofline.solana.readback import FetchedMemo, MemoNotFound, fetch_memo
-from proofline.solana.rpc import RpcError
+from proofline.solana.rpc import HttpxRpc, RpcError
 from proofline.verifier.anchor_status import classify_readback
 
 _SIGNER = "Signer111111111111111111111111111111111111"
@@ -100,3 +102,30 @@ def test_rpc_down_is_unverified() -> None:
         raise RpcError("rpc is unreachable")
 
     assert classify_readback(_MEMO, _SIGNER, {_SIGNER}, fetch) == "UNVERIFIED"
+
+
+def test_httpx_rpc_retries_a_response_with_no_memo_text() -> None:
+    good = _tx()
+    bad = _tx(
+        instructions=[
+            {"programId": "11111111111111111111111111111111", "parsed": "nope"},
+        ]
+    )
+    seen = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["n"] += 1
+        body = bad if seen["n"] < 2 else good
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 1, "result": body})
+
+    rpc = HttpxRpc(
+        "https://api.devnet.solana.com",
+        client=httpx.Client(transport=httpx.MockTransport(handler)),
+        attempts=3,
+        backoff_s=(0.0, 0.0, 0.0),
+        sleeper=lambda _s: None,
+    )
+    fetched = fetch_memo("sig", rpc)
+    assert fetched.memo == _MEMO
+    assert seen["n"] == 2
+    assert fetched.endpoint == "devnet (public)"
