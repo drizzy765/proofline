@@ -43,6 +43,10 @@ def test_report_page_shows_the_sentence_and_attribution() -> None:
     assert "> /r/hand-built<" in response.text or ">/r/hand-built<" in response.text
     assert "Check freshness" not in response.text
     assert "Freshness is a separate refetch and is not performed here." in response.text
+    created = json.loads(_BUNDLE.read_text(encoding="utf-8"))["report"]["created_at"]
+    assert f'datetime="{created}"' in response.text
+    assert "5 Dec 2026, 13:24 UTC" in response.text
+    assert "Recorded 2026-12-05T" not in response.text
     assert _BUNDLE.read_bytes() == before
 
 

@@ -45,6 +45,7 @@ from proofline.api.report_page import (
     is_anchored,
     load_blocked,
     load_report,
+    recorded_at_text,
     verify_command,
 )
 from proofline.api.session import client_key
@@ -173,6 +174,7 @@ def register_report_routes(
                 "signature": anchor_signature(document),
                 "explorer_url": anchor_explorer_url(document),
                 "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+                "recorded_at_text": recorded_at_text(report.created_at),
                 "name": named[0] if named is not None else None,
                 "symbol": named[1] if named is not None else None,
                 "title": display_title(named[0], named[1]) if named is not None else None,
@@ -283,6 +285,7 @@ def register_report_routes(
             {
                 "freshness": result.freshness,
                 "created_at": created,
+                "created_at_text": recorded_at_text(created) if created else "",
             },
         )
 
@@ -444,6 +447,7 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
         "signature": anchor_signature(document),
         "explorer_url": anchor_explorer_url(document),
         "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+        "recorded_at_text": recorded_at_text(report.created_at),
         "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
         "derived": derived_reads(report),
         "share_path": f"/r/{report.report_id}",

@@ -50,6 +50,9 @@ def test_report_json_has_lines_and_no_html() -> None:
     assert payload["sentence"] == VERIFIED_SENTENCE
     assert payload["share_path"] == "/r/hand-built"
     assert payload["bundle_href"] == "/r/hand-built/bundle.json"
+    assert payload["report"]["created_at"] == "2026-12-05T13:24:50Z"
+    assert payload["recorded_at_text"].startswith("5 Dec 2026, 13:24 UTC")
+    assert "2026-12-05T13:24:50Z" not in payload["recorded_at_text"]
     ids = [line["line_id"] for line in payload["report"]["lines"]]
     assert ids == [
         "price_usd",

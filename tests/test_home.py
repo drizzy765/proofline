@@ -25,6 +25,14 @@ def test_home_shows_replay_and_attribution(tmp_path) -> None:
     assert "Recorded:" in response.text
 
 
+def test_home_recorded_stamp_is_absolute_utc() -> None:
+    response = TestClient(create_app(_BUNDLES)).get("/")
+    assert response.status_code == 200
+    assert "5 Dec 2026, 13:24 UTC" in response.text
+    assert 'datetime="2026-12-05T13:24:50Z"' in response.text
+    assert "Recorded 2026-12-05T" not in response.text
+
+
 def test_replay_recorded_mint_redirects(tmp_path) -> None:
     client = TestClient(create_app(_BUNDLES))
     response = client.post(
@@ -139,6 +147,8 @@ def test_blocks_shows_the_artifact_verbatim() -> None:
     assert api["baseline"]["text"] != ""
     page = client.get("/blocks").text
     assert '<mark class="unbound"' in page
+    assert "10 Dec 2026, 22:36 UTC" in page
+    assert "Recorded 2026-12-10T" not in page
     assert "no receipt field, no unit, no as-of time" in page
     assert "raw log entry" in page
     assert "logs/demo/baseline.jsonl" in page

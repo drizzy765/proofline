@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 
 import { apiGet, apiHref, apiPost } from "@/lib/api";
-import { displayTitle } from "@/lib/format";
+import { displayTitle, formatStamp } from "@/lib/format";
 import type { LineView, MemoPayload, ReceiptPayload, VerifyPayload } from "@/lib/types";
 
 import { CopyButton } from "./CopyButton";
@@ -103,9 +103,11 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
       </div>
 
       <p className="meta-line">
-        Recorded {memo.report.created_at}
-        {memo.recorded_age ? ` — ${memo.recorded_age}` : ""}. Freshness is a separate
-        refetch and is not performed here.
+        Recorded{" "}
+        <time dateTime={memo.report.created_at}>
+          {memo.recorded_at_text || formatStamp(memo.report.created_at)}
+        </time>
+        . Freshness is a separate refetch and is not performed here.
       </p>
 
       {memo.explorer_url && memo.signature ? (

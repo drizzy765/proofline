@@ -56,7 +56,7 @@
         <p class="hash-line"><span class="k">Signature</span> <span class="v mono">{{ row.signature }}</span></p>
         <p class="hash-line"><span class="k">Cluster</span> <span class="v mono">{{ row.cluster }}</span>{% if row.slot is not none %} <span class="k">Slot</span> <span class="v mono">{{ row.slot }}</span>{% endif %}</p>
         {% if row.block_time_text %}
-        <p class="hash-line"><span class="k">Block time</span> <span class="v mono">{{ row.block_time_text }}</span></p>
+        <p class="hash-line"><span class="k">Block time</span> <span class="v mono">{% if row.block_time_iso %}<time datetime="{{ row.block_time_iso }}">{{ row.block_time_text }}</time>{% else %}{{ row.block_time_text }}{% endif %}</span></p>
         {% endif %}
         <div class="memo-tools">
           <a class="btn btn-secondary btn-sm" href="{{ row.explorer_url }}" target="_blank" rel="noreferrer">View the memo transaction</a>

@@ -59,6 +59,7 @@ export type MemoPayload = {
   explorer_url: string | null;
   bundle_hash: string | null;
   recorded_age: string;
+  recorded_at_text: string;
   name: string | null;
   symbol: string | null;
   derived: { text: string; fn: string; fn_version: string }[];
@@ -101,6 +102,7 @@ export type ReceiptPayload = { kind: "receipt"; line: LineView };
 export type FreshnessPayload = {
   kind: "freshness";
   created_at: string | null;
+  created_at_text?: string;
   claims: { id: string; status: string }[];
   note: string;
 };
@@ -134,18 +136,25 @@ export type ProofRow = {
   slot: number | null;
   block_time: number | null;
   block_time_text: string | null;
+  block_time_iso: string | null;
   explorer_url: string;
   verify_command: string;
 };
 
 export type BlocksPayload = {
-  baseline: { model: string | null; started_at: string | null; text: string };
+  baseline: {
+    model: string | null;
+    started_at: string | null;
+    started_at_text?: string;
+    text: string;
+  };
   blocked: {
     rule: string | null;
     attempts: number | null;
     model: string | null;
     outcome: string | null;
     started_at: string | null;
+    started_at_text?: string;
   };
   raw: { baseline: string; blocked: string };
   links: { baseline: string; blocked: string };

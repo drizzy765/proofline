@@ -69,7 +69,13 @@ function Row({ row }: { row: ProofRow }) {
       {row.block_time_text ? (
         <p className="hash-line">
           <span className="k">Block time</span>{" "}
-          <span className="v mono">{row.block_time_text}</span>
+          <span className="v mono">
+            {row.block_time_iso ? (
+              <time dateTime={row.block_time_iso}>{row.block_time_text}</time>
+            ) : (
+              row.block_time_text
+            )}
+          </span>
         </p>
       ) : null}
       <div className="memo-tools">

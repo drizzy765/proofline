@@ -13,6 +13,7 @@ import re
 from typing import Any
 
 from proofline.paths import ROOT
+from proofline.timestamps import format_iso_stamp
 
 _BASELINE = ROOT / "logs" / "demo" / "baseline.jsonl"
 _PROOFLINE = ROOT / "logs" / "demo" / "proofline.jsonl"
@@ -38,6 +39,7 @@ def load_artifacts() -> dict[str, Any] | None:
         "baseline": {
             "model": baseline.get("model"),
             "started_at": baseline.get("started_at"),
+            "started_at_text": _stamp_text(baseline.get("started_at")),
             "text": baseline.get("text", ""),
         },
         "blocked": {
@@ -46,6 +48,7 @@ def load_artifacts() -> dict[str, Any] | None:
             "model": blocked.get("model"),
             "outcome": blocked.get("outcome"),
             "started_at": blocked.get("started_at"),
+            "started_at_text": _stamp_text(blocked.get("started_at")),
         },
         "raw": {"baseline": baseline_line, "blocked": blocked_line},
         "links": {
@@ -53,6 +56,12 @@ def load_artifacts() -> dict[str, Any] | None:
             "blocked": f"{_REPO}/logs/demo/proofline.jsonl",
         },
     }
+
+
+def _stamp_text(value: object) -> str:
+    if not isinstance(value, str) or value == "":
+        return ""
+    return format_iso_stamp(value)
 
 
 def highlight_numbers(text: str) -> str:

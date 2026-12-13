@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
+import { formatStamp } from "@/lib/format";
 import type { BlocksPayload, ErrorPayload, Meta } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -85,7 +86,11 @@ export default async function BlocksPage() {
                     </p>
                     <p className="meta-line" style={{ marginTop: 0 }}>
                       Model <span className="mono">{artifacts.baseline.model}</span>, recorded{" "}
-                      {artifacts.baseline.started_at}. Its memo verbatim:
+                      <time dateTime={artifacts.baseline.started_at ?? undefined}>
+                        {artifacts.baseline.started_at_text ||
+                          formatStamp(artifacts.baseline.started_at)}
+                      </time>
+                      . Its memo verbatim:
                     </p>
                     <p className="legend">
                       Highlighted figures have{" "}
@@ -134,7 +139,12 @@ export default async function BlocksPage() {
                     </p>
                     <p className="hash-line">
                       <span className="k">Recorded</span>{" "}
-                      <span className="v mono">{artifacts.blocked.started_at}</span>
+                      <span className="v mono">
+                        <time dateTime={artifacts.blocked.started_at ?? undefined}>
+                          {artifacts.blocked.started_at_text ||
+                            formatStamp(artifacts.blocked.started_at)}
+                        </time>
+                      </span>
                     </p>
                     <details>
                       <summary className="hint">raw log entry</summary>

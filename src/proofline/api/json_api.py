@@ -28,10 +28,12 @@ from proofline.api.report_page import (
     is_anchored,
     load_blocked,
     load_report,
+    recorded_at_text,
     verify_command,
 )
 from proofline.coingecko.catalog import Catalog
 from proofline.paths import RECORDED_MINT
+from proofline.timestamps import format_iso_stamp
 from proofline.verifier.verify import VerifyResult, failure_message
 
 
@@ -109,6 +111,7 @@ def memo_payload(
         "explorer_url": anchor_explorer_url(document),
         "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
         "recorded_age": age_text(report.created_at, datetime.now(UTC)),
+        "recorded_at_text": recorded_at_text(report.created_at),
         "name": named[0] if named is not None else None,
         "symbol": named[1] if named is not None else None,
         "derived": [
@@ -179,6 +182,7 @@ def freshness_payload(result: VerifyResult, created_at: str | None) -> dict[str,
     return {
         "kind": "freshness",
         "created_at": created_at,
+        "created_at_text": format_iso_stamp(created_at) if created_at else "",
         "claims": [{"id": row.claim_id, "status": row.status} for row in result.freshness],
         "note": (
             "This check is not VERIFIED. Freshness is a separate refetch. "

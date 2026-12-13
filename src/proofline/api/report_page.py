@@ -19,6 +19,7 @@ from proofline.claims.calc import CalcError, liquidity_to_mcap
 from proofline.claims.models import LINE_IDS, UNAVAILABLE_TEXT, Memo
 from proofline.claims.render import RenderError, format_value
 from proofline.coingecko.catalog import Catalog, find_entry, load_catalog
+from proofline.timestamps import format_iso_stamp
 
 VERIFIED_SENTENCE = (
     "VERIFIED means the cited CoinGecko fields, the receipt chain, and the "
@@ -284,7 +285,7 @@ def age_text(created_at: str, now: datetime) -> str:
     """A short staleness label for a memo recorded at ``created_at``.
 
     Returns ``"today"``, ``"1 day old"``, ``"N days old"``, or ``""`` when the
-    timestamp cannot be parsed.
+    timestamp cannot be parsed. Human-facing copy uses ``recorded_at_text``.
     """
     try:
         created = datetime.fromisoformat(created_at)
@@ -298,6 +299,11 @@ def age_text(created_at: str, now: datetime) -> str:
     if days == 1:
         return "1 day old"
     return f"{days} days old"
+
+
+def recorded_at_text(created_at: str, now: datetime | None = None) -> str:
+    """Absolute UTC plus relative age for a memo's ``created_at`` ISO stamp."""
+    return format_iso_stamp(created_at, now)
 
 
 def load_report(report_id: str, directory: Path, catalog: Catalog | None = None) -> ReportView:
