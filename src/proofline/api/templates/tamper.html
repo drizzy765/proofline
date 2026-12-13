@@ -5,6 +5,9 @@
     <span class="verdict verdict--ok"><span class="glyph" aria-hidden="true">✓</span> VERIFIED</span>
   </div>
   <p class="meta-line">Verified — cited fields, receipt chain and on-chain hash all match.</p>
+  {% if readback and readback.cached %}
+  <p class="asof" role="status">Verified {{ readback.age_seconds }} s ago · slot {{ readback.slot }}</p>
+  {% endif %}
   {% if readback %}
   <p class="hash-line"><span class="k">Read-back</span> <span class="v mono">slot {{ readback.slot }} · {{ readback.commitment }}{% if readback.block_time_text %} · block time {{ readback.block_time_text }}{% endif %}{% if readback.endpoint %} · {{ readback.endpoint }}{% endif %}</span></p>
   {% endif %}

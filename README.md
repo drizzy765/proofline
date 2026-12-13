@@ -26,7 +26,7 @@ Hosted: https://proofline-gray-sigma.vercel.app · https://proofline-55q3.onrend
 
 **Known limits:** 10 recorded mints in replay. Live runs on those recorded mints are public and rate-limited; other mints need the passcode. Freshness exists only on the refreshed Bonk memo. `/batch` is the ten-mint table. No trading, no wallet.
 
-**Tests:** `pytest` — 310 passed (13 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
+**Tests:** `pytest` — 314 passed (13 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
 
 Captured 13 Dec 2026, public mainnet RPC:
 
@@ -256,7 +256,7 @@ The key is loaded only from `.env`, never logged, never stored in a receipt, and
 1. **Mint-native market data** on network `solana`.
 2. **Mainnet Memo anchoring:** `proofline:v1:<bundle_hash>`.
 3. **Trustless read-back:** `proofline verify` fetches the Memo from a public RPC. `VERIFIED` requires a match on this run.
-4. **`/proof`:** every committed bundle under `examples/bundles/` with an Explorer link and a copyable verify command.
+4. **`/proof`:** every committed bundle under `examples/bundles/` with an Explorer link and a copyable verify command. **Check chain now** reuses the last successful read for 120 seconds and labels it `Verified N s ago · slot …`; the CLI always performs a fresh read.
 
 ---
 

@@ -134,10 +134,7 @@ def _liq_mcap(report: Any) -> str:
     if pct < Decimal("0.01"):
         return f"{pct:.4f}%"
     if pct > Decimal(100):
-        return (
-            f"{pct:.2f}% — reserve exceeds market cap; "
-            "the pool reserve includes the quote asset"
-        )
+        return "— reserve exceeds market cap; the pool reserve includes the quote asset"
     return f"{pct:.2f}%"
 
 

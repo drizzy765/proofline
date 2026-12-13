@@ -121,6 +121,30 @@ def test_check_chain_json_is_verified() -> None:
     assert replay.calls == 1
 
 
+def test_check_chain_second_call_is_cached() -> None:
+    tx = json.loads(_TX.read_text(encoding="utf-8"))
+    replay = _Replay(tx["transaction"])
+    client = TestClient(create_app(_BUNDLE.parent, rpc=replay))
+    first = client.post(
+        "/api/proof/verify",
+        json={"report_id": "hand-built"},
+        headers=_JSON,
+    )
+    second = client.post(
+        "/api/proof/verify",
+        json={"report_id": "hand-built"},
+        headers=_JSON,
+    )
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.json()["status"] == "VERIFIED"
+    assert second.json()["status"] == "VERIFIED"
+    assert first.json()["readback"]["cached"] is False
+    assert second.json()["readback"]["cached"] is True
+    assert isinstance(second.json()["readback"]["age_seconds"], int)
+    assert replay.calls == 1
+
+
 def test_tamper_json_is_tampered() -> None:
     tx = json.loads(_TX.read_text(encoding="utf-8"))
     replay = _Replay(tx["transaction"])

@@ -105,7 +105,7 @@ def register_proof_routes(
             return html_or_json(request, "not found", 404)
         client, owned = _open_rpc(document, rpc)
         try:
-            result = verify(document, client)
+            result = verify(document, client, cache_ttl_s=120)
         finally:
             if owned is not None:
                 owned.close()

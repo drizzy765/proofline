@@ -13,10 +13,13 @@ function Row({ row }: { row: ProofRow }) {
   const [result, setResult] = useState<VerifyPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   async function checkChain() {
     setBusy(true);
+    setSlow(false);
     setError(null);
+    const timer = window.setTimeout(() => setSlow(true), 800);
     try {
       const { status, body } = await apiPost<VerifyPayload>("/api/proof/verify", {
         report_id: row.report_id,
@@ -29,7 +32,9 @@ function Row({ row }: { row: ProofRow }) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Chain check failed.");
     } finally {
+      window.clearTimeout(timer);
       setBusy(false);
+      setSlow(false);
     }
   }
 
@@ -105,9 +110,20 @@ function Row({ row }: { row: ProofRow }) {
           disabled={busy}
           aria-busy={busy}
         >
-          {busy ? "Checking…" : "Check chain now"}
+          {busy ? (slow ? "Reading chain…" : "Checking…") : "Check chain now"}
         </button>
       </div>
+      {slow ? (
+        <p className="asof" role="status">
+          Reading chain…
+        </p>
+      ) : null}
+      {result?.status === "VERIFIED" && result.readback?.cached ? (
+        <p className="asof" role="status">
+          Verified {result.readback.age_seconds ?? 0} s ago · slot{" "}
+          {result.readback.slot ?? "—"}
+        </p>
+      ) : null}
       {error ? (
         <p className="err-line" role="alert">
           <span className="glyph" aria-hidden="true">

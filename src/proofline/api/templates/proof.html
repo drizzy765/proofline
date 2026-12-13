@@ -70,6 +70,7 @@
         <form class="btn-row" hx-post="/api/proof/verify" hx-target="#chain-{{ row.report_id }}" hx-swap="innerHTML">
           <input type="hidden" name="report_id" value="{{ row.report_id }}">
           <button class="btn btn-primary" type="submit">Check chain now</button>
+          <span class="asof chain-wait" hidden>Reading chain…</span>
         </form>
         <div id="chain-{{ row.report_id }}" aria-live="polite"></div>
       </article>
@@ -92,5 +93,24 @@
       </div>
     </div>
   </footer>
+  <script>
+    (() => {
+      for (const form of document.querySelectorAll('form[hx-post="/api/proof/verify"]')) {
+        const wait = form.querySelector(".chain-wait");
+        let timer = 0;
+        const clear = () => {
+          window.clearTimeout(timer);
+          if (wait) wait.hidden = true;
+        };
+        form.addEventListener("htmx:beforeRequest", () => {
+          timer = window.setTimeout(() => {
+            if (wait) wait.hidden = false;
+          }, 800);
+        });
+        form.addEventListener("htmx:afterRequest", clear);
+        form.addEventListener("htmx:responseError", clear);
+      }
+    })();
+  </script>
 </body>
 </html>
