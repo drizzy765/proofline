@@ -29,6 +29,8 @@ def test_home_shows_replay_and_attribution(tmp_path) -> None:
     assert "Nothing to bind yet." not in response.text
     assert 'id="passcode-field" hidden' in response.text
     assert "Paste a mint, or pick a recorded memo." in response.text
+    assert 'href="/batch"' in response.text
+    assert "Ten recorded memos in one table" in response.text
 
 
 def test_home_recorded_stamp_is_absolute_utc() -> None:

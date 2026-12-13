@@ -189,6 +189,9 @@ export function MemoForm({
               ))}
             </div>
           </details>
+          <p className="hint" style={{ margin: "12px 0 0" }}>
+            <Link href="/batch">Ten recorded memos in one table</Link>
+          </p>
         </div>
       ) : null}
 

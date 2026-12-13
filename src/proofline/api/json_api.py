@@ -11,6 +11,7 @@ from typing import Any
 from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
+from proofline.api.batch import batch_payload as build_batch
 from proofline.api.recorded import RECORDED_MEMOS, name_symbol, unique_mint_count
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
@@ -272,3 +273,8 @@ def compare_payload(
     if right_body.get("kind") != "memo":
         return error_payload("compare needs two saved memos")
     return JSONResponse({"kind": "compare", "a": left_body, "b": right_body})
+
+
+def batch_json_payload(raw: str, directory: Path, catalog: Catalog) -> dict[str, Any]:
+    """Ten-mint table. Unknown queries stay in the rows; this is always 200."""
+    return build_batch(raw, directory, catalog)

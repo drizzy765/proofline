@@ -182,6 +182,28 @@ export type ComparePayload = {
   b: MemoPayload;
 };
 
+export type BatchRow = {
+  kind: "memo" | "unknown";
+  query: string;
+  token: string;
+  report_id: string | null;
+  mint: string | null;
+  share_path: string | null;
+  message: string | null;
+  price: string;
+  mcap: string;
+  liq_mcap: string;
+  top10: string;
+  verdict: string;
+  age: string;
+  age_relative: string | null;
+};
+
+export type BatchPayload = {
+  kind: "batch";
+  rows: BatchRow[];
+};
+
 export type RateLimitedPayload = {
   kind: "rate_limited";
   error: string;

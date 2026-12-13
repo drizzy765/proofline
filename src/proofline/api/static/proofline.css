@@ -179,6 +179,7 @@ a{color:inherit}
 .input::placeholder{color:var(--ink-3)}
 .input:hover{border-color:var(--ink-2)}
 .input:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+textarea.input{min-height:7.5rem;resize:vertical}
 
 .fieldset{border:1px solid var(--line-strong);border-radius:var(--radius);padding:12px 14px 14px;margin:0 0 18px}
 .fieldset legend{
@@ -591,6 +592,9 @@ a{color:inherit}
 .diff-table .figure{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
 .diff-row{background:var(--paper-2);box-shadow:inset 3px 0 0 var(--stale)}
 .diff-row .figure{color:var(--ink)}
+.batch-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.batch-table{min-width:52rem}
+.batch-table .unbound{color:var(--stale);font-style:normal}
 
 /* blocks artifact */
 .legend{font-size:var(--t-small);color:var(--ink-2)}

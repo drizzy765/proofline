@@ -16,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 from proofline.api.demo_artifacts import highlight_numbers, load_artifacts
 from proofline.api.json_api import (
+    batch_json_payload,
     compare_payload,
     created_payload,
     error_payload,
@@ -111,6 +112,10 @@ def register_report_routes(
     @app.get("/api/compare", response_model=None)
     def compare(a: str = "", b: str = "") -> JSONResponse:
         return compare_payload(a, b, bundles_dir, catalog, tamper_enabled=tamper_enabled)
+
+    @app.get("/api/batch")
+    def batch_json(q: str = "") -> JSONResponse:
+        return JSONResponse(batch_json_payload(q, bundles_dir, catalog))
 
     @app.get("/api/blocks", response_model=None)
     def blocks_json() -> JSONResponse:
@@ -237,6 +242,20 @@ def register_report_routes(
             request,
             "receipt.html",
             {"line": line, "citation": citation},
+        )
+
+    @app.get("/batch", response_class=HTMLResponse)
+    def batch_page(request: Request, q: str = "") -> HTMLResponse:
+        payload = batch_json_payload(q, bundles_dir, catalog)
+        return templates.TemplateResponse(
+            request,
+            "batch.html",
+            {
+                "q": q,
+                "rows": payload["rows"],
+                "attribution_text": ATTRIBUTION_TEXT,
+                "attribution_url": ATTRIBUTION_URL,
+            },
         )
 
     @app.get("/compare", response_class=HTMLResponse)

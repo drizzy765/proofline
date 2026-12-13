@@ -24,7 +24,7 @@ Hosted: https://proofline-gray-sigma.vercel.app · https://proofline-55q3.onrend
 
 **Six lines:** Price (USD), Market cap, FDV, Best-pool liquidity, Top-holder concentration, Security flag. A missing field is rendered exactly `not available from CoinGecko` — never a dash, 0, estimate, or N/A.
 
-**Known limits:** 10 recorded mints in replay. Live runs need the passcode. Freshness exists only on the refreshed Bonk memo. No trading, no wallet.
+**Known limits:** 10 recorded mints in replay. Live runs need the passcode. Freshness exists only on the refreshed Bonk memo. `/batch` is the ten-mint table. No trading, no wallet.
 
 **Tests:** `pytest` — 298 passed (13 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
 
