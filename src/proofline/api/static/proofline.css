@@ -207,6 +207,12 @@ a{color:inherit}
 .see-all .chip-list{
   display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;width:100%;flex-basis:100%
 }
+.ticker-receipt{
+  margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line-2);border-radius:2px;
+  background:var(--paper-2)
+}
+.ticker-receipt .cardhead{margin-bottom:6px}
+.ticker-receipt .hash-line{margin:4px 0}
 
 .how{list-style:none;margin:18px 0 0;padding:0;counter-reset:how}
 .how li{

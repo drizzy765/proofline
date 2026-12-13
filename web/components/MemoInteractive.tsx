@@ -117,6 +117,37 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
           <a href={`/r/${memo.source_report_id}`}>Original recorded memo</a>
         </p>
       ) : null}
+      {memo.ticker_receipt ? (
+        <aside className="ticker-receipt" aria-label={memo.ticker_receipt.title}>
+          <p className="cardhead">
+            <span className="k">{memo.ticker_receipt.title}</span>
+          </p>
+          <p className="hash-line">
+            <span className="k">query</span>{" "}
+            <span className="v mono">{memo.ticker_receipt.query}</span>
+          </p>
+          <p className="hash-line">
+            <span className="k">candidates</span>{" "}
+            <span className="v mono">{memo.ticker_receipt.candidate_count}</span>
+          </p>
+          {memo.ticker_receipt.chosen_id ? (
+            <p className="hash-line">
+              <span className="k">chosen id</span>{" "}
+              <span className="v mono">{memo.ticker_receipt.chosen_id}</span>
+            </p>
+          ) : null}
+          <p className="hash-line">
+            <span className="k">as of</span>{" "}
+            <time className="v" dateTime={memo.ticker_receipt.as_of}>
+              {memo.ticker_receipt.as_of_text}
+            </time>
+          </p>
+          <p className="hash-line">
+            <span className="k">{memo.ticker_receipt.endpoint_key}</span>{" "}
+            <span className="v mono">{memo.ticker_receipt.field_path}</span>
+          </p>
+        </aside>
+      ) : null}
 
       {memo.explorer_url && memo.signature ? (
         <p className="hash-line">

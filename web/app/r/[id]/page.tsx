@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ via?: string }>;
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -18,13 +19,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return { title: `Memo ${id}` };
 }
 
-export default async function ReportPage({ params }: PageProps) {
+export default async function ReportPage({ params, searchParams }: PageProps) {
   const { id } = await params;
+  const query = await searchParams;
+  const via = query.via ? `?via=${encodeURIComponent(query.via)}` : "";
   let payload: ReportGet | null = null;
   let apiError: string | null = null;
 
   try {
-    const { body } = await apiGet<ReportGet>(`/api/reports/${id}`);
+    const { body } = await apiGet<ReportGet>(`/api/reports/${id}${via}`);
     payload = body;
   } catch (err) {
     apiError = err instanceof Error ? err.message : "The API is not reachable.";

@@ -32,6 +32,7 @@ from proofline.api.report_page import (
     recorded_at_text,
     verify_command,
 )
+from proofline.api.ticker_receipt import receipt_for_report
 from proofline.coingecko.catalog import Catalog
 from proofline.paths import RECORDED_MINT
 from proofline.timestamps import format_iso_stamp
@@ -92,6 +93,7 @@ def memo_payload(
     catalog: Catalog,
     *,
     tamper_enabled: bool,
+    via: str = "",
 ) -> dict[str, Any]:
     """One saved memo for the Next.js report page."""
     report = load_report(report_id, directory, catalog)
@@ -126,6 +128,7 @@ def memo_payload(
         "verify_command": verify_command(path.name, cluster),
         "freshness_disclosure": disclosure,
         "source_report_id": source_id,
+        "ticker_receipt": receipt_for_report(report_id, via),
         "report": report.model_dump(mode="json"),
     }
 
@@ -136,11 +139,18 @@ def report_json_response(
     catalog: Catalog,
     *,
     tamper_enabled: bool,
+    via: str = "",
 ) -> JSONResponse:
     """Memo, blocked, or missing JSON."""
     try:
         return JSONResponse(
-            memo_payload(report_id, directory, catalog, tamper_enabled=tamper_enabled)
+            memo_payload(
+                report_id,
+                directory,
+                catalog,
+                tamper_enabled=tamper_enabled,
+                via=via,
+            )
         )
     except ReportNotFound:
         try:

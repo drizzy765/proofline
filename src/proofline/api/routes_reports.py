@@ -58,6 +58,12 @@ from proofline.api.report_page import (
     verify_command,
 )
 from proofline.api.session import client_key
+from proofline.api.ticker_receipt import (
+    is_ticker_query,
+    receipt_for_report,
+    search_candidates,
+    ticker_receipt,
+)
 from proofline.coingecko.catalog import load_catalog
 from proofline.report_run import ReportError, run_report
 from proofline.verifier.verify import verify as verify_bundle
@@ -89,8 +95,14 @@ def register_report_routes(
         return meta_payload(tamper_enabled=tamper_enabled)
 
     @app.get("/api/reports/{report_id}", response_model=None)
-    def report_json(report_id: str) -> JSONResponse:
-        return report_json_response(report_id, bundles_dir, catalog, tamper_enabled=tamper_enabled)
+    def report_json(report_id: str, via: str = "") -> JSONResponse:
+        return report_json_response(
+            report_id,
+            bundles_dir,
+            catalog,
+            tamper_enabled=tamper_enabled,
+            via=via,
+        )
 
     @app.get("/api/reports/{report_id}/lines/{line_id}", response_model=None)
     def line_receipt_json(report_id: str, line_id: str) -> JSONResponse:
@@ -135,7 +147,7 @@ def register_report_routes(
         return templates.TemplateResponse(request, "home.html", context)
 
     @app.get("/r/{report_id}", response_class=HTMLResponse)
-    def report_page(request: Request, report_id: str) -> HTMLResponse:
+    def report_page(request: Request, report_id: str, via: str = "") -> HTMLResponse:
         try:
             report = load_report(report_id, bundles_dir, catalog)
         except ReportNotFound:
@@ -193,6 +205,7 @@ def register_report_routes(
                 "derived": derived_reads(report),
                 "share_path": f"/r/{report.report_id}",
                 "verify_command": verify_command(path.name, cluster),
+                "ticker_receipt": receipt_for_report(report_id, via),
             },
         )
 
@@ -349,6 +362,28 @@ def register_report_routes(
                 )
             recorded = resolve_recorded(query)
             if recorded is None:
+                candidates = search_candidates(query)
+                if candidates is not None and len(candidates) > 1:
+                    if json_out:
+                        return JSONResponse(
+                            {
+                                "kind": "ambiguous",
+                                "candidates": [
+                                    {"name": row.name, "symbol": row.symbol} for row in candidates
+                                ],
+                            },
+                            status_code=409,
+                        )
+                    return templates.TemplateResponse(
+                        request,
+                        "ambiguous.html",
+                        {
+                            "candidates": candidates,
+                            "attribution_text": ATTRIBUTION_TEXT,
+                            "attribution_url": ATTRIBUTION_URL,
+                        },
+                        status_code=409,
+                    )
                 if json_out:
                     return JSONResponse(
                         {
@@ -370,15 +405,22 @@ def register_report_routes(
                     templates,
                     replay_help(),
                 )
+            via = query.strip() if is_ticker_query(query) else ""
+            share = f"/r/{recorded['report_id']}"
+            if via:
+                share = f"{share}?via={via}"
+            receipt = ticker_receipt(via, chosen_id=recorded["coingecko_id"]) if via else None
             if json_out:
                 return JSONResponse(
                     {
                         "kind": "memo",
                         "report_id": recorded["report_id"],
-                        "share_path": f"/r/{recorded['report_id']}",
+                        "share_path": share,
+                        "via": via or None,
+                        "ticker_receipt": receipt,
                     }
                 )
-            return RedirectResponse(url=f"/r/{recorded['report_id']}", status_code=303)
+            return RedirectResponse(url=share, status_code=303)
         try:
             outcome = run_report(
                 query,

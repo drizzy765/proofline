@@ -64,7 +64,7 @@ def test_replay_ticker_resolves_case_insensitively() -> None:
             follow_redirects=False,
         )
         assert response.status_code == 303
-        assert response.headers["location"] == "/r/hand-built"
+        assert response.headers["location"] == f"/r/hand-built?via={query}"
 
 
 def test_replay_dogwifhat_mint_resolves() -> None:

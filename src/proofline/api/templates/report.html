@@ -43,6 +43,18 @@
         </div>
 
         <p class="meta-line">Recorded <time datetime="{{ report.created_at }}">{{ recorded_at_text }}</time>.{% if freshness_disclosure %} {{ freshness_disclosure }}{% else %} Freshness is a separate refetch and is not performed here.{% endif %}</p>
+        {% if ticker_receipt %}
+        <aside class="ticker-receipt" aria-label="{{ ticker_receipt.title }}">
+          <p class="cardhead"><span class="k">{{ ticker_receipt.title }}</span></p>
+          <p class="hash-line"><span class="k">query</span> <span class="v mono">{{ ticker_receipt.query }}</span></p>
+          <p class="hash-line"><span class="k">candidates</span> <span class="v mono">{{ ticker_receipt.candidate_count }}</span></p>
+          {% if ticker_receipt.chosen_id %}
+          <p class="hash-line"><span class="k">chosen id</span> <span class="v mono">{{ ticker_receipt.chosen_id }}</span></p>
+          {% endif %}
+          <p class="hash-line"><span class="k">as of</span> <time class="v" datetime="{{ ticker_receipt.as_of }}">{{ ticker_receipt.as_of_text }}</time></p>
+          <p class="hash-line"><span class="k">{{ ticker_receipt.endpoint_key }}</span> <span class="v mono">{{ ticker_receipt.field_path }}</span></p>
+        </aside>
+        {% endif %}
         {% if source_report_id %}
         <p class="hint"><a href="/r/{{ source_report_id }}">Original recorded memo</a></p>
         {% endif %}

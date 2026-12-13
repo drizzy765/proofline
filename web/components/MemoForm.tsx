@@ -63,7 +63,11 @@ export function MemoForm({
         return;
       }
       if (body.kind === "memo" || body.kind === "blocked") {
-        router.push(`/r/${body.report_id}`);
+        const via =
+          body.kind === "memo" && "via" in body && typeof body.via === "string" && body.via
+            ? `?via=${encodeURIComponent(body.via)}`
+            : "";
+        router.push(`/r/${body.report_id}${via}`);
         return;
       }
       setError("The API returned an unexpected response.");

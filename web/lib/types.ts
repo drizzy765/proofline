@@ -49,6 +49,17 @@ export type ReportView = {
   lines: LineView[];
 };
 
+export type TickerReceipt = {
+  title: string;
+  query: string;
+  candidate_count: number;
+  chosen_id: string | null;
+  as_of: string;
+  as_of_text: string;
+  endpoint_key: string;
+  field_path: string;
+};
+
 export type MemoPayload = {
   kind: "memo";
   sentence: string;
@@ -63,6 +74,7 @@ export type MemoPayload = {
   recorded_at_text: string;
   freshness_disclosure?: string | null;
   source_report_id?: string | null;
+  ticker_receipt?: TickerReceipt | null;
   name: string | null;
   symbol: string | null;
   derived: { text: string; fn: string; fn_version: string }[];
@@ -92,6 +104,7 @@ export type CreatedPayload = {
   kind: "memo" | "blocked";
   report_id: string;
   share_path: string;
+  via?: string | null;
 };
 export type AmbiguousPayload = {
   kind: "ambiguous";
