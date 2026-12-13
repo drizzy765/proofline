@@ -196,16 +196,18 @@ def register_report_routes(
         named = name_symbol(report.subject_id) if report.subject_id is not None else None
         bundle_hash = document.get("bundle_hash")
         disclosure, source_id = freshness_fields(document)
+        anchored = is_anchored(document)
+        template_name = "report.html" if anchored else "report_unanchored.html"
         return templates.TemplateResponse(
             request,
-            "report.html",
+            template_name,
             {
                 "report": report,
                 "sentence": VERIFIED_SENTENCE,
                 "attribution_text": ATTRIBUTION_TEXT,
                 "attribution_url": ATTRIBUTION_URL,
                 "tamper_enabled": tamper_enabled,
-                "anchored": is_anchored(document),
+                "anchored": anchored,
                 "signature": anchor_signature(document),
                 "explorer_url": anchor_explorer_url(document),
                 "recorded_age": age_text(report.created_at, datetime.now(UTC)),

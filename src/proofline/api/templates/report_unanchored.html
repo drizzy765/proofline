@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }}{% else %}Token memo{% endif %}</title>
+  <link rel="icon" href="/static/proofline-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/proofline.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/menu.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="page">
+      <a class="brand" href="/" aria-label="Proofline home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+        <span class="wordmark">Proofline</span>
+      </a>
+      <nav id="primary-nav" class="nav" aria-label="Primary">
+        <a href="/">Memo</a>
+        <a href="/proof">Proof</a>
+        <a href="/compare">Compare</a>
+        <a href="/batch">Batch</a>
+        <a href="/blocks">Blocks</a>
+        <a href="https://github.com/drizzy765/proofline" rel="noreferrer">GitHub</a>
+      </nav>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page">
+      <article class="receipt memo" aria-labelledby="memo-title">
+        <span class="perf-top"></span><span class="perf-bottom"></span>
+        <span class="stub-line"></span><span class="punch t"></span><span class="punch b"></span>
+
+        <div class="memo-head">
+          <div>
+            <span class="stamp stamp--stale" role="img" aria-label="State: unanchored — receipts are live, the hash is not on chain">UNANCHORED</span>
+            <h2 class="memo-title" id="memo-title" style="margin-top:14px">{% if title %}{{ title }}{% else %}Token memo{% endif %}</h2>
+            {% if report.subject_id %}<p class="mint">{{ report.subject_id }}</p>{% endif %}
+          </div>
+        </div>
+
+        <p class="asof" role="status"><span class="glyph" aria-hidden="true">◷</span> Anchoring runs on the CLI — this memo's receipts are live, its hash is not on chain.</p>
+        <p class="meta-line">Recorded <time datetime="{{ report.created_at }}">{{ recorded_at_text }}</time>.{% if freshness_disclosure %} {{ freshness_disclosure }}{% else %} Freshness is a separate refetch and is not performed here.{% endif %}</p>
+        {% if ticker_receipt %}
+        <aside class="ticker-receipt" aria-label="{{ ticker_receipt.title }}">
+          <p class="cardhead"><span class="k">{{ ticker_receipt.title }}</span></p>
+          <p class="hash-line"><span class="k">query</span> <span class="v mono">{{ ticker_receipt.query }}</span></p>
+          <p class="hash-line"><span class="k">candidates</span> <span class="v mono">{{ ticker_receipt.candidate_count }}</span></p>
+          {% if ticker_receipt.chosen_id %}
+          <p class="hash-line"><span class="k">chosen id</span> <span class="v mono">{{ ticker_receipt.chosen_id }}</span></p>
+          {% endif %}
+          <p class="hash-line"><span class="k">as of</span> <time class="v" datetime="{{ ticker_receipt.as_of }}">{{ ticker_receipt.as_of_text }}</time></p>
+          <p class="hash-line"><span class="k">{{ ticker_receipt.endpoint_key }}</span> <span class="v mono">{{ ticker_receipt.field_path }}</span></p>
+        </aside>
+        {% endif %}
+        {% if source_report_id %}
+        <p class="hint"><a href="/r/{{ source_report_id }}">Original recorded memo</a></p>
+        {% endif %}
+
+        {% if explorer_url %}
+        <p class="hash-line"><span class="k">Memo transaction:</span> <a class="v mono-token" href="{{ explorer_url }}">{{ signature[:20] }}…</a></p>
+        {% endif %}
+
+        <div class="memo-tools">
+          <span class="tool-label">Share</span>
+          <span class="mono-token" id="share-path">{{ share_path }}</span>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="navigator.clipboard.writeText('{{ share_path }}')">Copy</button>
+          <a class="btn btn-secondary btn-sm" href="/r/{{ report.report_id }}/bundle.json">Download bundle</a>
+        </div>
+        <p class="hint">Live memos are not permanent — download the bundle to keep it.</p>
+
+        <p class="meta-line" style="max-width:78ch;margin-top:18px;padding-top:16px;border-top:1px solid var(--line-2)">{{ sentence }}</p>
+
+        <ul class="rows">
+          {% for line in report.lines %}
+          <li id="line-{{ line.line_id }}">
+            {% if line.status == 'bound' %}
+            <button class="row" type="button" style="--i:{{ loop.index0 }}" aria-expanded="false"
+              hx-get="/r/{{ report.report_id }}/lines/{{ line.line_id }}" hx-target="#receipt" hx-swap="innerHTML">
+              <span class="n">{{ loop.index }}</span>
+              <span class="k">{{ line.label }}</span>
+              <span class="v">{{ line.button_text }}</span>
+            </button>
+            {% else %}
+            <div class="row is-unbound" style="--i:{{ loop.index0 }};cursor:default">
+              <span class="n">{{ loop.index }}</span>
+              <span class="k">{{ line.label }}</span>
+              <span class="v unbound">{{ line.button_text }}</span>
+            </div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+
+        {% if derived %}
+        <p class="read">{% for read in derived %}{{ read.text }}{% endfor %}</p>
+        {% endif %}
+        <p class="hint">Select a line to open its receipt.</p>
+        <div id="receipt" aria-live="polite"></div>
+
+        <div class="receipt-foot">
+          {% if tamper_enabled and anchored %}
+          <button class="btn btn-destructive" type="button"
+            hx-post="/api/demo/tamper" hx-target="#tamper" hx-swap="innerHTML"
+            hx-vals='{"report_id": "{{ report.report_id }}"}'>Change one digit</button>
+          {% else %}
+          {% if not anchored %}<span class="hint">This memo is not anchored; the tamper demo runs on <a href="/r/hand-built">Bonk</a>.</span>{% else %}<span></span>{% endif %}
+          {% endif %}
+          <span class="verdict verdict--stale"><span class="glyph" aria-hidden="true">◷</span> not on chain</span>
+        </div>
+        <div id="tamper" aria-live="polite"></div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="page">
+      <p class="verdict-copy"><b>VERIFIED</b> means the cited CoinGecko fields, the receipt chain, and the on-chain hash all match. It does not mean the full response was republished or that the price is still current. Freshness is a separate refetch check.</p>
+      <div class="attrib">
+        <a class="brand" href="/" aria-label="Proofline home">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
+          <span class="wordmark">Proofline</span>
+        </a>
+        <span class="powered"><a href="{{ attribution_url }}">{{ attribution_text }}</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
