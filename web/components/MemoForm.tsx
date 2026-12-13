@@ -81,6 +81,7 @@ export function MemoForm({
           placeholder={recordedMint}
           autoComplete="off"
           spellCheck={false}
+          required
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "form-error" : empty ? "form-hint" : undefined}
         />
@@ -141,7 +142,7 @@ export function MemoForm({
         className="btn btn-primary"
         type="submit"
         style={{ width: "100%" }}
-        disabled={empty || busy}
+        disabled={busy}
         aria-busy={busy}
       >
         Write memo

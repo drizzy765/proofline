@@ -194,9 +194,10 @@ a{color:inherit}
   border:1px solid var(--ink);cursor:pointer;
   transition:background 120ms linear, color 120ms linear, border-color 120ms linear;
 }
-.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary{background:var(--ink);color:var(--paper);border-radius:3px}
 .btn-primary:hover{background:#000;border-color:#000}
 .btn-primary:active{background:#000;transform:translateY(1px)}
+.btn-primary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn-primary[disabled]{background:var(--paper-3);color:var(--ink-3);border-color:var(--line-2);cursor:not-allowed}
 .btn-secondary{background:transparent;color:var(--ink);border-color:var(--line-strong)}
 .btn-secondary:hover{background:var(--paper-2);border-color:var(--ink)}
