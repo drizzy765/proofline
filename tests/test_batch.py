@@ -38,6 +38,7 @@ def test_batch_flags_liq_mcap_above_100() -> None:
     response = TestClient(create_app(_BUNDLES)).get("/api/batch")
     rows = response.json()["rows"]
     sfler = next(row for row in rows if row["token"] == "SLERF")
+    assert sfler["liq_mcap"].startswith("—")
     assert "reserve exceeds market cap" in sfler["liq_mcap"]
     assert "quote asset" in sfler["liq_mcap"]
 

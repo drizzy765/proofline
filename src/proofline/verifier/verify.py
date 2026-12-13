@@ -9,6 +9,7 @@ bodies, so V4 checks those excerpts, the catalog, and the calculators.
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
 from datetime import UTC, datetime
@@ -27,7 +28,7 @@ from proofline.ledger.models import ChainError, Receipt, verify_receipts
 from proofline.solana import messages
 from proofline.solana.memo import MemoError, memo_text
 from proofline.solana.readback import MemoNotFound, fetch_memo
-from proofline.solana.readback_cache import CachedRead, recall, remember
+from proofline.solana.readback_cache import CachedRead, recall, recall_fresh, remember
 from proofline.solana.rpc import Rpc, RpcError
 from proofline.verifier.anchor_status import classify_readback
 
@@ -78,6 +79,8 @@ class Readback(BaseModel):
     endpoint: str | None = None
     signature: str | None = None
     read_at: str | None = None
+    cached: bool = False
+    age_seconds: int | None = None
 
 
 class VerifyResult(BaseModel):
@@ -132,6 +135,7 @@ def verify(
     offline: bool = False,
     allowed_signers: AbstractSet[str] | None = None,
     catalog: Catalog | None = None,
+    cache_ttl_s: float | None = None,
 ) -> VerifyResult:
     """Return the status of ``bundle``. Refetch does not change the status.
 
@@ -179,6 +183,7 @@ def verify(
         rpc=rpc,
         offline=offline,
         allowed_signers=allowed_signers,
+        cache_ttl_s=cache_ttl_s,
     )
     steps.append(Step(id="V5", status=v5_state, detail=v5_detail))
     return _finish(status, steps, memo, readback)
@@ -372,6 +377,7 @@ def _anchor_step(
     rpc: Rpc | None,
     offline: bool,
     allowed_signers: AbstractSet[str] | None,
+    cache_ttl_s: float | None = None,
 ) -> tuple[Status, StepState, str, Readback | None]:
     anchor = document.get("anchor")
     if anchor is None:
@@ -397,6 +403,33 @@ def _anchor_step(
         expected = memo_text(str(document["bundle_hash"]))
     except MemoError:
         return "INVALID", "fail", "bundle hash is missing", None
+    if cache_ttl_s is not None:
+        cached = recall_fresh(str(signature), cache_ttl_s)
+        if (
+            cached is not None
+            and cached.memo == expected
+            and cached.signer in signers
+            and _block_time_ok(document, cached.block_time)
+        ):
+            reference = datetime.now(UTC)
+            block_time_text = (
+                messages.format_block_time(cached.block_time, reference)
+                if cached.block_time is not None
+                else None
+            )
+            age = int(max(0.0, time.time() - (cached.read_epoch or 0.0)))
+            metadata = Readback(
+                slot=cached.slot,
+                block_time=cached.block_time,
+                block_time_text=block_time_text,
+                commitment=cached.commitment,
+                endpoint=cached.endpoint,
+                signature=cached.signature,
+                read_at=cached.read_at,
+                cached=True,
+                age_seconds=age,
+            )
+            return "VERIFIED", "ok", "ok", metadata
     try:
         fetched = fetch_memo(signature, rpc)
     except RpcError:
@@ -435,6 +468,9 @@ def _anchor_step(
             commitment="finalized",
             endpoint=fetched.endpoint,
             read_at=read_at,
+            memo=fetched.memo,
+            signer=fetched.signer,
+            read_epoch=time.time(),
         ),
     )
     metadata = Readback(

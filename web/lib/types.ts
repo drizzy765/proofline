@@ -161,6 +161,8 @@ export type Readback = {
   endpoint: string | null;
   signature: string | null;
   read_at: string | null;
+  cached?: boolean;
+  age_seconds?: number | null;
 };
 export type VerifyPayload = {
   status: string;
