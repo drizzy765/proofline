@@ -158,11 +158,19 @@ On the recorded Bonk mint with model `openai/gpt-oss-120b`:
 - **Plain agent (no firewall):** `logs/demo/baseline.jsonl` — free-form memo with decimal figures that are not bound to claims.
 - **Proofline:** `logs/demo/proofline.jsonl` — fail-closed `blocked`, rule `FW-14`, after 3 attempts.
 
-Screenshots from the local server:
+Screenshots from the live judge UI (https://proofline-gray-sigma.vercel.app, 2026-12-13):
 
-- Report and receipt: `docs/media/report-receipt.png`
-- One-digit tamper vs mainnet: `docs/media/tamper-mismatch.png`
-- Proof list and Explorer: `docs/media/proof-explorer.png`
+**Report and receipt** — click a figure to open its CoinGecko field path, unit, mint, and as-of time.
+
+![Report and receipt](docs/media/report-receipt.png)
+
+**One-digit tamper vs mainnet** — Change one digit; V5 fails with memo mismatch. The stored bundle is unchanged.
+
+![One-digit tamper vs mainnet](docs/media/tamper-mismatch.png)
+
+**Proof list and Explorer** — anchored memos with Explorer links and Check chain now.
+
+![Proof list and Explorer](docs/media/proof-explorer.png)
 
 ---
 

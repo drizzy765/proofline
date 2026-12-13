@@ -30,7 +30,7 @@ The submitted product is the Solana token due-diligence memo in `docs/DECISIONS.
   - [ ] an `.env.example` (no real keys)
   - [ ] a short "How CoinGecko API is used" section
   - [ ] a "How Solana is used" section
-  - [ ] 2 to 4 screenshots or GIFs from real runs
+  - [x] 2 to 4 screenshots or GIFs from real runs
   - [ ] for an existing project, what was built from 1 Dec onward (this repo is new; still state the first-commit date and say nothing was reused, or list exactly what was)
 - [ ] **CoinGecko API data attributed wherever it is shown**, following CoinGecko's attribution guide. **(check)** Open the attribution guide (linked from the listing's developer resources) and copy the required wording and logo rules into the UI and README.
 - [ ] Anything else (docs, deck) goes in the repo.
@@ -81,7 +81,7 @@ Tag **@coingecko_api** and **@superteam**. Post a progress thread during the bui
 - [ ] `/proof` on the local server lists the anchored memo. The Explorer link opens.
 - [ ] The VERIFIED sentence is on the report page, in the README, and in the video.
 - [ ] Attribution is visible on the UI and in the README.
-- [ ] Screenshots or GIFs (2 to 4) from real runs are under `docs/media/` and referenced from the README.
+- [x] Screenshots or GIFs (2 to 4) from real runs are under `docs/media/` and referenced from the README. Recaptured from the live Vercel UI on 2026-12-13.
 - [ ] Secrets check on the full history is clean.
 - [ ] If the bonus benchmark was not run, the README says so and shows no metric table.
 - [ ] Submission made. Confirmation captured.
