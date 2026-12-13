@@ -187,13 +187,14 @@ def memo_payload(
     bundle_hash = document.get("bundle_hash")
     disclosure, source_id = freshness_fields(document)
     reread = reread_stamp_text(report.created_at) if source_id is not None else None
+    anchored = is_anchored(document)
     return {
         "kind": "memo",
         "sentence": VERIFIED_SENTENCE,
         "attribution_text": ATTRIBUTION_TEXT,
         "attribution_url": ATTRIBUTION_URL,
         "tamper_enabled": tamper_enabled,
-        "anchored": is_anchored(document),
+        "anchored": anchored,
         "signature": anchor_signature(document),
         "explorer_url": anchor_explorer_url(document),
         "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
@@ -209,7 +210,7 @@ def memo_payload(
         ],
         "share_path": f"/r/{report.report_id}",
         "bundle_href": f"/r/{report.report_id}/bundle.json",
-        "verify_command": verify_command(path.name, cluster),
+        "verify_command": verify_command(path.name, cluster) if anchored else "",
         "freshness_disclosure": disclosure,
         "source_report_id": source_id,
         "ticker_receipt": receipt_for_report(report_id, via),

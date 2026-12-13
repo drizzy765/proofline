@@ -74,25 +74,30 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
   }
 
   const reread = Boolean(memo.source_report_id);
+  const unanchored = !memo.anchored;
   const stampClass = tampered
     ? "stamp stamp--tampered stamp--play"
-    : stale
+    : stale || unanchored
       ? "stamp stamp--stale"
       : "stamp";
   const stampWord = tampered
     ? "TAMPERED"
     : stale
       ? "Stale"
-      : reread
-        ? rereadStamp(memo.report.created_at)
-        : "Recorded";
+      : unanchored
+        ? "UNANCHORED"
+        : reread
+          ? rereadStamp(memo.report.created_at)
+          : "Recorded";
   const stampAlt = tampered
     ? "State: tampered — the file no longer matches the on-chain hash"
     : stale
       ? "State: stale — figures are shown as previously recorded"
-      : reread
-        ? "State: re-read — this bundle was generated from a later CoinGecko read"
-        : "State: recorded";
+      : unanchored
+        ? "State: unanchored — receipts are live, the hash is not on chain"
+        : reread
+          ? "State: re-read — this bundle was generated from a later CoinGecko read"
+          : "State: recorded";
 
   return (
     <article className="receipt memo enter-card" aria-labelledby="memo-title">
@@ -113,6 +118,16 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
           {memo.report.subject_id ? <p className="mint">{memo.report.subject_id}</p> : null}
         </div>
       </div>
+
+      {unanchored ? (
+        <p className="asof" role="status">
+          <span className="glyph" aria-hidden="true">
+            ◷
+          </span>
+          Anchoring runs on the CLI — this memo&apos;s receipts are live, its hash is
+          not on chain.
+        </p>
+      ) : null}
 
       <p className="meta-line">
         {reread ? (
@@ -185,12 +200,18 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
         </a>
       </div>
 
-      <div className="hash-line verify-line">
-        <span>
-          <span className="k">Verify</span> <span className="v">{memo.verify_command}</span>
-        </span>
-        <CopyButton value={memo.verify_command} />
-      </div>
+      {unanchored ? (
+        <p className="hint">Live memos are not permanent — download the bundle to keep it.</p>
+      ) : null}
+
+      {memo.anchored ? (
+        <div className="hash-line verify-line">
+          <span>
+            <span className="k">Verify</span> <span className="v">{memo.verify_command}</span>
+          </span>
+          <CopyButton value={memo.verify_command} />
+        </div>
+      ) : null}
 
       <p
         className="meta-line"
@@ -272,11 +293,11 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
         ) : (
           <span />
         )}
-        <span className={`verdict ${tampered ? "verdict--bad" : stale ? "verdict--stale" : "verdict--ok"}`}>
+        <span className={`verdict ${tampered ? "verdict--bad" : stale || unanchored ? "verdict--stale" : "verdict--ok"}`}>
           <span className="glyph" aria-hidden="true">
-            {tampered ? "✕" : stale ? "◷" : "✓"}
+            {tampered ? "✕" : stale || unanchored ? "◷" : "✓"}
           </span>{" "}
-          {tampered ? "memo mismatch" : stale ? "stale" : "bundle hash matches"}
+          {tampered ? "memo mismatch" : stale ? "stale" : unanchored ? "not on chain" : "bundle hash matches"}
         </span>
       </div>
 
