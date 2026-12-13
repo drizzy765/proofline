@@ -64,6 +64,7 @@
         </div>
         <div class="hash-line verify-line">
           <span><span class="k">Verify</span> <span class="v">{{ row.verify_command }}</span></span>
+          <button class="btn btn-secondary btn-sm" type="button" onclick="navigator.clipboard.writeText('{{ row.verify_command }}')">Copy</button>
         </div>
         <form class="btn-row" hx-post="/api/proof/verify" hx-target="#chain-{{ row.report_id }}" hx-swap="innerHTML">
           <input type="hidden" name="report_id" value="{{ row.report_id }}">

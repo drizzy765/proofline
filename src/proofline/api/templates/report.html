@@ -36,7 +36,7 @@
 
         <div class="memo-head">
           <div>
-            <span class="stamp" role="img" aria-label="State: recorded">Recorded</span>
+            {% if reread_stamp %}<span class="stamp" role="img" aria-label="State: re-read — this bundle was generated from a later CoinGecko read">{{ reread_stamp }}</span>{% else %}<span class="stamp" role="img" aria-label="State: recorded">Recorded</span>{% endif %}
             <h2 class="memo-title" id="memo-title" style="margin-top:14px">{% if title %}{{ title }}{% else %}Token memo{% endif %}</h2>
             {% if report.subject_id %}<p class="mint">{{ report.subject_id }}</p>{% endif %}
           </div>
@@ -110,7 +110,7 @@
             hx-post="/api/demo/tamper" hx-target="#tamper" hx-swap="innerHTML"
             hx-vals='{"report_id": "{{ report.report_id }}"}'>Change one digit</button>
           {% else %}
-          <span class="hint">This memo is not anchored; the tamper demo runs on <a href="/r/hand-built">Bonk</a>.</span>
+          {% if not anchored %}<span class="hint">This memo is not anchored; the tamper demo runs on <a href="/r/hand-built">Bonk</a>.</span>{% else %}<span></span>{% endif %}
           {% endif %}
           <span class="verdict verdict--ok"><span class="glyph" aria-hidden="true">✓</span> bundle hash matches</span>
         </div>

@@ -30,14 +30,14 @@
   <main id="main">
     <div class="page">
       <section class="hero" style="padding-bottom:20px">
-        <h1>Compare memos</h1>
-        <p class="lede">Two saved memos, side by side. This page reads files on disk; it does not call CoinGecko.</p>
+        <h1>Compare two saved memos</h1>
+        <p class="lede">Both sides are files on disk. This page does not call CoinGecko and it does not send a Solana transaction.</p>
       </section>
 
       {% if message %}
       <p class="err-line" role="alert"><span class="glyph" aria-hidden="true">✕</span><span>{{ message }}</span></p>
       <p class="hint">Try <a href="/compare?a=hand-built&b=01a2660d-6e70-7a22-9bb1-9c5ede23c4ac">Bonk vs SLERF</a>.</p>
-      {% else %}
+      {% elif left and right %}
       {% set ns = namespace(identical=0) %}
       <section class="receipt" style="padding:24px 26px">
         <table class="diff-table">
@@ -59,6 +59,11 @@
         </table>
         <p class="hint">{{ ns.identical }} of {{ left.lines|length }} rows identical.</p>
         <p class="hint"><a href="/r/{{ left.report_id }}">Open {{ left.report_id }}</a> · <a href="/r/{{ right.report_id }}">Open {{ right.report_id }}</a></p>
+      </section>
+      {% else %}
+      <section class="receipt" style="padding:24px 26px">
+        <p class="hint" style="margin-top:0">Pick two recorded memos</p>
+        <p class="hint">Try <a href="/compare?a=hand-built&b=01a2660d-6e70-7a22-9bb1-9c5ede23c4ac">Bonk vs SLERF</a>.</p>
       </section>
       {% endif %}
     </div>

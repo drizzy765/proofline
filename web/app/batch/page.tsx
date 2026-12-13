@@ -9,7 +9,7 @@ import type { BatchPayload, ErrorPayload, Meta } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Batch memos",
+  title: { absolute: "Batch memos" },
 };
 
 const UNAVAILABLE = "not available from CoinGecko";

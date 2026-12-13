@@ -30,6 +30,22 @@ function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
 
+/** "RE-READ 13 DEC 13:05" from the second read's created-at stamp. */
+export function rereadStamp(iso: string | null | undefined): string {
+  if (!iso) {
+    return "RE-READ";
+  }
+  const value = new Date(iso);
+  if (Number.isNaN(value.getTime())) {
+    return "RE-READ";
+  }
+  const day = value.getUTCDate();
+  const month = MONTHS[value.getUTCMonth()].toUpperCase();
+  const hh = pad2(value.getUTCHours());
+  const mm = pad2(value.getUTCMinutes());
+  return `RE-READ ${day} ${month} ${hh}:${mm}`;
+}
+
 function relativeAge(seconds: number): string {
   if (seconds < 60) {
     return "just now";

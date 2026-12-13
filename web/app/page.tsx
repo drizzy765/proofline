@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import Link from "next/link";
 
 import { CopyButton } from "@/components/CopyButton";
@@ -5,10 +7,13 @@ import { MemoForm } from "@/components/MemoForm";
 import { MemoInteractive } from "@/components/MemoInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
-import { displayTitle } from "@/lib/format";
 import type { MemoPayload, Meta } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "Proofline — Every number, on the record." },
+};
 
 const MCP_COMMAND = `proofline mcp --transport stdio
 # tools: generate_verified_memo, verify_bundle, get_receipt`;
@@ -57,7 +62,9 @@ export default async function HomePage() {
           <div className="work">
             <MemoForm
               recordedMint={meta?.recorded_mint ?? ""}
-              recorded={meta?.recorded ?? []}
+              recordedGroups={meta?.recorded_groups ?? []}
+              recordedCount={meta?.recorded_count ?? 0}
+              liveFree={meta?.live_free ?? []}
             />
             {preview ? (
               <MemoInteractive memo={preview} />
@@ -195,7 +202,7 @@ export default async function HomePage() {
                 </p>
                 <p className="note">
                   Anything CoinGecko can&apos;t supply comes back as{" "}
-                  <span>&ldquo;not available from CoinGecko&rdquo;</span>, never an
+                  <span>&ldquo;not available from CoinGecko&rdquo;,</span> never an
                   estimate.
                 </p>
               </div>

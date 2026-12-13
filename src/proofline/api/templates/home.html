@@ -63,20 +63,35 @@
 
           <button class="btn btn-primary" type="submit" style="width:100%">Write memo</button>
 
-          {% if recorded %}
+          {% if recorded_groups %}
           <div class="recorded">
             <span class="rlabel">{{ recorded_count }} recorded memos</span>
-            {% for memo in recorded_preview %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+            {% for group in recorded_groups[:3] %}<a class="chip" href="{{ group.share_path }}">{% if group.name == group.symbol %}{{ group.name }}{% else %}{{ group.name }} · {{ group.symbol }}{% endif %}</a>{% endfor %}
             <details class="see-all">
               <summary>see all</summary>
-              <div class="chip-list">
-                {% for memo in recorded %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+              <div class="see-all-list">
+                {% for group in recorded_groups %}
+                {% set first = group.reads[0] %}
+                <div class="recorded-row">
+                  <a class="recorded-name" href="{{ group.share_path }}">{% if group.name == group.symbol %}{{ group.name }}{% else %}{{ group.name }} · {{ group.symbol }}{% endif %}</a>
+                  <span class="recorded-age mono">{{ first.age or first.recorded_at_text }}</span>
+                  {% if group.read_count > 1 %}
+                  <details class="reads">
+                    <summary>{{ group.read_count }} reads</summary>
+                    <ul>
+                      {% for read in group.reads %}
+                      <li><a href="{{ read.share_path }}">{{ read.recorded_at_text or read.created_at or read.name }}</a></li>
+                      {% endfor %}
+                    </ul>
+                  </details>
+                  {% endif %}
+                </div>
+                {% endfor %}
               </div>
             </details>
+            <p class="hint" style="margin:12px 0 0"><a href="/batch">Ten recorded memos in one table</a></p>
           </div>
           {% endif %}
-
-          <p class="hint" style="margin:12px 0 0"><a href="/batch">Ten recorded memos in one table</a></p>
 
           <ol class="how">
             <li>Paste a mint, or pick a recorded memo.</li>
@@ -91,7 +106,7 @@
           {% if preview %}
           <div class="memo-head">
             <div>
-              <span class="stamp" role="img" aria-label="State: recorded">Recorded</span>
+              {% if preview.reread_stamp %}<span class="stamp" role="img" aria-label="State: re-read — this bundle was generated from a later CoinGecko read">{{ preview.reread_stamp }}</span>{% else %}<span class="stamp" role="img" aria-label="State: recorded">Recorded</span>{% endif %}
               <h2 class="memo-title" id="memo-title" style="margin-top:14px">{% if preview.title %}{{ preview.title }}{% else %}Recorded memo{% endif %}</h2>
               <p class="mint">{{ preview.report.subject_id }}</p>
             </div>
@@ -179,6 +194,7 @@
                 <li class="row" style="cursor:default"><span class="n">2</span><span class="k">Market cap</span><span class="v">143.86M</span></li>
                 <li class="row" style="cursor:default"><span class="n">4</span><span class="k">Best-pool liquidity</span><span class="v">165.23K</span></li>
               </ul>
+              <p class="hash-line" style="margin-top:14px"><span class="k">bundle</span> <span class="v">9f2c41e0…c7ab</span> <span class="k">=</span> <span class="v">memo pzCgvz85…</span></p>
             </article>
             <p class="caption">The published memo carries a bundle hash and a Solana Memo transaction. proofline verify reads that memo back from chain before it prints anything.</p>
             <div class="btn-row"><a class="btn btn-secondary" href="/proof">See the anchored memos</a></div>

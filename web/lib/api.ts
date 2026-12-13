@@ -35,6 +35,7 @@ function timedOut(err: unknown): boolean {
 async function send<T>(
   path: string,
   init: RequestInit,
+  timeoutMs: number = FETCH_MS,
 ): Promise<{ status: number; body: T }> {
   let response: Response;
   try {
@@ -42,7 +43,7 @@ async function send<T>(
       ...init,
       cache: "no-store",
       credentials: "include",
-      signal: AbortSignal.timeout(FETCH_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
     if (timedOut(err)) {
@@ -63,13 +64,18 @@ export async function apiGet<T>(path: string): Promise<{ status: number; body: T
 export async function apiPost<T>(
   path: string,
   payload: Record<string, string>,
+  timeoutMs: number = FETCH_MS,
 ): Promise<{ status: number; body: T }> {
-  return send<T>(path, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      "Content-Type": "application/json",
+  return send<T>(
+    path,
+    {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
     },
-    body: JSON.stringify(payload),
-  });
+    timeoutMs,
+  );
 }

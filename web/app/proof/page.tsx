@@ -9,7 +9,7 @@ import type { Meta, ProofRow } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Anchored memos",
+  title: { absolute: "Anchored memos" },
 };
 
 export default async function ProofPage() {

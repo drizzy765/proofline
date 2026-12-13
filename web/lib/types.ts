@@ -1,9 +1,25 @@
-export type RecordedMemo = {
+export type RecordedRead = {
   report_id: string;
   name: string;
   symbol: string;
-  mint: string;
   share_path: string;
+  created_at: string;
+  recorded_at_text: string;
+  age: string;
+};
+
+export type RecordedMemo = RecordedRead & {
+  mint: string;
+  read_count: number;
+};
+
+export type RecordedGroup = {
+  mint: string;
+  name: string;
+  symbol: string;
+  share_path: string;
+  read_count: number;
+  reads: RecordedRead[];
 };
 
 export type Meta = {
@@ -11,10 +27,12 @@ export type Meta = {
   recorded_mint: string;
   recorded_count: number;
   recorded: RecordedMemo[];
+  recorded_groups: RecordedGroup[];
   sentence: string;
   attribution_text: string;
   attribution_url: string;
   tamper_enabled: boolean;
+  live_free: string[];
   github: string;
 };
 
@@ -72,6 +90,8 @@ export type MemoPayload = {
   bundle_hash: string | null;
   recorded_age: string;
   recorded_at_text: string;
+  is_reread?: boolean;
+  reread_stamp?: string | null;
   freshness_disclosure?: string | null;
   source_report_id?: string | null;
   ticker_receipt?: TickerReceipt | null;
@@ -106,9 +126,18 @@ export type CreatedPayload = {
   share_path: string;
   via?: string | null;
 };
+export type Candidate = {
+  name: string;
+  symbol: string;
+  coin_id: string | null;
+  recorded: boolean;
+  report_id: string | null;
+};
+
 export type AmbiguousPayload = {
   kind: "ambiguous";
-  candidates: { name: string; symbol: string }[];
+  recorded_count: number;
+  candidates: Candidate[];
 };
 
 export type ReportGet = MemoPayload | BlockedPayload | MissingPayload | ErrorPayload;
