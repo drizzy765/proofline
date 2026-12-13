@@ -143,7 +143,7 @@ def _open_rpc(document: dict[str, object], rpc: Rpc | None) -> tuple[Rpc | None,
     url = _RPC_URLS.get(cluster) if isinstance(cluster, str) else None
     if url is None:
         return None, None
-    client = HttpxRpc(url)
+    client = HttpxRpc(url, attempts=1, backoff_s=(0.2,), deadline_s=3.9, attempt_timeout_s=1.2)
     return client, client
 
 

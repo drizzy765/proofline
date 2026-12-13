@@ -115,15 +115,20 @@ def recorded_groups_payload(
                     **stamp,
                 }
             )
+        first = read_payloads[0] if read_payloads else None
+        if first is not None:
             recorded.append(
                 {
-                    "report_id": memo["report_id"],
-                    "name": memo["name"],
-                    "symbol": memo["symbol"],
-                    "mint": memo["mint"],
-                    "share_path": f"/r/{memo['report_id']}",
-                    "read_count": len(reads),
-                    **stamp,
+                    "report_id": first["report_id"],
+                    "name": first["name"],
+                    "symbol": first["symbol"],
+                    "mint": group["mint"],
+                    "share_path": first["share_path"],
+                    "read_count": len(read_payloads),
+                    **{
+                        key: first[key]
+                        for key in ("created_at", "recorded_at_text", "age")
+                    },
                 }
             )
         groups.append(

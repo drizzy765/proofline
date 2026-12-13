@@ -158,3 +158,29 @@ def test_exhausted_ladder_sleeps_the_three_second_backoff() -> None:
     assert rpc.call("getTransaction", ["sig", {}]) is None
     assert 3.0 in waits
     assert sum(waits) > 3.0
+
+
+def test_deadline_caps_the_ladder() -> None:
+    now = {"t": 0.0}
+    calls = {"n": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls["n"] += 1
+        return httpx.Response(500)
+
+    def sleeper(seconds: float) -> None:
+        now["t"] += seconds
+
+    rpc = HttpxRpc(
+        "https://rpc.example.invalid",
+        client=_client(handler),
+        attempts=3,
+        backoff_s=(0.5, 0.5, 0.5),
+        deadline_s=1.0,
+        sleeper=sleeper,
+        clock=lambda: now["t"],
+    )
+    with pytest.raises(RpcError):
+        rpc.call("getHealth", [])
+    assert now["t"] <= 1.0
+    assert calls["n"] == 2

@@ -16,14 +16,89 @@
         <span class="stamp stamp--stale" role="img" aria-label="State: ambiguous">Ambiguous</span>
         <h1 class="memo-title" style="margin-top:14px">Ambiguous ticker</h1>
         <p class="meta-line">More than one CoinGecko coin matched. No memo and no market figures.</p>
-        <ul class="candidates">
-          {% for row in candidates %}
-          <li><span class="mono">{{ row.name }} ({{ row.symbol }})</span></li>
+        <p class="err-line" role="alert"><span class="glyph" aria-hidden="true">✕</span><span>Proofline does not guess — pick one.</span></p>
+
+        <ul class="candidates" id="candidate-list" data-recorded-count="{{ recorded_count }}" data-candidates="{{ candidates|length }}">
+          {% for row in candidates[:8] %}
+          <li>
+            {% if row.report_id %}
+            <a class="candidate" href="/r/{{ row.report_id }}" aria-label="{{ row.name }} ({{ row.symbol }})">
+              <span class="candidate-name">{{ row.name }}</span> <span class="candidate-sym mono">({{ row.symbol }})</span>
+            </a>
+            {% else %}
+            <button type="button" class="candidate" aria-label="{{ row.name }} ({{ row.symbol }})"
+              data-name="{{ row.name }}" data-symbol="{{ row.symbol }}">
+              <span class="candidate-name">{{ row.name }}</span> <span class="candidate-sym mono">({{ row.symbol }})</span>
+            </button>
+            {% endif %}
+          </li>
           {% endfor %}
         </ul>
+
+        {% if candidates|length > 8 %}
+        <div class="candidate-scroll" id="more-candidates" hidden>
+          <ul class="candidates">
+            {% for row in candidates[8:] %}
+            <li>
+              {% if row.report_id %}
+              <a class="candidate" href="/r/{{ row.report_id }}" aria-label="{{ row.name }} ({{ row.symbol }})">
+                <span class="candidate-name">{{ row.name }}</span> <span class="candidate-sym mono">({{ row.symbol }})</span>
+              </a>
+              {% else %}
+              <button type="button" class="candidate" aria-label="{{ row.name }} ({{ row.symbol }})"
+                data-name="{{ row.name }}" data-symbol="{{ row.symbol }}">
+                <span class="candidate-name">{{ row.name }}</span> <span class="candidate-sym mono">({{ row.symbol }})</span>
+              </button>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <button type="button" class="link-btn" id="show-all" aria-expanded="false">show all {{ candidates|length }}</button>
+        {% endif %}
+
+        <p class="candidate-result" id="pick-result" role="status" hidden></p>
         <p class="hint"><a href="/">New memo</a></p>
       </article>
     </div>
   </main>
+
+  <script>
+    (() => {
+      const list = document.getElementById("candidate-list");
+      const result = document.getElementById("pick-result");
+      const more = document.getElementById("more-candidates");
+      const showAll = document.getElementById("show-all");
+      const total = list ? Number(list.dataset.recordedCount || "10") : 10;
+
+      function showResult(name, symbol) {
+        if (!result) return;
+        result.textContent = "";
+        result.append(name + " (" + symbol + ") — not recorded. Replay has " + total + " memos. ");
+        const link = document.createElement("a");
+        link.href = "/batch";
+        link.textContent = "See the recorded list";
+        result.append(link, ".");
+        result.hidden = false;
+      }
+
+      document.querySelectorAll("button.candidate").forEach((button) => {
+        button.addEventListener("click", () => {
+          showResult(button.dataset.name || "", button.dataset.symbol || "");
+        });
+      });
+
+      if (showAll && more) {
+        showAll.addEventListener("click", () => {
+          const open = more.hidden;
+          more.hidden = !open;
+          showAll.setAttribute("aria-expanded", String(open));
+          showAll.textContent = open
+            ? "show first 8"
+            : "show all " + (list.dataset.candidates || document.querySelectorAll(".candidate").length);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

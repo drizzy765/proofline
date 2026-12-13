@@ -39,8 +39,9 @@ def test_meta_is_json() -> None:
     assert payload["recorded_id"] == "hand-built"
     assert payload["recorded_mint"] == RECORDED_MINT
     assert payload["recorded_count"] == 10
-    assert len(payload["recorded"]) >= 10
+    assert len(payload["recorded"]) == 10
     assert len(payload["recorded_groups"]) == 10
+    assert all(row["name"] != "Bonk re-read" for row in payload["recorded"])
     bonk = next(
         group for group in payload["recorded_groups"] if group["mint"] == RECORDED_MINT
     )

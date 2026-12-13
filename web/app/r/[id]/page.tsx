@@ -4,7 +4,7 @@ import { BlockedView } from "@/components/BlockedView";
 import { MemoInteractive } from "@/components/MemoInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
-import { displayTitle } from "@/lib/format";
+import { reportTitle } from "@/lib/saved";
 import type { ReportGet } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -16,15 +16,7 @@ type PageProps = {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  try {
-    const { body } = await apiGet<ReportGet>(`/api/reports/${id}`);
-    if (body.kind === "memo") {
-      return { title: { absolute: displayTitle(body.name, body.symbol) } };
-    }
-  } catch {
-    // The page shows the API error; the title stays generic.
-  }
-  return { title: { absolute: "Token memo" } };
+  return { title: { absolute: reportTitle(id) } };
 }
 
 export default async function ReportPage({ params, searchParams }: PageProps) {

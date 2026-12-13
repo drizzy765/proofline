@@ -19,7 +19,13 @@ type PageProps = {
 };
 
 function figureClass(value: string): string {
-  return value === UNAVAILABLE ? "figure unbound" : "figure";
+  if (value === UNAVAILABLE) {
+    return "figure unbound";
+  }
+  if (value.includes("reserve exceeds")) {
+    return "figure flag";
+  }
+  return "figure";
 }
 
 export default async function BatchPage({ searchParams }: PageProps) {
@@ -47,7 +53,7 @@ export default async function BatchPage({ searchParams }: PageProps) {
 
   return (
     <>
-      <SiteHeader current="/" />
+      <SiteHeader current="/batch" />
       <main id="main">
         <div className="page">
           <section className="hero" style={{ paddingBottom: "20px" }}>

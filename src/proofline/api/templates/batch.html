@@ -20,6 +20,7 @@
         <a href="/">Memo</a>
         <a href="/proof">Proof</a>
         <a href="/compare">Compare</a>
+        <a href="/batch" aria-current="page">Batch</a>
         <a href="/blocks">Blocks</a>
         <a href="https://github.com/drizzy765/proofline" rel="noreferrer">GitHub</a>
       </nav>
@@ -69,7 +70,7 @@
                 </td>
                 <td class="figure{% if row.price == 'not available from CoinGecko' %} unbound{% endif %}">{{ row.price }}</td>
                 <td class="figure{% if row.mcap == 'not available from CoinGecko' %} unbound{% endif %}">{{ row.mcap }}</td>
-                <td class="figure{% if row.liq_mcap == 'not available from CoinGecko' %} unbound{% endif %}">{{ row.liq_mcap }}</td>
+                <td class="figure{% if row.liq_mcap == 'not available from CoinGecko' %} unbound{% elif 'reserve exceeds' in row.liq_mcap %} flag{% endif %}">{{ row.liq_mcap }}</td>
                 <td class="figure{% if row.top10 == 'not available from CoinGecko' %} unbound{% endif %}">{{ row.top10 }}</td>
                 <td class="figure">{{ row.verdict }}</td>
                 <td class="figure">{{ row.age }}</td>

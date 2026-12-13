@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/", label: "Memo", external: false },
   { href: "/proof", label: "Proof", external: false },
   { href: "/compare", label: "Compare", external: false },
+  { href: "/batch", label: "Batch", external: false },
   { href: "/blocks", label: "Blocks", external: false },
   { href: "https://github.com/drizzy765/proofline", label: "GitHub", external: true },
 ] as const;

@@ -34,6 +34,14 @@ def test_batch_default_is_ten_unique_anchored_memos() -> None:
             assert row[key] != "N/A"
 
 
+def test_batch_flags_liq_mcap_above_100() -> None:
+    response = TestClient(create_app(_BUNDLES)).get("/api/batch")
+    rows = response.json()["rows"]
+    sfler = next(row for row in rows if row["token"] == "SLERF")
+    assert "reserve exceeds market cap" in sfler["liq_mcap"]
+    assert "quote asset" in sfler["liq_mcap"]
+
+
 def test_batch_unknown_mint_is_200_with_help_and_unbound_cells() -> None:
     response = TestClient(create_app(_BUNDLES)).get(
         "/api/batch",

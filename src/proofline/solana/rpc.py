@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Protocol
 
 import httpx
@@ -112,7 +112,10 @@ class HttpxRpc:
         attempts: int = DEFAULT_ATTEMPTS,
         backoff_s: Sequence[float] = DEFAULT_BACKOFF_S,
         timeout_s: float = DEFAULT_TIMEOUT_S,
+        attempt_timeout_s: float | None = None,
+        deadline_s: float | None = None,
         sleeper=time.sleep,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.url = url
         self._urls = rpc_urls(url)
@@ -120,18 +123,36 @@ class HttpxRpc:
         self._owns_client = client is None
         self._attempts = attempts
         self._backoff = list(backoff_s)
+        self._attempt_timeout_s = attempt_timeout_s
+        self._deadline_s = deadline_s
+        self._deadline_at: float | None = None
+        self._clock = clock
         self._sleeper = sleeper
         self.last_endpoint: str | None = None
 
     def call(self, method: str, params: list[object], *, retry_if=None) -> object:
+        self._deadline_at = (
+            self._clock() + self._deadline_s if self._deadline_s is not None else None
+        )
         if method == "getTransaction":
             return self._call_transaction(method, params, retry_if=retry_if)
         return self._call_plain(method, params)
+
+    def _remaining(self) -> float | None:
+        if self._deadline_at is None:
+            return None
+        return self._deadline_at - self._clock()
+
+    def _expired(self) -> bool:
+        remaining = self._remaining()
+        return remaining is not None and remaining <= 0
 
     def _call_plain(self, method: str, params: list[object]) -> object:
         last: Exception | None = None
         for url in self._urls:
             for attempt in range(self._attempts):
+                if self._expired():
+                    raise RpcError("could not reach Solana just now") from last
                 try:
                     result = self._post(url, method, params)
                 except RpcError as exc:
@@ -154,6 +175,8 @@ class HttpxRpc:
         urls = self._urls
         for url_index, url in enumerate(urls):
             for attempt in range(self._attempts):
+                if self._expired():
+                    raise RpcError("could not reach Solana just now") from last
                 try:
                     result = self._post(url, method, params)
                 except RpcError as exc:
@@ -177,18 +200,34 @@ class HttpxRpc:
     def _sleep_attempt(self, attempt: int) -> None:
         if not self._backoff:
             return
-        self._sleeper(self._backoff[min(attempt, len(self._backoff) - 1)])
+        wait = self._backoff[min(attempt, len(self._backoff) - 1)]
+        remaining = self._remaining()
+        if remaining is not None:
+            wait = min(wait, max(0.0, remaining))
+        if wait > 0:
+            self._sleeper(wait)
 
     def _wait(self, index: int) -> int:
         self._sleep_attempt(index)
         return index + 1
 
     def _post(self, url: str, method: str, params: list[object]) -> object:
-        try:
-            response = self._client.post(
-                url,
-                json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+        remaining = self._remaining()
+        if remaining is not None and remaining <= 0:
+            raise RpcError("rpc deadline reached")
+        timeout = remaining
+        if self._attempt_timeout_s is not None:
+            timeout = (
+                min(timeout, self._attempt_timeout_s)
+                if timeout is not None
+                else self._attempt_timeout_s
             )
+        payload = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+        try:
+            if timeout is not None:
+                response = self._client.post(url, json=payload, timeout=max(0.05, timeout))
+            else:
+                response = self._client.post(url, json=payload)
             response.raise_for_status()
             payload = response.json()
         except (httpx.HTTPError, ValueError) as exc:

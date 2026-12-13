@@ -26,7 +26,7 @@ Hosted: https://proofline-gray-sigma.vercel.app · https://proofline-55q3.onrend
 
 **Known limits:** 10 recorded mints in replay. Live runs on those recorded mints are public and rate-limited; other mints need the passcode. Freshness exists only on the refreshed Bonk memo. `/batch` is the ten-mint table. No trading, no wallet.
 
-**Tests:** `pytest` — 308 passed (13 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
+**Tests:** `pytest` — 310 passed (13 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
 
 Captured 13 Dec 2026, public mainnet RPC:
 
