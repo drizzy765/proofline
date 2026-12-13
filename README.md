@@ -192,19 +192,23 @@ On the recorded Bonk mint with model `openai/gpt-oss-120b`:
 - **Plain agent (no firewall):** `logs/demo/baseline.jsonl` — free-form memo with decimal figures that are not bound to claims.
 - **Proofline:** `logs/demo/proofline.jsonl` — fail-closed `blocked`, rule `FW-14`, after 3 attempts.
 
-Screenshots from the live judge UI (https://proofline-gray-sigma.vercel.app, 2026-12-13):
+Screenshots from the local Next.js judge UI on this branch (13 Dec 2026). Tamper is a live `POST /api/demo/tamper` on the recorded Bonk memo. Reduced-motion is `prefers-reduced-motion: reduce` on `/`.
 
-**Report and receipt** — click a figure to open its CoinGecko field path, unit, mint, and as-of time.
+- `/` — [1440](docs/media/landing-1440.png) · [375](docs/media/landing-375.png)
+- `/r/hand-built` — [1440](docs/media/report-1440.png) · [375](docs/media/report-375.png)
+- `/proof` — [1440](docs/media/proof-1440.png) · [375](docs/media/proof-375.png)
+- `/compare` — [1440](docs/media/compare-1440.png) · [375](docs/media/compare-375.png)
+- `/blocks` — [1440](docs/media/blocks-1440.png) · [375](docs/media/blocks-375.png)
+- Tampered — [1440](docs/media/tampered-1440.png)
+- Reduced motion — [1440](docs/media/reduced-motion-1440.png)
 
-![Report and receipt](docs/media/report-receipt.png)
+![Landing 1440](docs/media/landing-1440.png)
 
-**One-digit tamper vs mainnet** — Change one digit; V5 fails with memo mismatch. The stored bundle is unchanged.
+![Landing 375](docs/media/landing-375.png)
 
-![One-digit tamper vs mainnet](docs/media/tamper-mismatch.png)
+![Tampered memo](docs/media/tampered-1440.png)
 
-**Proof list and Explorer** — anchored memos with Explorer links and Check chain now.
-
-![Proof list and Explorer](docs/media/proof-explorer.png)
+![Blocks pair](docs/media/blocks-1440.png)
 
 ---
 
