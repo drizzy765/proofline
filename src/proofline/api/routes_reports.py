@@ -27,7 +27,15 @@ from proofline.api.json_api import (
     wants_json,
 )
 from proofline.api.rate_limit import IpRateLimit
-from proofline.api.recorded import RECORDED_MEMOS, display_title, name_symbol, resolve_recorded
+from proofline.api.recorded import (
+    RECORDED_MEMOS,
+    display_title,
+    name_symbol,
+    replay_help,
+    resolve_recorded,
+    unique_mint_count,
+    unique_mints,
+)
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -345,10 +353,7 @@ def register_report_routes(
                     return JSONResponse(
                         {
                             "kind": "error",
-                            "error": (
-                                "Replay has Bonk, dogwifhat and SLERF. Paste one of "
-                                "those, or start a live run."
-                            ),
+                            "error": replay_help(),
                             "recorded": [
                                 {
                                     "name": memo["name"],
@@ -363,7 +368,7 @@ def register_report_routes(
                 return _home_error(
                     request,
                     templates,
-                    "Replay has Bonk, dogwifhat and SLERF. Paste one of those, or start a live run.",
+                    replay_help(),
                 )
             if json_out:
                 return JSONResponse(
@@ -424,6 +429,8 @@ def _base_home(error: str | None) -> dict[str, object]:
         "sentence": VERIFIED_SENTENCE,
         "error": error,
         "recorded": RECORDED_MEMOS,
+        "recorded_preview": unique_mints()[:3],
+        "recorded_count": unique_mint_count(),
         "preview": None,
     }
 

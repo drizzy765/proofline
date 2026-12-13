@@ -47,7 +47,83 @@ RECORDED_MEMOS: list[RecordedMemo] = [
         "mint": "7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3",
         "tickers": ["slerf", "slf"],
     },
+    {
+        "report_id": "01a26f89-ef73-7960-83e2-8dea8590a705",
+        "name": "POPCAT",
+        "symbol": "POPCAT",
+        "mint": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+        "tickers": ["popcat"],
+    },
+    {
+        "report_id": "01a26f8a-2454-7d52-a0f7-634c1d92a16e",
+        "name": "MEW",
+        "symbol": "MEW",
+        "mint": "MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5",
+        "tickers": ["mew"],
+    },
+    {
+        "report_id": "01a26f8a-5528-72d3-b364-48f02e2178a2",
+        "name": "PNUT",
+        "symbol": "PNUT",
+        "mint": "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump",
+        "tickers": ["pnut"],
+    },
+    {
+        "report_id": "01a26f8a-82b4-7cb8-8da9-043a2363db73",
+        "name": "BOME",
+        "symbol": "BOME",
+        "mint": "ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82",
+        "tickers": ["bome"],
+    },
+    {
+        "report_id": "01a26f8a-b454-7365-96c7-d24684ec29f8",
+        "name": "Fartcoin",
+        "symbol": "Fartcoin",
+        "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "tickers": ["fartcoin"],
+    },
+    {
+        "report_id": "01a26f8a-e55c-7b03-93cb-ec34defb4865",
+        "name": "GIGA",
+        "symbol": "GIGA",
+        "mint": "63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9",
+        "tickers": ["giga"],
+    },
+    {
+        "report_id": "01a26f8b-1654-7dc8-9b45-93be3bbd1d99",
+        "name": "PONKE",
+        "symbol": "PONKE",
+        "mint": "5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC",
+        "tickers": ["ponke"],
+    },
 ]
+
+
+def unique_mints() -> list[RecordedMemo]:
+    """One recorded memo per mint, in catalog order. Skips freshness re-reads."""
+    seen: set[str] = set()
+    unique: list[RecordedMemo] = []
+    for memo in RECORDED_MEMOS:
+        if memo["mint"] in seen:
+            continue
+        seen.add(memo["mint"])
+        unique.append(memo)
+    return unique
+
+
+def unique_mint_count() -> int:
+    """How many distinct mints replay can resolve."""
+    return len(unique_mints())
+
+
+def replay_help() -> str:
+    """Unknown-input copy. Names every distinct recorded token."""
+    names = [memo["name"] for memo in unique_mints()]
+    if len(names) >= 3:
+        listed = ", ".join(names[:-1]) + f" and {names[-1]}"
+    else:
+        listed = " and ".join(names)
+    return f"Replay has {listed}. Paste one of those, or start a live run."
 
 
 def resolve_recorded(query: str) -> RecordedMemo | None:

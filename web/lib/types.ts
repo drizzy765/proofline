@@ -9,6 +9,7 @@ export type RecordedMemo = {
 export type Meta = {
   recorded_id: string;
   recorded_mint: string;
+  recorded_count: number;
   recorded: RecordedMemo[];
   sentence: string;
   attribution_text: string;

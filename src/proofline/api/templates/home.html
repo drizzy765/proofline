@@ -65,8 +65,14 @@
 
           {% if recorded %}
           <div class="recorded">
-            <span class="rlabel">Recorded:</span>
-            {% for memo in recorded %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+            <span class="rlabel">{{ recorded_count }} recorded memos</span>
+            {% for memo in recorded_preview %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+            <details class="see-all">
+              <summary>see all</summary>
+              <div class="chip-list">
+                {% for memo in recorded %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
+              </div>
+            </details>
           </div>
           {% endif %}
 

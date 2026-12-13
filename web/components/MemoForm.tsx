@@ -7,6 +7,23 @@ import { useState, type FormEvent } from "react";
 import { apiPost } from "@/lib/api";
 import type { AmbiguousPayload, CreateResult, RecordedMemo } from "@/lib/types";
 
+function uniqueByMint(recorded: RecordedMemo[]): RecordedMemo[] {
+  const seen = new Set<string>();
+  const unique: RecordedMemo[] = [];
+  for (const memo of recorded) {
+    if (seen.has(memo.mint)) {
+      continue;
+    }
+    seen.add(memo.mint);
+    unique.push(memo);
+  }
+  return unique;
+}
+
+function uniqueMintCount(recorded: RecordedMemo[]): number {
+  return uniqueByMint(recorded).length;
+}
+
 export function MemoForm({
   recordedMint,
   recorded,
@@ -150,12 +167,24 @@ export function MemoForm({
 
       {recorded.length > 0 ? (
         <div className="recorded">
-          <span className="rlabel">Recorded:</span>
-          {recorded.map((memo) => (
-            <Link key={memo.report_id} className="chip" href={`/r/${memo.report_id}`}>
-              {memo.name}
-            </Link>
-          ))}
+          <span className="rlabel">{uniqueMintCount(recorded)} recorded memos</span>
+          {uniqueByMint(recorded)
+            .slice(0, 3)
+            .map((memo) => (
+              <Link key={memo.report_id} className="chip" href={`/r/${memo.report_id}`}>
+                {memo.name}
+              </Link>
+            ))}
+          <details className="see-all">
+            <summary>see all</summary>
+            <div className="chip-list">
+              {recorded.map((memo) => (
+                <Link key={memo.report_id} className="chip" href={`/r/${memo.report_id}`}>
+                  {memo.name}
+                </Link>
+              ))}
+            </div>
+          </details>
         </div>
       ) : null}
 

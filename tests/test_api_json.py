@@ -37,6 +37,8 @@ def test_meta_is_json() -> None:
     payload = response.json()
     assert payload["recorded_id"] == "hand-built"
     assert payload["recorded_mint"] == RECORDED_MINT
+    assert payload["recorded_count"] == 10
+    assert len(payload["recorded"]) >= 10
     assert payload["sentence"] == VERIFIED_SENTENCE
     assert payload["tamper_enabled"] is True
     assert payload["attribution_url"] == "https://www.coingecko.com/en/api/"

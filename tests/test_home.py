@@ -22,7 +22,9 @@ def test_home_shows_replay_and_attribution(tmp_path) -> None:
     assert ATTRIBUTION_TEXT in response.text
     assert "Write memo" in response.text
     assert 'href="/r/hand-built"' in response.text
-    assert "Recorded:" in response.text
+    assert "10 recorded memos" in response.text
+    assert "see all" in response.text
+    assert "POPCAT" in response.text
     assert "Paste a mint, or pick a recorded memo below." in response.text
     assert "Nothing to bind yet." not in response.text
     assert 'id="passcode-field" hidden' in response.text
@@ -86,6 +88,7 @@ def test_replay_unknown_mint_shows_help() -> None:
     assert "Bonk" in response.text
     assert "dogwifhat" in response.text
     assert "SLERF" in response.text
+    assert "POPCAT" in response.text
     assert "Bonk re-read" in response.text
 
 

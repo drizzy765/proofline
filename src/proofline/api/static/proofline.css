@@ -195,6 +195,18 @@ a{color:inherit}
   font-family:var(--ui);font-size:13.5px;line-height:1.2;text-decoration:none;
 }
 .chip:hover{background:var(--paper-2)}
+.see-all{display:inline}
+.see-all summary{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:5px 10px;cursor:pointer;
+  font-family:var(--ui);font-size:13.5px;color:var(--ink);line-height:1.2;
+  border:1px solid var(--line-strong);border-radius:var(--radius);background:#fffdf7;
+  list-style:none
+}
+.see-all summary::-webkit-details-marker{display:none}
+.see-all .chip-list{
+  display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;width:100%;flex-basis:100%
+}
 
 .how{list-style:none;margin:18px 0 0;padding:0;counter-reset:how}
 .how li{

@@ -11,7 +11,7 @@ from typing import Any
 from fastapi import Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from proofline.api.recorded import RECORDED_MEMOS, name_symbol
+from proofline.api.recorded import RECORDED_MEMOS, name_symbol, unique_mint_count
 from proofline.api.report_page import (
     ATTRIBUTION_TEXT,
     ATTRIBUTION_URL,
@@ -67,6 +67,7 @@ def meta_payload(*, tamper_enabled: bool) -> dict[str, Any]:
     return {
         "recorded_id": "hand-built",
         "recorded_mint": RECORDED_MINT,
+        "recorded_count": unique_mint_count(),
         "recorded": [
             {
                 "report_id": memo["report_id"],
