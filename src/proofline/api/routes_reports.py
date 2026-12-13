@@ -418,7 +418,11 @@ def register_report_routes(
                         request,
                         "ambiguous.html",
                         {
-                            "candidates": candidates,
+                            "candidates": [
+                                candidate_view(row.name, row.symbol, row.coin_id)
+                                for row in candidates
+                            ],
+                            "recorded_count": unique_mint_count(),
                             "attribution_text": ATTRIBUTION_TEXT,
                             "attribution_url": ATTRIBUTION_URL,
                         },
@@ -505,7 +509,11 @@ def register_report_routes(
                 request,
                 "ambiguous.html",
                 {
-                    "candidates": outcome.candidates,
+                    "candidates": [
+                        candidate_view(row.name, row.symbol, row.coin_id)
+                        for row in outcome.candidates
+                    ],
+                    "recorded_count": unique_mint_count(),
                     "attribution_text": ATTRIBUTION_TEXT,
                     "attribution_url": ATTRIBUTION_URL,
                 },
@@ -525,7 +533,6 @@ def _base_home(
         "attribution_url": ATTRIBUTION_URL,
         "sentence": VERIFIED_SENTENCE,
         "error": error,
-        "recorded": RECORDED_MEMOS,
         "recorded_groups": groups,
         "recorded_count": len(groups) if groups else unique_mint_count(),
         "preview": None,

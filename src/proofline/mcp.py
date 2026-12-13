@@ -92,7 +92,7 @@ def verify_bundle(bundle_path: str, offline: bool = False) -> dict[str, Any]:
             if cluster != "devnet"
             else "https://api.devnet.solana.com"
         )
-        client = HttpxRpc(url)
+        client = HttpxRpc(url, attempts=1, backoff_s=(0.2,), deadline_s=3.9, attempt_timeout_s=1.2)
     try:
         result = verify_bundle_fn(
             payload,

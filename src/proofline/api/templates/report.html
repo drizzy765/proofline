@@ -21,6 +21,7 @@
         <a href="/">Memo</a>
         <a href="/proof">Proof</a>
         <a href="/compare">Compare</a>
+        <a href="/batch">Batch</a>
         <a href="/blocks">Blocks</a>
         <a href="https://github.com/drizzy765/proofline" rel="noreferrer">GitHub</a>
       </nav>
@@ -42,7 +43,11 @@
           </div>
         </div>
 
+        {% if reread_stamp %}
+        <p class="meta-line">{{ freshness_disclosure or "Re-read from the original bundle." }}</p>
+        {% else %}
         <p class="meta-line">Recorded <time datetime="{{ report.created_at }}">{{ recorded_at_text }}</time>.{% if freshness_disclosure %} {{ freshness_disclosure }}{% else %} Freshness is a separate refetch and is not performed here.{% endif %}</p>
+        {% endif %}
         {% if ticker_receipt %}
         <aside class="ticker-receipt" aria-label="{{ ticker_receipt.title }}">
           <p class="cardhead"><span class="k">{{ ticker_receipt.title }}</span></p>

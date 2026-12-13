@@ -3,7 +3,7 @@
 import { useState, type CSSProperties } from "react";
 
 import { apiGet, apiHref, apiPost } from "@/lib/api";
-import { displayTitle, formatStamp } from "@/lib/format";
+import { displayTitle, formatStamp, rereadStamp } from "@/lib/format";
 import type { LineView, MemoPayload, ReceiptPayload, VerifyPayload } from "@/lib/types";
 
 import { CopyButton } from "./CopyButton";
@@ -73,17 +73,26 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
     }
   }
 
+  const reread = Boolean(memo.source_report_id);
   const stampClass = tampered
     ? "stamp stamp--tampered stamp--play"
     : stale
       ? "stamp stamp--stale"
       : "stamp";
-  const stampWord = tampered ? "TAMPERED" : stale ? "Stale" : "Recorded";
+  const stampWord = tampered
+    ? "TAMPERED"
+    : stale
+      ? "Stale"
+      : reread
+        ? rereadStamp(memo.report.created_at)
+        : "Recorded";
   const stampAlt = tampered
     ? "State: tampered — the file no longer matches the on-chain hash"
     : stale
       ? "State: stale — figures are shown as previously recorded"
-      : "State: recorded";
+      : reread
+        ? "State: re-read — this bundle was generated from a later CoinGecko read"
+        : "State: recorded";
 
   return (
     <article className="receipt memo enter-card" aria-labelledby="memo-title">
@@ -106,14 +115,20 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
       </div>
 
       <p className="meta-line">
-        Recorded{" "}
-        <time dateTime={memo.report.created_at}>
-          {memo.recorded_at_text || formatStamp(memo.report.created_at)}
-        </time>
-        .{" "}
-        {memo.freshness_disclosure
-          ? memo.freshness_disclosure
-          : "Freshness is a separate refetch and is not performed here."}
+        {reread ? (
+          memo.freshness_disclosure || "Re-read from the original bundle."
+        ) : (
+          <>
+            Recorded{" "}
+            <time dateTime={memo.report.created_at}>
+              {memo.recorded_at_text || formatStamp(memo.report.created_at)}
+            </time>
+            .{" "}
+            {memo.freshness_disclosure
+              ? memo.freshness_disclosure
+              : "Freshness is a separate refetch and is not performed here."}
+          </>
+        )}
       </p>
       {memo.source_report_id ? (
         <p className="hint">
@@ -156,7 +171,7 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
         <p className="hash-line">
           <span className="k">Memo transaction:</span>{" "}
           <a className="v mono-token" href={memo.explorer_url} target="_blank" rel="noreferrer">
-            {memo.signature.slice(0, 20)}…
+            {`${memo.signature.slice(0, 20)}…`}
           </a>
         </p>
       ) : null}

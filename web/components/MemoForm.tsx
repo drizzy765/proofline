@@ -151,7 +151,7 @@ export function MemoForm({
                     aria-label={`${row.name} (${row.symbol})`}
                     onClick={() => pickCandidate(row)}
                   >
-                    <span className="candidate-name">{row.name}</span>
+                    <span className="candidate-name">{row.name}</span>{" "}
                     <span className="candidate-sym mono">({row.symbol})</span>
                     {row.recorded ? (
                       <span className="candidate-read">recorded</span>

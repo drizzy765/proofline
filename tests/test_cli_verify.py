@@ -39,7 +39,7 @@ def test_rpc_option_overrides_the_cluster_url(tmp_path: Path, monkeypatch) -> No
     seen: dict[str, str] = {}
 
     class _FakeRpc:
-        def __init__(self, url: str, client: object = None) -> None:
+        def __init__(self, url: str, client: object = None, **kwargs: object) -> None:
             seen["url"] = url
 
         def call(self, method: str, params: list[object]) -> object:
@@ -62,7 +62,7 @@ def test_devnet_cluster_uses_the_public_devnet_url(tmp_path: Path, monkeypatch) 
     seen: dict[str, str] = {}
 
     class _FakeRpc:
-        def __init__(self, url: str, client: object = None) -> None:
+        def __init__(self, url: str, client: object = None, **kwargs: object) -> None:
             seen["url"] = url
 
         def call(self, method: str, params: list[object]) -> object:

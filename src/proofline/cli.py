@@ -83,7 +83,7 @@ def verify(
         if url is None:
             typer.echo("usage")
             raise typer.Exit(code=2)
-        client = HttpxRpc(url)
+        client = HttpxRpc(url, attempts=1, backoff_s=(0.2,), deadline_s=3.9, attempt_timeout_s=1.2)
     try:
         result = verify_bundle(
             payload,
