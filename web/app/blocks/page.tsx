@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 function highlight(text: string): ReactNode[] {
   const pattern =
-    /\$?\d[\d,]*(?:\.\d+)?(?:\s?(?:billion|million|thousand|trillion|bn|K|M|B|T|%|x|×))?/g;
+    /\$\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:billion|million|thousand|trillion|bn|[KMBT])\b|\d[\d,]*(?:\.\d+)?%|\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d{4,}/g;
   const parts: ReactNode[] = [];
   let last = 0;
   let match: RegExpExecArray | null;
@@ -25,11 +25,20 @@ function highlight(text: string): ReactNode[] {
     if (match.index > last) {
       parts.push(text.slice(last, match.index));
     }
-    parts.push(
-      <mark key={key++} className="unbound" title="no receipt field, no unit, no as-of time">
-        {match[0]}
-      </mark>,
-    );
+    const token = match[0];
+    const rest = text.slice(match.index + token.length, match.index + token.length + 16)
+      .trimStart()
+      .toLowerCase();
+    const year = /^(?:19|20)\d{2}$/.test(token);
+    if (year || rest.startsWith("decimal")) {
+      parts.push(token);
+    } else {
+      parts.push(
+        <mark key={key++} className="unbound" title="no receipt field, no unit, no as-of time">
+          {token}
+        </mark>,
+      );
+    }
     last = match.index + match[0].length;
   }
   if (last < text.length) {
@@ -93,7 +102,7 @@ export default async function BlocksPage() {
                       . Its memo verbatim:
                     </p>
                     <p className="legend">
-                      Highlighted figures have{" "}
+                      raw model output, markdown unrendered. Highlighted figures have{" "}
                       <mark className="unbound">no receipt field, no unit, no as-of time</mark>.
                     </p>
                     <pre className="baseline">{highlight(artifacts.baseline.text)}</pre>

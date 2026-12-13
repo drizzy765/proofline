@@ -23,6 +23,10 @@ def test_home_shows_replay_and_attribution(tmp_path) -> None:
     assert "Write memo" in response.text
     assert 'href="/r/hand-built"' in response.text
     assert "Recorded:" in response.text
+    assert "Paste a mint, or pick a recorded memo below." in response.text
+    assert "Nothing to bind yet." not in response.text
+    assert 'id="passcode-field" hidden' in response.text
+    assert "Paste a mint, or pick a recorded memo." in response.text
 
 
 def test_home_recorded_stamp_is_absolute_utc() -> None:
@@ -152,7 +156,25 @@ def test_blocks_shows_the_artifact_verbatim() -> None:
     assert "Recorded 2026-12-10T" not in page
     assert "no receipt field, no unit, no as-of time" in page
     assert "raw log entry" in page
+    assert "raw model output, markdown unrendered" in page
+    assert '<mark class="unbound">2022</mark>' not in page
+    assert '<mark class="unbound">2026</mark>' not in page
     assert "logs/demo/baseline.jsonl" in page
+
+
+def test_highlight_skips_years_and_decimal_counts() -> None:
+    from proofline.api.demo_artifacts import highlight_numbers
+
+    html = highlight_numbers(
+        "Prepared 10 December 2026. Launched in 2022 with 5 decimals. Price $0.0000016348."
+    )
+    assert "2022" in html
+    assert "2026" in html
+    assert '<mark class="unbound">2022</mark>' not in html
+    assert '<mark class="unbound">2026</mark>' not in html
+    assert '<mark class="unbound">5</mark>' not in html
+    assert "$0.0000016348" in html
+    assert "unbound" in html
 
 
 def test_blocked_page_shows_rule(tmp_path) -> None:

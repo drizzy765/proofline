@@ -40,7 +40,7 @@
           <article class="receipt" style="padding:24px 26px">
             <p class="cardhead"><span class="k">Plain LLM · no firewall</span></p>
             <p class="meta-line" style="margin-top:0">Model <span class="mono">{{ artifacts.baseline.model }}</span>, recorded <time datetime="{{ artifacts.baseline.started_at }}">{{ artifacts.baseline.started_at_text }}</time>. Its memo verbatim:</p>
-            <p class="legend">Highlighted figures have <mark class="unbound">no receipt field, no unit, no as-of time</mark>.</p>
+            <p class="legend">raw model output, markdown unrendered. Highlighted figures have <mark class="unbound">no receipt field, no unit, no as-of time</mark>.</p>
             <pre class="baseline">{{ baseline_html | safe }}</pre>
             <details><summary class="hint">raw log entry</summary><pre class="raw">{{ artifacts.raw.baseline }}</pre></details>
             <p class="hint"><a href="{{ artifacts.links.baseline }}">Open logs/demo/baseline.jsonl</a></p>

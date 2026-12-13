@@ -196,6 +196,17 @@ a{color:inherit}
 }
 .chip:hover{background:var(--paper-2)}
 
+.how{list-style:none;margin:18px 0 0;padding:0;counter-reset:how}
+.how li{
+  display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;
+  padding:9px 0;border-top:1px solid var(--line-2);
+  font-size:var(--t-small);color:var(--ink-2);line-height:1.45
+}
+.how li::before{
+  counter-increment:how;content:counter(how);
+  font-family:var(--mono);font-size:var(--t-micro);color:var(--ink-3);padding-top:2px
+}
+
 /* ---------- buttons ---------- */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -211,6 +222,11 @@ a{color:inherit}
 .btn-primary[disabled]{background:var(--paper-3);color:var(--ink-3);border-color:var(--line-2);cursor:not-allowed}
 .btn-secondary{background:transparent;color:var(--ink);border-color:var(--line-strong)}
 .btn-secondary:hover{background:var(--paper-2);border-color:var(--ink)}
+.section .btn-secondary{
+  color:var(--paper);border-color:var(--paper);background:transparent
+}
+.section .btn-secondary:hover{background:var(--shell-3);color:var(--paper);border-color:var(--paper)}
+.section .btn-secondary:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
 .btn-destructive{background:transparent;color:var(--tampered);border-color:var(--tampered)}
 .btn-destructive:hover{background:var(--tampered-bg)}
 .btn-sm{min-height:38px;padding:8px 12px;font-size:14px}
@@ -555,15 +571,15 @@ a{color:inherit}
 .diff-table th{font-family:var(--mono);font-size:var(--t-micro);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .diff-table .label{font-weight:600;white-space:nowrap}
 .diff-table .figure{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
-.diff-row{background:var(--tampered-bg)}
-.diff-row .figure{color:var(--tampered)}
+.diff-row{background:var(--paper-2);box-shadow:inset 3px 0 0 var(--stale)}
+.diff-row .figure{color:var(--ink)}
 
 /* blocks artifact */
 .legend{font-size:var(--t-small);color:var(--ink-2)}
 .baseline{
   white-space:pre-wrap;overflow-wrap:anywhere;background:#fffdf7;border:1px solid var(--line-2);
-  border-radius:2px;padding:12px 14px;max-height:26rem;overflow:auto;font-family:var(--ui);
-  font-size:14px;line-height:1.6;color:var(--ink);margin:8px 0 6px
+  border-radius:2px;padding:12px 14px;max-height:26rem;overflow:auto;font-family:var(--mono);
+  font-size:13px;line-height:1.55;color:var(--ink);margin:8px 0 6px
 }
 mark.unbound{background:var(--stale-bg);color:var(--stale);border-bottom:2px solid var(--stale);padding:0 .12rem}
 details pre.raw{

@@ -1,4 +1,17 @@
 (() => {
+  const live = document.querySelector('input[name="mode"][value="live"]');
+  const pass = document.getElementById("passcode-field");
+  if (live instanceof HTMLInputElement && pass instanceof HTMLElement) {
+    const sync = () => {
+      const checked = document.querySelector('input[name="mode"][value="live"]');
+      pass.hidden = !(checked instanceof HTMLInputElement && checked.checked);
+    };
+    document.querySelectorAll('input[name="mode"]').forEach((el) => {
+      el.addEventListener("change", sync);
+    });
+    sync();
+  }
+
   const btn = document.querySelector(".menu-btn");
   const nav = document.querySelector(".nav");
   if (!(btn instanceof HTMLButtonElement) || !(nav instanceof HTMLElement)) {

@@ -94,7 +94,7 @@ export function MemoForm({
           </p>
         ) : empty ? (
           <p className="field-hint" id="form-hint">
-            Nothing to bind yet.
+            Paste a mint, or pick a recorded memo below.
           </p>
         ) : null}
       </div>
@@ -158,6 +158,15 @@ export function MemoForm({
           ))}
         </div>
       ) : null}
+
+      <ol className="how">
+        <li>Paste a mint, or pick a recorded memo.</li>
+        <li>
+          Each of the six lines is bound to a CoinGecko field, or it reads not available
+          from CoinGecko.
+        </li>
+        <li>The bundle hash is read back from a Solana Memo before VERIFIED.</li>
+      </ol>
 
       {candidates.length > 0 ? (
         <div className="field" style={{ marginTop: "16px" }}>

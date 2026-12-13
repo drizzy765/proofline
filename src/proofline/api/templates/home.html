@@ -47,6 +47,7 @@
           <div class="field">
             <label for="query">Solana mint or ticker</label>
             <input class="input" id="query" name="query" type="text" required autocomplete="off" spellcheck="false" placeholder="DezXAZ8z7… or bonk">
+            <p class="field-hint" id="form-hint">Paste a mint, or pick a recorded memo below.</p>
           </div>
 
           <fieldset class="fieldset">
@@ -55,8 +56,8 @@
             <label class="radio"><input type="radio" name="mode" value="live"> Live CoinGecko run</label>
           </fieldset>
 
-          <div class="field">
-            <label for="passcode">Judge passcode (live only)</label>
+          <div class="field" id="passcode-field" hidden>
+            <label for="passcode">Judge passcode</label>
             <input class="input" id="passcode" name="passcode" type="password" autocomplete="off">
           </div>
 
@@ -68,6 +69,12 @@
             {% for memo in recorded %}<a class="chip" href="/r/{{ memo.report_id }}">{{ memo.name }}</a>{% endfor %}
           </div>
           {% endif %}
+
+          <ol class="how">
+            <li>Paste a mint, or pick a recorded memo.</li>
+            <li>Each of the six lines is bound to a CoinGecko field, or it reads not available from CoinGecko.</li>
+            <li>The bundle hash is read back from a Solana Memo before VERIFIED.</li>
+          </ol>
         </form>
 
         <article class="receipt memo enter-card" aria-labelledby="memo-title">
