@@ -10,6 +10,7 @@
 
 ```bash
 git clone https://github.com/drizzy765/proofline.git && cd proofline && pip install -e .
+cp .env.example .env                  # optional for verify; keep keys empty
 proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta
 # expected: V1–V5 [ok], then VERIFIED
 proofline report --mint DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 --replay
@@ -20,13 +21,15 @@ proofline tamper examples/bundles/bonk-2026-12-05.json --out tampered.json; proo
 
 Hosted: https://proofline-gray-sigma.vercel.app · https://proofline-55q3.onrender.com
 
+Data powered by [![CoinGecko](web/public/coingecko-lockup.svg)](https://www.coingecko.com/)
+
 **CLI-only vs hosted:** Anchoring is CLI-only (`proofline report --anchor`). The hosted app never spends SOL. Replay is public. A live CoinGecko fetch on a recorded mint needs no passcode; any other mint needs the organizer passcode. Both are rate-limited (5/hour/IP).
 
 **Six lines:** Price (USD), Market cap, FDV, Best-pool liquidity, Top-holder concentration, Security flag. A missing field is rendered exactly `not available from CoinGecko` — never a dash, 0, estimate, or N/A.
 
 **Known limits:** 10 recorded mints in replay. Live runs on those recorded mints are public and rate-limited; other mints need the passcode. A live memo is unanchored: it shows `UNANCHORED` and no Verify block; anchoring stays on the CLI. Freshness exists only on the refreshed Bonk memo. `/batch` is the ten-mint table. No trading, no wallet.
 
-**Tests:** `pytest` — 317 passed (13 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
+**Tests:** `pytest` — 318 passed (14 Dec 2026). `ruff check src tests scripts` reports 3 TRY004 in `src/proofline/refresh.py`. mypy was not run.
 
 Captured 13 Dec 2026, public mainnet RPC:
 
@@ -66,11 +69,11 @@ TAMPERED
 
 1. **Usefulness.** Paste a mint or ticker; get a six-line memo or a named BLOCK. Artifact: https://proofline-gray-sigma.vercel.app/r/bonk-2026-12-05
 2. **CoinGecko data at work.** Every figure is a bound CoinGecko receipt or a whitelisted calculator. Artifact: click any row; `data/field_catalog.yaml`
-3. **Execution.** Fresh clone, no key, no wallet: `proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta` prints `VERIFIED`. Artifact: captured output above; `pytest` 298 passed
+3. **Execution.** Fresh clone, no key, no wallet: `proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta` prints `VERIFIED`. Artifact: captured output above; `pytest` 318 passed
 4. **Solana.** Bundle hash in a mainnet Memo; `/proof` reads it back this run. Artifact: Solscan `pzCgvz85…`; ten anchored mints
 5. **Design and demo.** Click-to-receipt, one-digit `TAMPERED`, `/blocks` pair. Artifact: `docs/video-shotlist.md`. Video URL stays `TBD after real run`
 
-Built for the CoinGecko x Superteam **Long Tail: AI Agents with CoinGecko Data** hackathon. Market and on-chain data powered by [CoinGecko API](https://www.coingecko.com/en/api).
+Built for the CoinGecko x Superteam **Long Tail: AI Agents with CoinGecko Data** hackathon. Data powered by [![CoinGecko](web/public/coingecko-lockup.svg)](https://www.coingecko.com/).
 
 ---
 
@@ -94,11 +97,14 @@ cd proofline
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e .
+Copy-Item .env.example .env          # optional for replay; keep keys empty
 $env:PROOFLINE_ENABLE_TAMPER_DEMO = "true"
 proofline serve
 ```
 
 Open http://127.0.0.1:8000. Use **Replay recorded data** with mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Open `/r/bonk-2026-12-05` for the published Bonk memo. Click any number. Click **Try it: change one digit**. Open `/proof`.
+
+`web/` holds the Next.js judge UI. Local: `cd web && cp .env.example .env.local && npm install && npm run dev` with `NEXT_PUBLIC_API_URL=http://127.0.0.1:8000` (only that env var).
 
 Live generation on the web is rate-limited (5/hour/IP). A live run on one of the 10 recorded mints needs no passcode; a live run on any other mint needs `PROOFLINE_JUDGE_PASSCODE`. A recorded ticker resolves to its recorded mint, so the live run is on one explicit token. Replay of the 10 recorded mints stays public, needs no passcode and no CoinGecko key, and is rate-limited at 10/minute/IP. The web endpoint never overwrites an existing bundle. Mainnet anchoring stays on the CLI so visitors cannot burn SOL.
 
@@ -109,6 +115,7 @@ git clone https://github.com/drizzy765/proofline.git
 cd proofline
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -e .
+cp .env.example .env                  # optional for verify; keep keys empty
 proofline verify examples/bundles/bonk-2026-12-05.json
 ```
 
@@ -152,7 +159,7 @@ Exit code 1.
 
 Ten unique mints, plus one Bonk freshness re-read. Each row is a CLI-written bundle. Do not hand-edit them.
 
-| Token | Mint | Bundle | Explorer |
+| Token | Mint | Bundle | Solscan |
 |---|---|---|---|
 | Bonk | `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` | `examples/bundles/bonk-2026-12-05.json` | [tx](https://solscan.io/tx/pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR) |
 | Bonk re-read | `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` | `examples/bundles/01a26f82-3781-78d5-bce3-bc7c13e4d913.json` | [tx](https://solscan.io/tx/3nK41HwQn6SBZ3gHcZDf9iZenBkCEVZzN3WbBR3wt7LSsPHrkPcmCfaChJDCryRMPRyHfxW5SEbLCYYQEwaJ4vsN) |
@@ -192,23 +199,15 @@ On the recorded Bonk mint with model `openai/gpt-oss-120b`:
 - **Plain agent (no firewall):** `logs/demo/baseline.jsonl` — free-form memo with decimal figures that are not bound to claims.
 - **Proofline:** `logs/demo/proofline.jsonl` — fail-closed `blocked`, rule `FW-14`, after 3 attempts.
 
-Screenshots from the local Next.js judge UI on this branch (13 Dec 2026). Tamper is a live `POST /api/demo/tamper` on the recorded Bonk memo. Reduced-motion is `prefers-reduced-motion: reduce` on `/`.
+Four captured screenshots of the judge UI (13 Dec 2026): landing, recorded Bonk memo, anchored proof list, and one-digit tamper.
 
-- `/` — [1440](docs/media/landing-1440.png) · [375](docs/media/landing-375.png)
-- `/r/bonk-2026-12-05` — [1440](docs/media/report-1440.png) · [375](docs/media/report-375.png)
-- `/proof` — [1440](docs/media/proof-1440.png) · [375](docs/media/proof-375.png)
-- `/compare` — [1440](docs/media/compare-1440.png) · [375](docs/media/compare-375.png)
-- `/blocks` — [1440](docs/media/blocks-1440.png) · [375](docs/media/blocks-375.png)
-- Tampered — [1440](docs/media/tampered-1440.png)
-- Reduced motion — [1440](docs/media/reduced-motion-1440.png)
+![Landing](docs/media/landing-1440.png)
 
-![Landing 1440](docs/media/landing-1440.png)
+![Recorded Bonk memo](docs/media/report-1440.png)
 
-![Landing 375](docs/media/landing-375.png)
+![Anchored proof list](docs/media/proof-1440.png)
 
 ![Tampered memo](docs/media/tampered-1440.png)
-
-![Blocks pair](docs/media/blocks-1440.png)
 
 ---
 
@@ -234,9 +233,11 @@ Full specs: [`docs/SPEC.md`](docs/SPEC.md) · [`docs/ARCHITECTURE.md`](docs/ARCH
 
 ---
 
-## CoinGecko integration
+## How CoinGecko API is used
 
-CoinGecko is the sole source of every figure:
+CoinGecko is the sole source of every figure.
+
+Data powered by [![CoinGecko](web/public/coingecko-lockup.svg)](https://www.coingecko.com/)
 
 | Capability | Source |
 |---|---|
@@ -333,6 +334,19 @@ Live `report` needs `COINGECKO_API_KEY` and `COINGECKO_PLAN` in `.env`. `--ancho
 - **Freshness exists only on the refreshed Bonk memo** (`01a26f82-3781-78d5-bce3-bc7c13e4d913`). The original Bonk bundle is unchanged. Other recorded memos were not re-read.
 - **Security flag:** CoinGecko returned the honeypot flag "unknown" for these tokens, so that line renders "not available from CoinGecko" rather than dressing an absence as a bound claim.
 - The hackathon Analyst key expires 31 Dec 2026. Anchored bundles stay verifiable with no key.
+
+---
+
+## Built during the hackathon (1–14 Dec 2026)
+
+The hackathon window opened 1 Dec 2026; this repo's first commit is 5 Dec 2026. Built in this window:
+
+- **5–7 Dec:** recorded CoinGecko responses and field catalog; canonical JSON, hash-chained receipt ledger, six-line memo, number firewall, and the `fdv` / `top_n_share` / `liquidity_to_mcap` calculators; devnet and first mainnet Memo anchor.
+- **8–10 Dec:** `proofline verify` read-back, click-to-receipt report page, one-digit tamper control, `/proof`, demo pair (`logs/demo/proofline.jsonl` and `baseline.jsonl`), and fail-closed `FW-14` block.
+- **11–13 Dec:** MCP server, ten recorded mints plus a Bonk freshness re-read, Next.js judge UI on Vercel with FastAPI JSON API on Render, compare/batch/blocks pages, read-only Check chain now with a 120-second cache, and the capture/demo assets.
+- **14 Dec:** pre-submission fixes — official CoinGecko attribution, real recomputed tamper hash, BONK bundle path rename to `bonk-2026-12-05.json`, Solscan transaction links, and production verification.
+
+Details and decisions: [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md), [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ---
 

@@ -35,3 +35,15 @@ web/AGENTS.md
 
 # Playwright MCP local traces
 .playwright-mcp/
+
+# Machine-local agent handoff (passcode, token how-to)
+docs/HANDOFF.local.md
+
+# Raw demo capture — large, regenerate from docs/media/raw/manifest.json
+docs/media/raw/*.webm
+docs/media/raw/stills/
+
+# Edit intermediates (per-shot renders, copied fonts, extracted QA frames). The master and
+# its record (EDIT-NOTES.md, build-log.md, edl.json) are committed; these are rebuildable.
+docs/media/edit/work/
+docs/media/edit/qa/
