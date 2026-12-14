@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from proofline.claims.calc import CalcError, liquidity_to_mcap
 from proofline.claims.models import LINE_IDS, UNAVAILABLE_TEXT, Memo
+
 from proofline.claims.render import RenderError, format_value
 from proofline.coingecko.catalog import Catalog, find_entry, load_catalog
 from proofline.refresh import disclosure_text
@@ -76,6 +77,8 @@ class ReceiptDetail(BaseModel):
     fetched_at: str
     value: str
 
+
+UNKNOWN_REPORTED_TEXT = "unknown (as reported by CoinGecko)"
 
 class LineView(BaseModel):
     """One fixed memo line prepared for the page."""
@@ -444,27 +447,13 @@ def _calc_line(memo, line_id: str, label: str, claim, receipts, catalog: Catalog
     )
 
 
-def _entity_line(memo, line_id, label, entity_id: str, receipts, catalog: Catalog) -> LineView:
-    matches = [entity for entity in memo.entities if entity.entity_id == entity_id]
-    if len(matches) != 1:
-        raise ReportPageError("entity is missing")
-    entity = matches[0]
-    if entity.name == "":
-        raise ReportPageError("entity name is empty")
-    if entity.name == "unknown":
-        return LineView(
-            line_id=line_id,
-            label=label,
-            status="unavailable",
-            kind="unavailable",
-            button_text=UNAVAILABLE_TEXT,
-        )
+def _entity_receipt(entity, receipts, catalog: Catalog) -> ReceiptDetail:
     receipt = _require_receipt(receipts, entity.binding.receipt_id)
     entry = find_entry(catalog, _text(receipt, "endpoint_key"), entity.binding.field_path)
     if entry is None:
         raise ReportPageError("catalog has no field")
     fetched_at = _text(receipt, "fetched_at")
-    detail = ReceiptDetail(
+    return ReceiptDetail(
         receipt_id=entity.binding.receipt_id,
         endpoint_key=_text(receipt, "endpoint_key"),
         field_path=entity.binding.field_path,
@@ -475,6 +464,26 @@ def _entity_line(memo, line_id, label, entity_id: str, receipts, catalog: Catalo
         fetched_at=fetched_at,
         value=entity.name,
     )
+
+
+def _entity_line(memo, line_id, label, entity_id: str, receipts, catalog: Catalog) -> LineView:
+    matches = [entity for entity in memo.entities if entity.entity_id == entity_id]
+    if len(matches) != 1:
+        raise ReportPageError("entity is missing")
+    entity = matches[0]
+    if entity.name == "":
+        raise ReportPageError("entity name is empty")
+    if entity.name == "unknown":
+        # CoinGecko returned is_honeypot "unknown": the field is bound, so say so.
+        return LineView(
+            line_id=line_id,
+            label=label,
+            status="bound",
+            kind="entity",
+            button_text=UNKNOWN_REPORTED_TEXT,
+            receipt=_entity_receipt(entity, receipts, catalog),
+        )
+    detail = _entity_receipt(entity, receipts, catalog)
     return LineView(
         line_id=line_id,
         label=label,

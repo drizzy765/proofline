@@ -56,7 +56,9 @@ def test_hand_built_lines_match_the_bundle() -> None:
         if line.kind == "entity":
             entity = document["report"]["entities"][0]
             assert line.receipt is not None
-            assert line.button_text == entity["name"]
+            assert line.button_text == (
+                "unknown (as reported by CoinGecko)" if entity["name"] == "unknown" else entity["name"]
+            )
             assert line.receipt.value == entity["name"]
             assert line.receipt.unit == "enum"
             assert line.receipt.endpoint_key == "onchain_token_info"
