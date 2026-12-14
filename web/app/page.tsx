@@ -6,6 +6,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { MemoForm } from "@/components/MemoForm";
 import { MemoInteractive } from "@/components/MemoInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { TamperProvider } from "@/components/TamperState";
 import { apiGet } from "@/lib/api";
 import type { MemoPayload, Meta } from "@/lib/types";
 
@@ -37,8 +38,9 @@ export default async function HomePage() {
   return (
     <>
       <SiteHeader current="/" />
-      <main id="main">
-        <div className="page">
+      <TamperProvider>
+        <main id="main">
+          <div className="page">
           <section className="hero">
             <h1 className="enter">Every number, on the record.</h1>
             <p className="lede">
@@ -220,12 +222,13 @@ export default async function HomePage() {
               </div>
             </div>
           </section>
-        </div>
-      </main>
-      <SiteFooter
-        text={meta?.attribution_text ?? "Powered by Coingecko API"}
-        href={meta?.attribution_url ?? "https://www.coingecko.com/en/api/"}
-      />
+          </div>
+        </main>
+        <SiteFooter
+          text={meta?.attribution_text ?? "Powered by Coingecko API"}
+          href={meta?.attribution_url ?? "https://www.coingecko.com/en/api/"}
+        />
+      </TamperProvider>
     </>
   );
 }

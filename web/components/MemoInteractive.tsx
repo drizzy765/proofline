@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { apiGet, apiHref, apiPost } from "@/lib/api";
 import { displayTitle, formatStamp, rereadStamp } from "@/lib/format";
@@ -9,6 +9,7 @@ import type { LineView, MemoPayload, ReceiptPayload, VerifyPayload } from "@/lib
 import { CopyButton } from "./CopyButton";
 import { ReceiptPanel } from "./ReceiptPanel";
 import { StatusSteps } from "./StatusSteps";
+import { useTamperState } from "./TamperState";
 
 export function MemoInteractive({ memo }: { memo: MemoPayload }) {
   const [receipt, setReceipt] = useState<LineView | null>(null);
@@ -18,10 +19,15 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
   const [tamper, setTamper] = useState<VerifyPayload | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const reportId = memo.report.report_id;
+  const { setTampered } = useTamperState();
 
   const tampered = tamper?.status === "TAMPERED";
   const stale =
     tamper?.status === "UNVERIFIED" || tamper?.status === "UNVERIFIED_STALE";
+
+  useEffect(() => {
+    setTampered(tampered);
+  }, [tampered, setTampered]);
 
   async function onLine(line: LineView) {
     if (line.status !== "bound") {
@@ -213,12 +219,25 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
         </div>
       ) : null}
 
-      <p
-        className="meta-line"
-        style={{ maxWidth: "78ch", marginTop: "18px", paddingTop: "16px", borderTop: "1px solid var(--line-2)" }}
-      >
-        {memo.sentence}
-      </p>
+      {tampered ? (
+        <div className="verdict-block">
+          <p className="verdict-block__lead">The file was edited after it was anchored.</p>
+          <p className="verdict-block__detail">
+            V5 fail — memo mismatch. The hash on Solana commits a different bundle.
+          </p>
+          <p className="verdict-block__note">
+            TAMPERED means the bundle hash no longer matches the memo on Solana. None of the
+            figures below are verified.
+          </p>
+        </div>
+      ) : (
+        <p
+          className="meta-line"
+          style={{ maxWidth: "78ch", marginTop: "18px", paddingTop: "16px", borderTop: "1px solid var(--line-2)" }}
+        >
+          {memo.sentence}
+        </p>
+      )}
 
       <ul className="rows">
         {memo.report.lines.map((line, index) => {

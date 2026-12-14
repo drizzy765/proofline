@@ -326,6 +326,19 @@ textarea.input{min-height:7.5rem;resize:vertical}
   font-family:var(--mono);font-size:var(--t-micro);color:var(--ink-3);
   margin:14px 0 0;letter-spacing:.02em
 }
+/* tamper verdict — replaces the VERIFIED sentence only when TAMPERED */
+.verdict-block{
+  margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line-2);max-width:74ch
+}
+.verdict-block__lead{
+  font-size:var(--t-body);font-weight:700;line-height:1.45;color:var(--ink);margin:0
+}
+.verdict-block__detail{
+  font-family:var(--mono);font-size:var(--t-micro);line-height:1.65;color:var(--ink-2);margin:8px 0 0
+}
+.verdict-block__note{
+  font-size:var(--t-small);line-height:1.6;color:var(--ink-2);margin:8px 0 0
+}
 .receipt-foot{
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
   padding-top:18px;margin-top:6px;border-top:1px solid var(--line-2)

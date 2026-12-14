@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from proofline.api.app import create_app
+from proofline.api.report_page import VERIFIED_SENTENCE
 from proofline.solana.rpc import RpcError
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -54,14 +55,30 @@ def test_flag_on_returns_tampered_at_v5_without_excerpt_values() -> None:
     page = client.get("/r/hand-built")
     assert 'hx-post="/api/demo/tamper"' in page.text
     assert 'id="tamper"' in page.text
+    assert VERIFIED_SENTENCE in page.text
+    assert "The file was edited after it was anchored." not in page.text
+    assert 'p class="meta-line" style="max-width:78ch' in page.text
     response = client.post("/api/demo/tamper", json={"report_id": "hand-built"})
     assert response.status_code == 200
     assert "TAMPERED" in response.text
     assert "V5" in response.text
     assert "memo mismatch" in response.text
+    assert "The file was edited after it was anchored." in response.text
+    assert (
+        "V5 fail — memo mismatch. The hash on Solana commits a different bundle." in response.text
+    )
+    assert (
+        "TAMPERED means the bundle hash no longer matches the memo on Solana. "
+        "None of the figures below are verified." in response.text
+    )
+    assert 'hx-swap-oob="outerHTML:.memo-head .stamp"' in response.text
+    assert "hx-swap-oob='outerHTML:p.meta-line[style*=\"max-width:78ch\"]'" in response.text
+    assert 'hx-swap-oob="delete:.foot .verdict-copy"' in response.text
+    assert VERIFIED_SENTENCE not in response.text
     for value in _excerpt_values(document):
         assert value not in response.text
     assert _BUNDLE.read_bytes() == before
+    assert client.get("/r/hand-built").text == page.text
     assert replay.calls == 1
 
 
@@ -82,6 +99,8 @@ def test_rpc_error_stays_unverified() -> None:
     assert response.status_code == 200
     assert "UNVERIFIED" in response.text
     assert "TAMPERED" not in response.text
+    assert "The file was edited after it was anchored." not in response.text
+    assert "hx-swap-oob" not in response.text
 
 
 def _excerpt_values(document: dict[str, object]) -> list[str]:
