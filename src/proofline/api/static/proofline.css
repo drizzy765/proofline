@@ -445,6 +445,20 @@ textarea.input{min-height:7.5rem;resize:vertical}
 .attrib .brand .wordmark{font-size:17px}
 .attrib .brand svg{width:18px;height:18px}
 
+/* ---------- CoinGecko attribution ---------- */
+.cg-attrib{
+  display:inline-flex;align-items:center;gap:9px;width:max-content;max-width:100%;
+  padding:6px 10px;border:1px solid var(--line-2);border-radius:3px;
+  background:var(--paper);color:var(--ink);text-decoration:none;line-height:1;
+}
+.cg-attrib:hover{background:var(--paper-2)}
+.cg-attrib__text{font-family:var(--ui);font-size:13px;color:var(--ink-2);white-space:nowrap}
+.cg-attrib img{display:block;height:20px;width:auto}
+.cg-attrib-row{
+  display:flex;justify-content:flex-start;margin-top:18px;padding-top:14px;
+  border-top:1px solid var(--line-2);
+}
+
 /* ---------- motion (see DESIGN.md §5) ---------- */
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes rowIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

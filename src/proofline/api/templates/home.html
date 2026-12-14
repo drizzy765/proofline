@@ -123,7 +123,7 @@
           {% endif %}
 
           {% if preview.explorer_url %}
-          <p class="hash-line"><span class="k">Memo transaction:</span> <a class="v mono-token" href="{{ preview.explorer_url }}">{{ preview.signature[:20] }}…</a></p>
+          <p class="hash-line"><span class="k">Memo transaction:</span> <a class="v mono-token" href="{{ preview.explorer_url }}" target="_blank" rel="noreferrer" title="{{ preview.signature }}">{{ preview.signature[:20] }}…</a></p>
           {% endif %}
 
           <div class="memo-tools">
@@ -171,11 +171,18 @@
             {% if tamper_enabled and preview.anchored %}
             <button class="btn btn-destructive" type="button"
               hx-post="/api/demo/tamper" hx-target="#home-tamper" hx-swap="innerHTML"
-              hx-vals='{"report_id": "{{ preview.report.report_id }}"}'>Change one digit</button>
+              hx-vals='{"report_id": "{{ preview.report.report_id }}"}'>Try it: change one digit</button>
             {% else %}<span></span>{% endif %}
             <span class="verdict verdict--ok"><span class="glyph" aria-hidden="true">✓</span> bundle hash matches</span>
           </div>
           <div id="home-tamper" aria-live="polite"></div>
+
+          <div class="cg-attrib-row">
+            <a class="cg-attrib" href="{{ attribution_url }}" target="_blank" rel="noopener noreferrer">
+              <span class="cg-attrib__text">{{ attribution_text }}</span>
+              <img src="/static/coingecko-lockup.svg" alt="CoinGecko" width="100" height="22">
+            </a>
+          </div>
           {% else %}
           <p class="meta-line">The recorded memo loads once the bundle is reachable.</p>
           {% endif %}
@@ -195,11 +202,13 @@
                 <span class="verdict verdict--ok"><span class="glyph" aria-hidden="true">✓</span> bundle hash matches</span>
               </div>
               <ul class="rows">
-                <li class="row" style="cursor:default"><span class="n">1</span><span class="k">Price</span><span class="v">0.000001635</span></li>
-                <li class="row" style="cursor:default"><span class="n">2</span><span class="k">Market cap</span><span class="v">143.86M</span></li>
-                <li class="row" style="cursor:default"><span class="n">4</span><span class="k">Best-pool liquidity</span><span class="v">165.23K</span></li>
+                <li class="row" style="cursor:default"><span class="n">1</span><span class="k">Price</span><span class="v">{{ preview.price_text }}</span></li>
+                <li class="row" style="cursor:default"><span class="n">2</span><span class="k">Market cap</span><span class="v">{{ preview.market_cap_text }}</span></li>
+                <li class="row" style="cursor:default"><span class="n">4</span><span class="k">Best-pool liquidity</span><span class="v">{{ preview.liquidity_text }}</span></li>
               </ul>
-              <p class="hash-line" style="margin-top:14px"><span class="k">bundle</span> <span class="v">9f2c41e0…c7ab</span> <span class="k">=</span> <span class="v">memo pzCgvz85…</span></p>
+              {% if preview.published_hash_short %}
+              <p class="hash-line" style="margin-top:14px"><span class="k">bundle</span> <span class="v">{{ preview.published_hash_short }}</span> <span class="k">=</span> {% if preview.explorer_url %}<a class="v mono-token" href="{{ preview.explorer_url }}" target="_blank" rel="noreferrer" title="{{ preview.signature }}">memo {{ preview.signature[:8] }}…</a>{% else %}<span class="v">memo unavailable</span>{% endif %}</p>
+              {% endif %}
             </article>
             <p class="caption">The published memo carries a bundle hash and a Solana Memo transaction. proofline verify reads that memo back from chain before it prints anything.</p>
             <div class="btn-row"><a class="btn btn-secondary" href="/proof">See the anchored memos</a></div>
@@ -211,13 +220,17 @@
               <span class="stamp-wrap"><span class="stamp stamp--tampered" role="img" aria-label="State: tampered — the file no longer matches the on-chain hash">TAMPERED</span></span>
               <div class="cardhead"><span class="k">Same file, one digit changed</span></div>
               <ul class="rows">
-                <li class="row edited" style="cursor:default"><span class="n">1</span><span class="k">Price</span><span class="v">0.000001655</span></li>
-                <li class="row" style="cursor:default"><span class="n">2</span><span class="k">Market cap</span><span class="v">143.86M</span></li>
-                <li class="row" style="cursor:default"><span class="n">4</span><span class="k">Best-pool liquidity</span><span class="v">165.23K</span></li>
+                <li class="row edited" style="cursor:default"><span class="n">1</span><span class="k">Price</span><span class="v">{{ preview.tampered_price_text }}</span></li>
+                <li class="row" style="cursor:default"><span class="n">2</span><span class="k">Market cap</span><span class="v">{{ preview.market_cap_text }}</span></li>
+                <li class="row" style="cursor:default"><span class="n">4</span><span class="k">Best-pool liquidity</span><span class="v">{{ preview.liquidity_text }}</span></li>
               </ul>
-              <p class="hash-line" style="margin-top:14px"><span class="k">bundle</span> <span class="v strike">9f2c41e0…c7ab</span> <span class="k">≠</span> <span class="v">memo pzCgvz85…</span></p>
+              {% if preview.tampered_hash_short %}
+              <p class="hash-line" style="margin-top:14px"><span class="k">bundle</span> <span class="v">{{ preview.tampered_hash_short }}</span> <span class="k">≠</span> {% if preview.explorer_url %}<a class="v mono-token" href="{{ preview.explorer_url }}" target="_blank" rel="noreferrer" title="{{ preview.signature }}">memo {{ preview.signature[:8] }}…</a>{% else %}<span class="v">memo unavailable</span>{% endif %}</p>
+              {% else %}
+              <p class="hash-line" style="margin-top:14px"><span class="k">bundle</span> <span class="v">hash not available</span></p>
+              {% endif %}
             </article>
-            <p class="caption">Change one digit and the on-chain hash no longer matches. The verifier reports memo mismatch instead of a number.</p>
+            <p class="caption">Try it: change one digit and the on-chain hash no longer matches. The verifier reports memo mismatch instead of a number.</p>
             <div class="btn-row"><a class="btn btn-secondary" href="/r/hand-built">Try it on Bonk</a></div>
           </div>
         </div>
@@ -249,7 +262,10 @@
           <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 21H29" stroke="currentColor" stroke-width="3"/><rect x="11" y="10" width="10" height="9.5" fill="currentColor"/></svg>
           <span class="wordmark">Proofline</span>
         </a>
-        <span class="powered"><a href="{{ attribution_url }}">{{ attribution_text }}</a></span>
+        <a class="cg-attrib" href="{{ attribution_url }}" target="_blank" rel="noopener noreferrer">
+          <span class="cg-attrib__text">{{ attribution_text }}</span>
+          <img src="/static/coingecko-lockup.svg" alt="CoinGecko" width="100" height="22">
+        </a>
       </div>
     </div>
   </footer>

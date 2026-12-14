@@ -15,7 +15,7 @@ from proofline.paths import RECORDED_MINT
 from proofline.solana.rpc import RpcError
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 _TX = _ROOT / "tests" / "fixtures" / "solana" / "mainnet-memo-tx.json"
 _JSON = {"Accept": "application/json"}
 
@@ -49,7 +49,7 @@ def test_meta_is_json() -> None:
     assert all(group["name"] != "Bonk re-read" for group in payload["recorded_groups"])
     assert payload["sentence"] == VERIFIED_SENTENCE
     assert payload["tamper_enabled"] is True
-    assert payload["attribution_url"] == "https://www.coingecko.com/en/api/"
+    assert payload["attribution_url"] == "https://www.coingecko.com/"
     assert RECORDED_MINT.lower() in payload["live_free"]
     assert "bonk" in payload["live_free"]
 
@@ -179,7 +179,7 @@ def test_compare_two_saved_memos() -> None:
     assert response.status_code == 400
     other = None
     for path in _BUNDLE.parent.glob("*.json"):
-        if path.name != "hand-built.json":
+        if path.name != "bonk-2026-12-05.json":
             document = json.loads(path.read_text(encoding="utf-8"))
             other = document.get("bundle_id")
             if isinstance(other, str):
@@ -427,7 +427,7 @@ def test_freshness_missing_json_is_error() -> None:
 
 
 def test_compare_blocked_is_error(tmp_path: Path) -> None:
-    shutil.copy(_BUNDLE, tmp_path / "hand-built.json")
+    shutil.copy(_BUNDLE, tmp_path / "bonk-2026-12-05.json")
     (tmp_path / "blocked-1.json").write_text(
         '{"blocked": true, "report_id": "blocked-1", "rule": "FW-01",'
         ' "claim_id": "c1", "detail": "template contains a number",'

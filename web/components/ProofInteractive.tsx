@@ -60,7 +60,16 @@ function Row({ row }: { row: ProofRow }) {
         <span className="k">Bundle hash</span> <span className="v mono">{row.bundle_hash}</span>
       </p>
       <p className="hash-line">
-        <span className="k">Signature</span> <span className="v mono">{row.signature}</span>
+        <span className="k">Signature</span>{" "}
+        <a
+          className="v mono"
+          href={row.explorer_url}
+          target="_blank"
+          rel="noreferrer"
+          title={row.signature}
+        >
+          {row.signature}
+        </a>
       </p>
       <p className="hash-line">
         <span className="k">Cluster</span> <span className="v mono">{row.cluster}</span>
@@ -89,6 +98,7 @@ function Row({ row }: { row: ProofRow }) {
           href={row.explorer_url}
           target="_blank"
           rel="noreferrer"
+          title={row.signature}
         >
           View the memo transaction
         </a>

@@ -11,7 +11,7 @@ from proofline.api.app import create_app
 from proofline.solana.rpc import RpcError
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 _TX = _ROOT / "tests" / "fixtures" / "solana" / "mainnet-memo-tx.json"
 
 

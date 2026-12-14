@@ -6,6 +6,7 @@ import { apiGet, apiHref, apiPost } from "@/lib/api";
 import { displayTitle, formatStamp, rereadStamp } from "@/lib/format";
 import type { LineView, MemoPayload, ReceiptPayload, VerifyPayload } from "@/lib/types";
 
+import { CoinGeckoAttribution } from "./CoinGeckoAttribution";
 import { CopyButton } from "./CopyButton";
 import { ReceiptPanel } from "./ReceiptPanel";
 import { StatusSteps } from "./StatusSteps";
@@ -191,7 +192,13 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
       {memo.explorer_url && memo.signature ? (
         <p className="hash-line">
           <span className="k">Memo transaction:</span>{" "}
-          <a className="v mono-token" href={memo.explorer_url} target="_blank" rel="noreferrer">
+          <a
+            className="v mono-token"
+            href={memo.explorer_url}
+            target="_blank"
+            rel="noreferrer"
+            title={memo.signature}
+          >
             {`${memo.signature.slice(0, 20)}…`}
           </a>
         </p>
@@ -307,7 +314,7 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
             onClick={() => void tamperOnce()}
             disabled={busy === "tamper"}
           >
-            Change one digit
+            Try it: change one digit
           </button>
         ) : (
           <span />
@@ -328,6 +335,10 @@ export function MemoInteractive({ memo }: { memo: MemoPayload }) {
           <StatusSteps result={tamper} />
         </details>
       ) : null}
+
+      <div className="cg-attrib-row">
+        <CoinGeckoAttribution />
+      </div>
     </article>
   );
 }

@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLES_DIR = ROOT / "examples" / "bundles"
 RECORDED_DIR = ROOT / "tests" / "fixtures" / "recorded"
-PROTECTED_BUNDLE = "hand-built.json"
+PROTECTED_BUNDLE = "bonk-2026-12-05.json"
 RECORDED_MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
 
 

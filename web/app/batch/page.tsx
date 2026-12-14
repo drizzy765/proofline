@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
-import type { BatchPayload, ErrorPayload, Meta } from "@/lib/types";
+import type { BatchPayload, ErrorPayload } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -32,19 +32,14 @@ export default async function BatchPage({ searchParams }: PageProps) {
   const params = await searchParams;
   const q = params.q ?? "";
   let payload: BatchPayload | null = null;
-  let meta: Meta | null = null;
   let apiError: string | null = null;
 
   try {
     const query = q === "" ? "/api/batch" : `/api/batch?q=${encodeURIComponent(q)}`;
-    const [batch, landing] = await Promise.all([
-      apiGet<BatchPayload | ErrorPayload>(query),
-      apiGet<Meta>("/api/meta"),
-    ]);
+    const batch = await apiGet<BatchPayload | ErrorPayload>(query);
     if (batch.status === 200 && "kind" in batch.body && batch.body.kind === "batch") {
       payload = batch.body;
     }
-    meta = landing.body;
   } catch (err) {
     apiError = err instanceof Error ? err.message : "The API is not reachable.";
   }
@@ -137,10 +132,7 @@ export default async function BatchPage({ searchParams }: PageProps) {
           </section>
         </div>
       </main>
-      <SiteFooter
-        text={meta?.attribution_text ?? "Powered by Coingecko API"}
-        href={meta?.attribution_url ?? "https://www.coingecko.com/en/api/"}
-      />
+      <SiteFooter />
     </>
   );
 }

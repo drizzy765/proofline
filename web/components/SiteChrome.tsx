@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { CoinGeckoAttribution } from "./CoinGeckoAttribution";
 import { Mark } from "./Mark";
 import { useTamperState } from "./TamperState";
 
@@ -103,7 +104,7 @@ export function SiteHeader({ current }: { current: string }) {
   );
 }
 
-export function SiteFooter({ text, href }: { text: string; href: string }) {
+export function SiteFooter() {
   const { tampered } = useTamperState();
   return (
     <footer className="foot">
@@ -122,11 +123,7 @@ export function SiteFooter({ text, href }: { text: string; href: string }) {
             <Mark />
             <span className="wordmark">Proofline</span>
           </Link>
-          <span className="powered">
-            <a href={href} rel="noopener noreferrer">
-              {text}
-            </a>
-          </span>
+          <CoinGeckoAttribution />
         </div>
       </div>
     </footer>

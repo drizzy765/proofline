@@ -8,7 +8,7 @@ from pathlib import Path
 from proofline.mcp import server
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 
 
 def test_mcp_verify_bundle_and_get_receipt() -> None:

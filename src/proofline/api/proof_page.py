@@ -88,12 +88,12 @@ def load_document(report_id: str, directory: Path) -> dict[str, object]:
 
 
 def explorer_url(cluster: str, signature: str) -> str:
-    """Return the Explorer URL used by the anchor scripts.
+    """Return the block-explorer URL used by the anchor scripts.
 
-    Mainnet has no cluster query. Devnet adds ``?cluster=devnet``.
+    Mainnet uses Solscan. Devnet stays on Solana Explorer.
     """
     if cluster == "mainnet-beta":
-        return f"https://explorer.solana.com/tx/{signature}"
+        return f"https://solscan.io/tx/{signature}"
     if cluster == "devnet":
         return f"https://explorer.solana.com/tx/{signature}?cluster=devnet"
     raise UnknownClusterError("cluster is unknown")

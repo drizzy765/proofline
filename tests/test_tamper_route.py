@@ -12,7 +12,7 @@ from proofline.api.report_page import VERIFIED_SENTENCE
 from proofline.solana.rpc import RpcError
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 _TX = _ROOT / "tests" / "fixtures" / "solana" / "mainnet-memo-tx.json"
 
 
@@ -38,7 +38,7 @@ def test_flag_off_has_no_button_and_does_not_call_the_rpc() -> None:
     client = TestClient(create_app(_BUNDLE.parent, rpc=replay, tamper_enabled=False))
     page = client.get("/r/hand-built")
     assert page.status_code == 200
-    assert "Change one digit" not in page.text
+    assert "Try it: change one digit" not in page.text
     assert "/api/demo/tamper" not in page.text
     response = client.post("/api/demo/tamper", json={"report_id": "hand-built"})
     assert response.status_code == 404
@@ -54,6 +54,7 @@ def test_flag_on_returns_tampered_at_v5_without_excerpt_values() -> None:
     client = TestClient(create_app(_BUNDLE.parent, rpc=replay, tamper_enabled=True))
     page = client.get("/r/hand-built")
     assert 'hx-post="/api/demo/tamper"' in page.text
+    assert "Try it: change one digit" in page.text
     assert 'id="tamper"' in page.text
     assert VERIFIED_SENTENCE in page.text
     assert "The file was edited after it was anchored." not in page.text

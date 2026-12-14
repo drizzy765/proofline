@@ -15,6 +15,7 @@ from proofline.api.recorded import (
     unique_mint_count,
     unique_mints,
 )
+from proofline.api.report_page import find_bundle_path
 from proofline.claims.models import LINE_IDS
 
 _BUNDLES = Path(__file__).resolve().parents[1] / "examples" / "bundles"
@@ -50,7 +51,7 @@ def test_each_recorded_mint_and_ticker_resolves() -> None:
 
 def test_each_recorded_bundle_has_six_bound_lines() -> None:
     for memo in RECORDED_MEMOS:
-        path = _BUNDLES / f"{memo['report_id']}.json"
+        path = find_bundle_path(memo["report_id"], _BUNDLES)
         document = json.loads(path.read_text(encoding="utf-8"))
         report = document["report"]
         lines = report["lines"]

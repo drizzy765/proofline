@@ -62,12 +62,14 @@ from proofline.api.report_page import (
     verify_command,
 )
 from proofline.api.session import client_key
+from proofline.api.tamper import TamperError, tamper_visible_copy
 from proofline.api.ticker_receipt import (
     is_ticker_query,
     receipt_for_report,
     search_candidates,
     ticker_receipt,
 )
+from proofline.claims.render import RenderError, format_value
 from proofline.coingecko.catalog import load_catalog
 from proofline.report_run import ReportError, run_report
 from proofline.verifier.verify import verify as verify_bundle
@@ -555,6 +557,26 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
     bundle_hash = document.get("bundle_hash")
     cluster = bundle_cluster(document)
     disclosure, source_id = freshness_fields(document)
+    line_texts = {line.line_id: line.button_text for line in report.lines}
+    published_hash = bundle_hash if isinstance(bundle_hash, str) else None
+    tampered_hash: str | None = None
+    tampered_price: str | None = None
+    try:
+        tampered = tamper_visible_copy(document)
+        raw_tampered_hash = tampered.get("bundle_hash")
+        if isinstance(raw_tampered_hash, str):
+            tampered_hash = raw_tampered_hash
+        for before, after in zip(
+            document["report"]["claims"],
+            tampered["report"]["claims"],
+            strict=True,
+        ):
+            if before.get("value") != after.get("value"):
+                tampered_price = format_value(after["value"], after["unit"])
+                break
+    except (TamperError, RenderError, KeyError, TypeError):
+        tampered_hash = None
+        tampered_price = None
     return {
         "report": report,
         "name": named[0] if named is not None else None,
@@ -570,11 +592,26 @@ def _preview_context(bundles_dir: Path, catalog) -> dict[str, object] | None:
         "reread_stamp": (
             reread_stamp_text(report.created_at) if source_id is not None else None
         ),
-        "bundle_hash": bundle_hash if isinstance(bundle_hash, str) else None,
+        "bundle_hash": published_hash,
+        "published_hash_short": _short_hash(published_hash),
+        "tampered_hash_short": _short_hash(tampered_hash),
+        "price_text": line_texts.get("price_usd", "not available from CoinGecko"),
+        "tampered_price_text": tampered_price
+        or line_texts.get("price_usd", "not available from CoinGecko"),
+        "market_cap_text": line_texts.get("market_cap_usd", "not available from CoinGecko"),
+        "liquidity_text": line_texts.get(
+            "pool_liquidity_usd", "not available from CoinGecko"
+        ),
         "derived": derived_reads(report),
         "share_path": f"/r/{report.report_id}",
         "verify_command": verify_command(path.name, cluster),
     }
+
+
+def _short_hash(value: str | None) -> str | None:
+    if value is None or len(value) <= 12:
+        return value
+    return f"{value[:8]}…{value[-4:]}"
 
 
 def _home_error(

@@ -10,11 +10,11 @@
 
 ```bash
 git clone https://github.com/drizzy765/proofline.git && cd proofline && pip install -e .
-proofline verify examples/bundles/hand-built.json --cluster mainnet-beta
+proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta
 # expected: V1–V5 [ok], then VERIFIED
 proofline report --mint DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 --replay
 # expected: a bundle path and report_id
-proofline tamper examples/bundles/hand-built.json --out tampered.json; proofline verify tampered.json
+proofline tamper examples/bundles/bonk-2026-12-05.json --out tampered.json; proofline verify tampered.json
 # expected: [fail] memo mismatch, then TAMPERED (exit 1)
 ```
 
@@ -57,17 +57,17 @@ TAMPERED
 | Surface | What judges can do | Link / command |
 |---|---|---|
 | **Demo video (3 min)** | Watch a plain agent fail the firewall and a 1-digit tamper fail against Solana mainnet | `TBD after real run` |
-| **Live judge web app** | Replay the recorded memos, click any number for its CoinGecko receipt, Change one digit, open `/proof` and `/compare` | https://proofline-gray-sigma.vercel.app (API: https://proofline-55q3.onrender.com) |
-| **Public proof list** | Mainnet-anchored memos with Explorer links and slot/block time | https://proofline-55q3.onrender.com/proof |
-| **60-second CLI check** | Verify an anchored bundle against Solana mainnet (no API key, no wallet) | `proofline verify examples/bundles/hand-built.json` |
+| **Live judge web app** | Replay the recorded memos, click any number for its CoinGecko receipt, Try it: change one digit, open `/proof` and `/compare` | https://proofline-gray-sigma.vercel.app (API: https://proofline-55q3.onrender.com) |
+| **Public proof list** | Mainnet-anchored memos with Solscan links and slot/block time | https://proofline-55q3.onrender.com/proof |
+| **60-second CLI check** | Verify an anchored bundle against Solana mainnet (no API key, no wallet) | `proofline verify examples/bundles/bonk-2026-12-05.json` |
 | **MCP server** | `generate_verified_memo`, `verify_bundle`, `get_receipt` | `proofline mcp` |
 
 **Judging axes**
 
 1. **Usefulness.** Paste a mint or ticker; get a six-line memo or a named BLOCK. Artifact: https://proofline-gray-sigma.vercel.app/r/hand-built
 2. **CoinGecko data at work.** Every figure is a bound CoinGecko receipt or a whitelisted calculator. Artifact: click any row; `data/field_catalog.yaml`
-3. **Execution.** Fresh clone, no key, no wallet: `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` prints `VERIFIED`. Artifact: captured output above; `pytest` 298 passed
-4. **Solana.** Bundle hash in a mainnet Memo; `/proof` reads it back this run. Artifact: Explorer `pzCgvz85…`; ten anchored mints
+3. **Execution.** Fresh clone, no key, no wallet: `proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta` prints `VERIFIED`. Artifact: captured output above; `pytest` 298 passed
+4. **Solana.** Bundle hash in a mainnet Memo; `/proof` reads it back this run. Artifact: Solscan `pzCgvz85…`; ten anchored mints
 5. **Design and demo.** Click-to-receipt, one-digit `TAMPERED`, `/blocks` pair. Artifact: `docs/video-shotlist.md`. Video URL stays `TBD after real run`
 
 Built for the CoinGecko x Superteam **Long Tail: AI Agents with CoinGecko Data** hackathon. Market and on-chain data powered by [CoinGecko API](https://www.coingecko.com/en/api).
@@ -98,7 +98,7 @@ $env:PROOFLINE_ENABLE_TAMPER_DEMO = "true"
 proofline serve
 ```
 
-Open http://127.0.0.1:8000. Use **Replay recorded data** with mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Open `/r/hand-built` for the published Bonk memo. Click any number. Click **Change one digit**. Open `/proof`.
+Open http://127.0.0.1:8000. Use **Replay recorded data** with mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Open `/r/hand-built` for the published Bonk memo. Click any number. Click **Try it: change one digit**. Open `/proof`.
 
 Live generation on the web is rate-limited (5/hour/IP). A live run on one of the 10 recorded mints needs no passcode; a live run on any other mint needs `PROOFLINE_JUDGE_PASSCODE`. A recorded ticker resolves to its recorded mint, so the live run is on one explicit token. Replay of the 10 recorded mints stays public, needs no passcode and no CoinGecko key, and is rate-limited at 10/minute/IP. The web endpoint never overwrites an existing bundle. Mainnet anchoring stays on the CLI so visitors cannot burn SOL.
 
@@ -109,7 +109,7 @@ git clone https://github.com/drizzy765/proofline.git
 cd proofline
 python3.11 -m venv .venv && source .venv/bin/activate
 pip install -e .
-proofline verify examples/bundles/hand-built.json
+proofline verify examples/bundles/bonk-2026-12-05.json
 ```
 
 Captured output (13 Dec 2026, public mainnet RPC):
@@ -129,7 +129,7 @@ The verify path retries each endpoint with backoff and fails over across at leas
 Tamper one digit and verify again:
 
 ```bash
-proofline tamper examples/bundles/hand-built.json --out tampered.json
+proofline tamper examples/bundles/bonk-2026-12-05.json --out tampered.json
 proofline verify tampered.json
 ```
 
@@ -154,19 +154,19 @@ Ten unique mints, plus one Bonk freshness re-read. Each row is a CLI-written bun
 
 | Token | Mint | Bundle | Explorer |
 |---|---|---|---|
-| Bonk | `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` | `examples/bundles/hand-built.json` | [tx](https://explorer.solana.com/tx/pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR) |
-| Bonk re-read | `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` | `examples/bundles/01a26f82-3781-78d5-bce3-bc7c13e4d913.json` | [tx](https://explorer.solana.com/tx/3nK41HwQn6SBZ3gHcZDf9iZenBkCEVZzN3WbBR3wt7LSsPHrkPcmCfaChJDCryRMPRyHfxW5SEbLCYYQEwaJ4vsN) |
-| dogwifhat | `EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm` | `examples/bundles/01a2660d-de1e-7fa3-b630-a26aecb2e507.json` | [tx](https://explorer.solana.com/tx/dVE6rjdrbv1KvGaCCmcr6X3PbtavxmpzKdBP5q2GSdA9gFqKAGLy78Q86kDchnmwERp1ZCmwhp8k3xv4Ge9yY5i) |
-| SLERF | `7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3` | `examples/bundles/01a2660d-6e70-7a22-9bb1-9c5ede23c4ac.json` | [tx](https://explorer.solana.com/tx/5A6b9f9fZB7dK8AN93VdiaZMfUDKZENwiGA4a8m1ia4jKBJyczo2q5VXXvxTCHKCpdz7hYaF1w85Pt8c6X3PiUrR) |
-| POPCAT | `7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr` | `examples/bundles/01a26f89-ef73-7960-83e2-8dea8590a705.json` | [tx](https://explorer.solana.com/tx/2k9hSSgV7mmywiZBUjHqkCvS4J6iVyPGRfhw8VkUzFsbF5XL8GmzmfXnjmMA7iDNvFQ4dhVRzq5XLa4tC7JBbzZv) |
-| MEW | `MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5` | `examples/bundles/01a26f8a-2454-7d52-a0f7-634c1d92a16e.json` | [tx](https://explorer.solana.com/tx/5xdYEAA2yViWeNH7beWbzh989aEw1xF12M4nCJ34NBZs7jEXatYDuCYh2DtsajSYgZTb4DXrP8rM74qpGWss43hH) |
-| PNUT | `2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump` | `examples/bundles/01a26f8a-5528-72d3-b364-48f02e2178a2.json` | [tx](https://explorer.solana.com/tx/ixQDXANuZnTPj4UXWE2YMuoEAywrcB6oAopYwynpnEQMutEWNXKRNzLEiTkKNZe3CPNPq6K9JUA1RryVz6jxKuR) |
-| BOME | `ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82` | `examples/bundles/01a26f8a-82b4-7cb8-8da9-043a2363db73.json` | [tx](https://explorer.solana.com/tx/5YXY8G69n6vH22ENEZJo9rG1U2Cxf3dg178ekiwmoCVjJbo25xPATH258TBPTchZGyn9uyTpYrrXxhaXHfsH5v6P) |
-| Fartcoin | `9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump` | `examples/bundles/01a26f8a-b454-7365-96c7-d24684ec29f8.json` | [tx](https://explorer.solana.com/tx/28tP2UstADBpoMmRGFGQPqwL9q2qpFtXMJNYJXzBVZdCv9PN4WN931eMWyLotqjKLKx8G8zDuFu9nvcg9zgYULCM) |
-| GIGA | `63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9` | `examples/bundles/01a26f8a-e55c-7b03-93cb-ec34defb4865.json` | [tx](https://explorer.solana.com/tx/3EyzqqaXdauuHcpEvRWNnCU3y1N5mhPUAnNAFWpknUc8fs3DyYpQEtEDDKFznmHdueqRCui2p9CoKLFakvVGZAjC) |
-| PONKE | `5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC` | `examples/bundles/01a26f8b-1654-7dc8-9b45-93be3bbd1d99.json` | [tx](https://explorer.solana.com/tx/5PiqGrkp5yAHdZgXYuHLTBamRx54cFE6mYzS3WWw4LacG4gJwtnksHzD3ZkpTL4sKD7ZFbsWbhBN5pX57rmFT6Rt) |
+| Bonk | `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` | `examples/bundles/bonk-2026-12-05.json` | [tx](https://solscan.io/tx/pzCgvz85tGXu5p1oAHsSGYFGtdmfbajzhHGJA2WXTL94nkKu7GZkcBixsa6VqhbcNUj6j9G1vbJ8YRfMT1q4QkR) |
+| Bonk re-read | `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263` | `examples/bundles/01a26f82-3781-78d5-bce3-bc7c13e4d913.json` | [tx](https://solscan.io/tx/3nK41HwQn6SBZ3gHcZDf9iZenBkCEVZzN3WbBR3wt7LSsPHrkPcmCfaChJDCryRMPRyHfxW5SEbLCYYQEwaJ4vsN) |
+| dogwifhat | `EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm` | `examples/bundles/01a2660d-de1e-7fa3-b630-a26aecb2e507.json` | [tx](https://solscan.io/tx/dVE6rjdrbv1KvGaCCmcr6X3PbtavxmpzKdBP5q2GSdA9gFqKAGLy78Q86kDchnmwERp1ZCmwhp8k3xv4Ge9yY5i) |
+| SLERF | `7BgBvyjrZX1YKz4oh9mjb8ZScatkkwb8DzFx7LoiVkM3` | `examples/bundles/01a2660d-6e70-7a22-9bb1-9c5ede23c4ac.json` | [tx](https://solscan.io/tx/5A6b9f9fZB7dK8AN93VdiaZMfUDKZENwiGA4a8m1ia4jKBJyczo2q5VXXvxTCHKCpdz7hYaF1w85Pt8c6X3PiUrR) |
+| POPCAT | `7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr` | `examples/bundles/01a26f89-ef73-7960-83e2-8dea8590a705.json` | [tx](https://solscan.io/tx/2k9hSSgV7mmywiZBUjHqkCvS4J6iVyPGRfhw8VkUzFsbF5XL8GmzmfXnjmMA7iDNvFQ4dhVRzq5XLa4tC7JBbzZv) |
+| MEW | `MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5` | `examples/bundles/01a26f8a-2454-7d52-a0f7-634c1d92a16e.json` | [tx](https://solscan.io/tx/5xdYEAA2yViWeNH7beWbzh989aEw1xF12M4nCJ34NBZs7jEXatYDuCYh2DtsajSYgZTb4DXrP8rM74qpGWss43hH) |
+| PNUT | `2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump` | `examples/bundles/01a26f8a-5528-72d3-b364-48f02e2178a2.json` | [tx](https://solscan.io/tx/ixQDXANuZnTPj4UXWE2YMuoEAywrcB6oAopYwynpnEQMutEWNXKRNzLEiTkKNZe3CPNPq6K9JUA1RryVz6jxKuR) |
+| BOME | `ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82` | `examples/bundles/01a26f8a-82b4-7cb8-8da9-043a2363db73.json` | [tx](https://solscan.io/tx/5YXY8G69n6vH22ENEZJo9rG1U2Cxf3dg178ekiwmoCVjJbo25xPATH258TBPTchZGyn9uyTpYrrXxhaXHfsH5v6P) |
+| Fartcoin | `9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump` | `examples/bundles/01a26f8a-b454-7365-96c7-d24684ec29f8.json` | [tx](https://solscan.io/tx/28tP2UstADBpoMmRGFGQPqwL9q2qpFtXMJNYJXzBVZdCv9PN4WN931eMWyLotqjKLKx8G8zDuFu9nvcg9zgYULCM) |
+| GIGA | `63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9` | `examples/bundles/01a26f8a-e55c-7b03-93cb-ec34defb4865.json` | [tx](https://solscan.io/tx/3EyzqqaXdauuHcpEvRWNnCU3y1N5mhPUAnNAFWpknUc8fs3DyYpQEtEDDKFznmHdueqRCui2p9CoKLFakvVGZAjC) |
+| PONKE | `5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC` | `examples/bundles/01a26f8b-1654-7dc8-9b45-93be3bbd1d99.json` | [tx](https://solscan.io/tx/5PiqGrkp5yAHdZgXYuHLTBamRx54cFE6mYzS3WWw4LacG4gJwtnksHzD3ZkpTL4sKD7ZFbsWbhBN5pX57rmFT6Rt) |
 
-`proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` printed `VERIFIED` on 13 Dec 2026. The other ten bundles carry the same mainnet Memo shape. The original Bonk bundle is unchanged by the re-read.
+`proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta` printed `VERIFIED` on 13 Dec 2026. The other ten bundles carry the same mainnet Memo shape. The original Bonk bundle is unchanged by the re-read.
 
 ---
 
@@ -247,7 +247,7 @@ CoinGecko is the sole source of every figure:
 | Security flag | `onchain.networks.tokens.info.get()` (`is_honeypot`) |
 | Agent-native access | CoinGecko MCP first, REST fallback |
 
-The key is loaded only from `.env`, never logged, never stored in a receipt, and never sent to the LLM. Every data screen shows `Powered by Coingecko API`.
+The key is loaded only from `.env`, never logged, never stored in a receipt, and never sent to the LLM. Every data screen shows the official CoinGecko logo with `Data powered by`, linked to https://www.coingecko.com/.
 
 ---
 
@@ -308,8 +308,8 @@ proofline report --mint <SOLANA_MINT>
 proofline report --mint <SOLANA_MINT> --replay
 proofline report --mint <SOLANA_MINT> --anchor
 proofline report --ticker <TICKER>
-proofline verify examples/bundles/hand-built.json
-proofline tamper examples/bundles/hand-built.json --out tampered.json
+proofline verify examples/bundles/bonk-2026-12-05.json
+proofline tamper examples/bundles/bonk-2026-12-05.json --out tampered.json
 proofline mcp
 proofline bench
 ```

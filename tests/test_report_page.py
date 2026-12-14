@@ -27,7 +27,7 @@ from proofline.claims.render import format_value
 from proofline.coingecko.catalog import load_catalog
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 
 
 def test_hand_built_lines_match_the_bundle() -> None:
@@ -111,7 +111,7 @@ def test_anchor_helpers_match_the_bundle() -> None:
     document = json.loads(_BUNDLE.read_text(encoding="utf-8"))
     assert is_anchored(document) is True
     url = anchor_explorer_url(document)
-    assert url == "https://explorer.solana.com/tx/" + document["anchor"]["signature"]
+    assert url == "https://solscan.io/tx/" + document["anchor"]["signature"]
     bare = {key: value for key, value in document.items() if key != "anchor"}
     assert is_anchored(bare) is False
     assert anchor_explorer_url(bare) is None

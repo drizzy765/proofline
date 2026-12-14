@@ -8,7 +8,7 @@ from proofline.paths import ROOT, fs_path, posix_display
 
 
 def test_fs_path_accepts_forward_slashes() -> None:
-    relative = "examples/bundles/hand-built.json"
+    relative = "examples/bundles/bonk-2026-12-05.json"
     path = fs_path(str(ROOT / relative).replace("\\", "/"))
     assert path.is_file()
     assert posix_display(path) == relative

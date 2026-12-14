@@ -10,7 +10,7 @@ from proofline.api.app import create_app
 from proofline.api.report_page import VERIFIED_SENTENCE
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 
 
 def test_freshness_is_not_verified_and_lists_not_checked() -> None:

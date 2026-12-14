@@ -8,6 +8,11 @@ import { MemoInteractive } from "@/components/MemoInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { TamperProvider } from "@/components/TamperState";
 import { apiGet } from "@/lib/api";
+import {
+  demoBundleHashes,
+  shortHash,
+  type DemoBundleHashes,
+} from "@/lib/demo-hash";
 import type { MemoPayload, Meta } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -19,9 +24,17 @@ export const metadata: Metadata = {
 const MCP_COMMAND = `proofline mcp --transport stdio
 # tools: generate_verified_memo, verify_bundle, get_receipt`;
 
+function lineText(memo: MemoPayload, lineId: string): string {
+  return (
+    memo.report.lines.find((line) => line.line_id === lineId)?.button_text ??
+    "not available from CoinGecko"
+  );
+}
+
 export default async function HomePage() {
   let meta: Meta | null = null;
   let preview: MemoPayload | null = null;
+  let demo: DemoBundleHashes | null = null;
   let apiError: string | null = null;
 
   try {
@@ -30,10 +43,30 @@ export default async function HomePage() {
     const recorded = await apiGet<MemoPayload>(`/api/reports/${body.recorded_id}`);
     if (recorded.status === 200 && recorded.body.kind === "memo") {
       preview = recorded.body;
+      try {
+        const bundle = await apiGet<Record<string, unknown>>(
+          `/r/${body.recorded_id}/bundle.json`,
+        );
+        if (bundle.status === 200) {
+          demo = demoBundleHashes(bundle.body);
+        }
+      } catch {
+        demo = null;
+      }
     }
   } catch (err) {
     apiError = err instanceof Error ? err.message : "The API is not reachable.";
   }
+
+  const signature = preview?.signature ?? null;
+  const solscanHref = signature ? `https://solscan.io/tx/${signature}` : null;
+  const memoShort = signature ? `${signature.slice(0, 8)}…` : null;
+  const publishedHash = demo?.publishedHash ?? preview?.bundle_hash ?? null;
+  const tamperedHash = demo?.tamperedHash ?? null;
+  const priceText = preview ? lineText(preview, "price_usd") : "—";
+  const tamperedPriceText = demo?.tamperedDisplay ?? "—";
+  const marketCapText = preview ? lineText(preview, "market_cap_usd") : "—";
+  const liquidityText = preview ? lineText(preview, "pool_liquidity_usd") : "—";
 
   return (
     <>
@@ -108,23 +141,39 @@ export default async function HomePage() {
                     <li className="row" style={{ cursor: "default" }}>
                       <span className="n">1</span>
                       <span className="k">Price</span>
-                      <span className="v">0.000001635</span>
+                      <span className="v">{priceText}</span>
                     </li>
                     <li className="row" style={{ cursor: "default" }}>
                       <span className="n">2</span>
                       <span className="k">Market cap</span>
-                      <span className="v">143.86M</span>
+                      <span className="v">{marketCapText}</span>
                     </li>
                     <li className="row" style={{ cursor: "default" }}>
                       <span className="n">4</span>
                       <span className="k">Best-pool liquidity</span>
-                      <span className="v">165.23K</span>
+                      <span className="v">{liquidityText}</span>
                     </li>
                   </ul>
-                  <p className="hash-line" style={{ marginTop: "14px" }}>
-                    <span className="k">bundle</span> <span className="v">9f2c41e0…c7ab</span>{" "}
-                    <span className="k">=</span> <span className="v">memo pzCgvz85…</span>
-                  </p>
+                  {publishedHash ? (
+                    <p className="hash-line" style={{ marginTop: "14px" }}>
+                      <span className="k">bundle</span>{" "}
+                      <span className="v">{shortHash(publishedHash)}</span>{" "}
+                      <span className="k">=</span>{" "}
+                      {solscanHref && signature && memoShort ? (
+                        <a
+                          className="v mono-token"
+                          href={solscanHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={signature}
+                        >
+                          memo {memoShort}
+                        </a>
+                      ) : (
+                        <span className="v">memo unavailable</span>
+                      )}
+                    </p>
+                  ) : null}
                 </article>
                 <p className="caption">
                   The published memo carries a bundle hash and a Solana Memo transaction.
@@ -161,28 +210,48 @@ export default async function HomePage() {
                     <li className="row edited" style={{ cursor: "default" }}>
                       <span className="n">1</span>
                       <span className="k">Price</span>
-                      <span className="v">0.000001655</span>
+                      <span className="v">{tamperedPriceText}</span>
                     </li>
                     <li className="row" style={{ cursor: "default" }}>
                       <span className="n">2</span>
                       <span className="k">Market cap</span>
-                      <span className="v">143.86M</span>
+                      <span className="v">{marketCapText}</span>
                     </li>
                     <li className="row" style={{ cursor: "default" }}>
                       <span className="n">4</span>
                       <span className="k">Best-pool liquidity</span>
-                      <span className="v">165.23K</span>
+                      <span className="v">{liquidityText}</span>
                     </li>
                   </ul>
-                  <p className="hash-line" style={{ marginTop: "14px" }}>
-                    <span className="k">bundle</span>{" "}
-                    <span className="v strike">9f2c41e0…c7ab</span>{" "}
-                    <span className="k">≠</span> <span className="v">memo pzCgvz85…</span>
-                  </p>
+                  {tamperedHash ? (
+                    <p className="hash-line" style={{ marginTop: "14px" }}>
+                      <span className="k">bundle</span>{" "}
+                      <span className="v">{shortHash(tamperedHash)}</span>{" "}
+                      <span className="k">≠</span>{" "}
+                      {solscanHref && signature && memoShort ? (
+                        <a
+                          className="v mono-token"
+                          href={solscanHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={signature}
+                        >
+                          memo {memoShort}
+                        </a>
+                      ) : (
+                        <span className="v">memo unavailable</span>
+                      )}
+                    </p>
+                  ) : (
+                    <p className="hash-line" style={{ marginTop: "14px" }}>
+                      <span className="k">bundle</span>{" "}
+                      <span className="v">hash not available</span>
+                    </p>
+                  )}
                 </article>
                 <p className="caption">
-                  Change one digit and the on-chain hash no longer matches. The verifier
-                  reports memo mismatch instead of a number.
+                  Try it: change one digit and the on-chain hash no longer matches. The
+                  verifier reports memo mismatch instead of a number.
                 </p>
                 <div className="btn-row">
                   <Link className="btn btn-secondary" href="/r/hand-built">
@@ -224,10 +293,7 @@ export default async function HomePage() {
           </section>
           </div>
         </main>
-        <SiteFooter
-          text={meta?.attribution_text ?? "Powered by Coingecko API"}
-          href={meta?.attribution_url ?? "https://www.coingecko.com/en/api/"}
-        />
+        <SiteFooter />
       </TamperProvider>
     </>
   );

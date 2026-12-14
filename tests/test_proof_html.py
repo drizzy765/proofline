@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from proofline.api.app import create_app
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 _FORBIDDEN = ("partner", "collaboration", "recommends", "endorsed")
 
 
@@ -21,13 +21,13 @@ def test_proof_page_lists_the_explorer_link_and_the_verify_command() -> None:
     client = TestClient(create_app(_BUNDLE.parent))
     response = client.get("/proof")
     assert response.status_code == 200
-    assert f'href="https://explorer.solana.com/tx/{signature}"' in response.text
+    assert f'href="https://solscan.io/tx/{signature}"' in response.text
     assert "cluster=" not in response.text
     assert (
-        "proofline verify examples/bundles/hand-built.json --cluster mainnet-beta" in response.text
+        "proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta" in response.text
     )
-    assert 'href="https://www.coingecko.com/en/api/"' in response.text
-    assert "Powered by Coingecko API" in response.text
+    assert 'href="https://www.coingecko.com/"' in response.text
+    assert "Data powered by" in response.text
     for word in _FORBIDDEN:
         assert word not in response.text.lower()
     for value in _excerpt_values(document):
@@ -46,7 +46,7 @@ def test_proof_json_signature_matches_the_bundle_file() -> None:
     assert row["bundle_hash"] == document["bundle_hash"]
     assert row["cluster"] == "mainnet-beta"
     assert row["verify_command"] == (
-        "proofline verify examples/bundles/hand-built.json --cluster mainnet-beta"
+        "proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta"
     )
 
 

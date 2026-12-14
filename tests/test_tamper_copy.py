@@ -5,13 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from proofline.api.tamper import tamper_copy
+from proofline.api.tamper import tamper_copy, tamper_visible_copy
 from proofline.bundle import bundle_hash
 from proofline.solana.rpc import RpcError
 from proofline.verifier.verify import verify
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 _TX = _ROOT / "tests" / "fixtures" / "solana" / "mainnet-memo-tx.json"
 
 
@@ -53,6 +53,34 @@ def test_copy_reaches_v5_and_leaves_the_file_unchanged() -> None:
     assert replay.calls == 1
     assert _BUNDLE.read_bytes() == before
     assert document["bundle_hash"] == json.loads(before)["bundle_hash"]
+
+
+def test_visible_copy_changes_one_digit_and_recomputes_the_hash() -> None:
+    document = json.loads(_BUNDLE.read_text(encoding="utf-8"))
+    copy = tamper_visible_copy(document)
+    assert copy["bundle_hash"] == bundle_hash(copy)
+    assert copy["bundle_hash"] != document["bundle_hash"]
+    assert copy["anchor"] == document["anchor"]
+    changed = [
+        (before["metric"], before["value"], after["value"])
+        for before, after in zip(
+            document["report"]["claims"], copy["report"]["claims"], strict=True
+        )
+        if before["value"] != after["value"]
+    ]
+    assert len(changed) == 1
+    metric, original, tampered = changed[0]
+    assert metric != "holder_share_pct"
+    assert sum(a != b for a, b in zip(original, tampered, strict=True)) == 1
+    receipt_id = next(
+        claim["binding"]["receipt_id"]
+        for claim in document["report"]["claims"]
+        if claim["metric"] == metric
+    )
+    receipt = next(row for row in copy["receipts"] if row["receipt_id"] == receipt_id)
+    assert any(
+        excerpt["value"] == tampered for excerpt in receipt["excerpts"]
+    )
 
 
 def _flipped_metric(original: dict, copy: dict) -> str:

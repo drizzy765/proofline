@@ -6,7 +6,7 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
 import { formatStamp } from "@/lib/format";
-import type { BlocksPayload, ErrorPayload, Meta } from "@/lib/types";
+import type { BlocksPayload, ErrorPayload } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -49,18 +49,13 @@ function highlight(text: string): ReactNode[] {
 
 export default async function BlocksPage() {
   let artifacts: BlocksPayload | null = null;
-  let meta: Meta | null = null;
   let apiError: string | null = null;
 
   try {
-    const [blocks, landing] = await Promise.all([
-      apiGet<BlocksPayload | ErrorPayload>("/api/blocks"),
-      apiGet<Meta>("/api/meta"),
-    ]);
+    const blocks = await apiGet<BlocksPayload | ErrorPayload>("/api/blocks");
     if (blocks.status === 200 && "baseline" in blocks.body) {
       artifacts = blocks.body as BlocksPayload;
     }
-    meta = landing.body;
   } catch (err) {
     apiError = err instanceof Error ? err.message : "The API is not reachable.";
   }
@@ -173,10 +168,7 @@ export default async function BlocksPage() {
           ) : null}
         </div>
       </main>
-      <SiteFooter
-        text={meta?.attribution_text ?? "Powered by Coingecko API"}
-        href={meta?.attribution_url ?? "https://www.coingecko.com/en/api/"}
-      />
+      <SiteFooter />
     </>
   );
 }

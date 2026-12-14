@@ -57,7 +57,7 @@ The user in the story pastes a Solana mint and gets a due-diligence memo, or a b
 
 1. **Usefulness.** A KOL, analyst, or Discord mod pastes a Solana mint or ticker and gets one six-line memo, or a BLOCK that names the firewall rule. Artifact: https://proofline-gray-sigma.vercel.app/r/hand-built (10 recorded mints in replay).
 2. **CoinGecko data at work.** Every printed figure is a claim bound to a saved CoinGecko receipt (endpoint, JSON path, unit, mint, as-of) or to `fdv` / `top_n_share` / `liquidity_to_mcap`. A ticker shows its search receipt. Artifact: click any row on `/r/hand-built`; catalog in `data/field_catalog.yaml`.
-3. **Execution.** A fresh clone with no CoinGecko key and no wallet runs `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` and prints `VERIFIED`. Artifact: captured output in the README; `pytest` — 298 passed.
+3. **Execution.** A fresh clone with no CoinGecko key and no wallet runs `proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta` and prints `VERIFIED`. Artifact: captured output in the README; `pytest` — 298 passed.
 4. **Solana.** Each bundle hash is a Memo on mainnet-beta (`proofline:v1:<hash>`). `/proof` **Check chain now** reads that memo back this run; one edited digit is `TAMPERED`. Artifact: Explorer tx `pzCgvz85…` on Bonk; ten unique anchored mints.
 5. **Design and demo.** Click-to-receipt, copy-citation, one-digit tamper, `/compare` (neutral diffs), `/blocks` (plain LLM vs FW-14). Artifact: `docs/video-shotlist.md` (owner records after ten consecutive `VERIFIED` chain checks). Video URL stays `TBD after real run`.
 
@@ -85,7 +85,7 @@ Tag **@coingecko_api** and **@superteam**. Post a progress thread during the bui
 - [ ] Placeholder grep clean (command in `BUILD_PLAN.md`). README has no scaffold banner and no `TBD`, because a fresh clone has printed `VERIFIED`.
 - [ ] Repo is public. README renders, including the mermaid diagram.
 - [ ] Fresh-clone run from the README works on Windows (PowerShell) and Linux/WSL.
-- [x] `proofline verify examples/bundles/hand-built.json --cluster mainnet-beta` printed `VERIFIED` on 2026-12-06. A one-digit edit printed `TAMPERED`. No CoinGecko key used.
+- [x] `proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta` printed `VERIFIED` on 2026-12-06. A one-digit edit printed `TAMPERED`. No CoinGecko key used.
 - [ ] `/proof` on the local server lists the anchored memo. The Explorer link opens.
 - [ ] The VERIFIED sentence is on the report page, in the README, and in the video.
 - [ ] Attribution is visible on the UI and in the README.

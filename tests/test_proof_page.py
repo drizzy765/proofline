@@ -10,7 +10,7 @@ import pytest
 from proofline.api.proof_page import UnknownClusterError, proof_rows
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 
 
 def test_hand_built_row_matches_the_bundle_file() -> None:
@@ -23,10 +23,10 @@ def test_hand_built_row_matches_the_bundle_file() -> None:
     assert row.bundle_hash == document["bundle_hash"]
     assert row.signature == document["anchor"]["signature"]
     assert row.cluster == document["anchor"]["cluster"]
-    assert row.explorer_url == f"https://explorer.solana.com/tx/{row.signature}"
+    assert row.explorer_url == f"https://solscan.io/tx/{row.signature}"
     assert "cluster=" not in row.explorer_url
     assert row.verify_command == (
-        "proofline verify examples/bundles/hand-built.json --cluster mainnet-beta"
+        "proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta"
     )
 
 

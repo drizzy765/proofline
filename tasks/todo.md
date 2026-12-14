@@ -1,6 +1,6 @@
 # Phase 5 tasks: the offline memo agent
 
-Phase 4 is complete. This phase does not call CoinGecko, a model host, or Solana. Do not edit `examples/bundles/hand-built.json`. Do not write a demo log.
+Phase 4 is complete. This phase does not call CoinGecko, a model host, or Solana. Do not edit `examples/bundles/bonk-2026-12-05.json`. Do not write a demo log.
 
 ## Task 1: Result types and ids
 
@@ -61,4 +61,4 @@ Phase 4 is complete. This phase does not call CoinGecko, a model host, or Solana
 
 - [x] Full offline `pytest` passes (169 passed)
 - [x] `ruff check src tests` passes
-- [x] `examples/bundles/hand-built.json` is unchanged
+- [x] `examples/bundles/bonk-2026-12-05.json` is unchanged

@@ -6,7 +6,7 @@ import { ComparePicker } from "@/components/ComparePicker";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
 import { SAVED_MEMOS } from "@/lib/saved";
-import type { ComparePayload, ErrorPayload, Meta } from "@/lib/types";
+import type { ComparePayload, ErrorPayload } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -31,12 +31,9 @@ export default async function ComparePage({ searchParams }: PageProps) {
   const b = params.b ?? SAVED_MEMOS[1].id;
 
   let payload: ComparePayload | ErrorPayload | null = null;
-  let meta: Meta | null = null;
   let apiError: string | null = null;
 
   try {
-    const landing = await apiGet<Meta>("/api/meta");
-    meta = landing.body;
     if (hasPair) {
       const compare = await apiGet<ComparePayload | ErrorPayload>(
         `/api/compare?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`,
@@ -147,10 +144,7 @@ export default async function ComparePage({ searchParams }: PageProps) {
           ) : null}
         </div>
       </main>
-      <SiteFooter
-        text={meta?.attribution_text ?? "Powered by Coingecko API"}
-        href={meta?.attribution_url ?? "https://www.coingecko.com/en/api/"}
-      />
+      <SiteFooter />
     </>
   );
 }

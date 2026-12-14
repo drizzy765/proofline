@@ -120,7 +120,7 @@ proofline mcp --transport stdio
 
 ```
 github.com/drizzy765/proofline
-proofline verify examples/bundles/hand-built.json
+proofline verify examples/bundles/bonk-2026-12-05.json
 ```
 
 **Voice:** “Paste a mint. Get a memo. Check it yourself.”

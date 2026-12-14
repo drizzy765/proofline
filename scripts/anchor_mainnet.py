@@ -2,7 +2,7 @@
 
 One transaction. Reads ANCHOR_KEYPAIR_PATH from the environment. Does not load
 the CoinGecko key and does not print the keypair. Refuses to run again once
-``examples/bundles/hand-built.json`` exists.
+``examples/bundles/bonk-2026-12-05.json`` exists.
 
     .\\.venv\\Scripts\\python.exe scripts\\anchor_mainnet.py
 """
@@ -31,7 +31,7 @@ from proofline.verifier.tolerances import load_tolerances
 _ROOT = Path(__file__).resolve().parents[1]
 _MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
 _RECORDED = _ROOT / "tests" / "fixtures" / "recorded"
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 _TX = _ROOT / "tests" / "fixtures" / "solana" / "mainnet-memo-tx.json"
 
 

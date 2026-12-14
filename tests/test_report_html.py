@@ -12,7 +12,7 @@ from proofline.api.report_page import VERIFIED_SENTENCE, load_report
 from proofline.coingecko.catalog import load_catalog
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 _FORBIDDEN = ("partner", "collaboration", "recommends", "endorsed")
 
 
@@ -22,8 +22,8 @@ def test_report_page_shows_the_sentence_and_attribution() -> None:
     response = client.get("/r/hand-built")
     assert response.status_code == 200
     assert VERIFIED_SENTENCE in response.text
-    assert 'href="https://www.coingecko.com/en/api/"' in response.text
-    assert "Powered by Coingecko API" in response.text
+    assert 'href="https://www.coingecko.com/"' in response.text
+    assert "Data powered by" in response.text
     for word in _FORBIDDEN:
         assert word not in response.text.lower()
     for line_id in (
@@ -37,7 +37,7 @@ def test_report_page_shows_the_sentence_and_attribution() -> None:
         assert f'id="line-{line_id}"' in response.text
     assert 'href="/r/hand-built/bundle.json"' in response.text
     assert (
-        "proofline verify examples/bundles/hand-built.json --cluster mainnet-beta" in response.text
+        "proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta" in response.text
     )
     assert 'id="share-path"' in response.text
     assert "> /r/hand-built<" in response.text or ">/r/hand-built<" in response.text
@@ -105,7 +105,7 @@ def test_unavailable_line_is_rendered_from_a_copy(tmp_path: Path) -> None:
     document["report"]["unavailable"] = [
         {"line_id": "price_usd", "text": "not available from CoinGecko"}
     ]
-    (tmp_path / "hand-built.json").write_text(json.dumps(document), encoding="utf-8")
+    (tmp_path / "bonk-2026-12-05.json").write_text(json.dumps(document), encoding="utf-8")
     response = TestClient(create_app(tmp_path)).get("/r/hand-built")
     assert response.status_code == 200
     assert "not available from CoinGecko" in response.text
@@ -121,7 +121,7 @@ def test_a_wrong_unavailable_sentence_is_not_shown(tmp_path: Path) -> None:
     document["report"]["unavailable"] = [
         {"line_id": "price_usd", "text": "estimated from nearby pools"}
     ]
-    (tmp_path / "hand-built.json").write_text(json.dumps(document), encoding="utf-8")
+    (tmp_path / "bonk-2026-12-05.json").write_text(json.dumps(document), encoding="utf-8")
     response = TestClient(create_app(tmp_path)).get("/r/hand-built")
     assert response.status_code == 422
     assert response.text == "report cannot be shown"

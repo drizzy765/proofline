@@ -4,7 +4,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { ProofInteractive } from "@/components/ProofInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { apiGet } from "@/lib/api";
-import type { Meta, ProofRow } from "@/lib/types";
+import type { ProofRow } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -14,19 +14,14 @@ export const metadata: Metadata = {
 
 export default async function ProofPage() {
   let rows: ProofRow[] = [];
-  let meta: Meta | null = null;
   let apiError: string | null = null;
 
   try {
-    const [proof, landing] = await Promise.all([
-      apiGet<ProofRow[]>("/api/proof"),
-      apiGet<Meta>("/api/meta"),
-    ]);
+    const proof = await apiGet<ProofRow[]>("/api/proof");
     if (!Array.isArray(proof.body)) {
       throw new Error("The API did not return a proof list.");
     }
     rows = proof.body;
-    meta = landing.body;
   } catch (err) {
     apiError = err instanceof Error ? err.message : "The API is not reachable.";
   }
@@ -60,10 +55,7 @@ export default async function ProofPage() {
           )}
         </div>
       </main>
-      <SiteFooter
-        text={meta?.attribution_text ?? "Powered by Coingecko API"}
-        href={meta?.attribution_url ?? "https://www.coingecko.com/en/api/"}
-      />
+      <SiteFooter />
     </>
   );
 }

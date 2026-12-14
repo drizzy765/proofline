@@ -18,7 +18,7 @@ from proofline.verifier.verify import verify as verify_bundle
 
 _DEMO_PROOF = ROOT / "logs" / "demo" / "proofline.jsonl"
 _DEMO_BASE = ROOT / "logs" / "demo" / "baseline.jsonl"
-_JUDGE = ROOT / "examples" / "bundles" / "hand-built.json"
+_JUDGE = ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 
 
 class BenchError(Exception):

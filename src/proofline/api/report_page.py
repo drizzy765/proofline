@@ -27,8 +27,8 @@ VERIFIED_SENTENCE = (
     "on-chain hash all match. It does not mean the full response was republished "
     "or that the price is still current. Freshness is a separate refetch check."
 )
-ATTRIBUTION_TEXT = "Powered by Coingecko API"
-ATTRIBUTION_URL = "https://www.coingecko.com/en/api/"
+ATTRIBUTION_TEXT = "Data powered by"
+ATTRIBUTION_URL = "https://www.coingecko.com/"
 
 _LABELS = {
     "price_usd": "Price",
@@ -272,14 +272,14 @@ def anchor_signature(document: dict[str, object]) -> str | None:
 
 
 def anchor_explorer_url(document: dict[str, object]) -> str | None:
-    """The Solana Explorer link for the memo transaction, or None."""
+    """The block-explorer link for the memo transaction, or None."""
     signature = anchor_signature(document)
     if signature is None:
         return None
     cluster = bundle_cluster(document)
     if cluster == "devnet":
         return f"https://explorer.solana.com/tx/{signature}?cluster=devnet"
-    return f"https://explorer.solana.com/tx/{signature}"
+    return f"https://solscan.io/tx/{signature}"
 
 
 def age_text(created_at: str, now: datetime) -> str:

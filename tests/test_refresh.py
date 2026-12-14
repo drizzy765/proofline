@@ -23,7 +23,7 @@ from proofline.report_run import ReportError, run_refresh
 from proofline.verifier.verify import verify as verify_bundle
 
 _ROOT = Path(__file__).resolve().parents[1]
-_SOURCE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_SOURCE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 _RECORDED = _ROOT / "tests" / "fixtures" / "recorded"
 _MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
 _FAKE_KEY = "test-key-not-real"

@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from proofline.api.app import create_app
 
 _ROOT = Path(__file__).resolve().parents[1]
-_BUNDLE = _ROOT / "examples" / "bundles" / "hand-built.json"
+_BUNDLE = _ROOT / "examples" / "bundles" / "bonk-2026-12-05.json"
 
 
 def test_download_bundle_matches_the_file() -> None:

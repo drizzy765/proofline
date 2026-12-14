@@ -34,15 +34,6 @@ export default async function ReportPage({ params, searchParams }: PageProps) {
     apiError = err instanceof Error ? err.message : "The API is not reachable.";
   }
 
-  const attributionText =
-    payload && "attribution_text" in payload
-      ? payload.attribution_text
-      : "Powered by Coingecko API";
-  const attributionUrl =
-    payload && "attribution_url" in payload
-      ? payload.attribution_url
-      : "https://www.coingecko.com/en/api/";
-
   return (
     <>
       <SiteHeader current="/" />
@@ -103,7 +94,7 @@ export default async function ReportPage({ params, searchParams }: PageProps) {
           ) : null}
           </div>
         </main>
-        <SiteFooter text={attributionText} href={attributionUrl} />
+        <SiteFooter />
       </TamperProvider>
     </>
   );
