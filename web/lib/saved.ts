@@ -19,6 +19,7 @@ export type SavedId = (typeof SAVED_MEMOS)[number]["id"];
 /** Recorded page titles. Live-run ids fall back to a generic title. */
 export const REPORT_TITLES: Record<string, string> = {
   "hand-built": "Bonk · BONK",
+  "bonk-2026-12-05": "Bonk · BONK",
   "01a26f82-3781-78d5-bce3-bc7c13e4d913": "Bonk re-read · BONK",
   "01a2660d-6e70-7a22-9bb1-9c5ede23c4ac": "SLERF",
   "01a2660d-de1e-7fa3-b630-a26aecb2e507": "dogwifhat · WIF",

@@ -64,7 +64,7 @@ TAMPERED
 
 **Judging axes**
 
-1. **Usefulness.** Paste a mint or ticker; get a six-line memo or a named BLOCK. Artifact: https://proofline-gray-sigma.vercel.app/r/hand-built
+1. **Usefulness.** Paste a mint or ticker; get a six-line memo or a named BLOCK. Artifact: https://proofline-gray-sigma.vercel.app/r/bonk-2026-12-05
 2. **CoinGecko data at work.** Every figure is a bound CoinGecko receipt or a whitelisted calculator. Artifact: click any row; `data/field_catalog.yaml`
 3. **Execution.** Fresh clone, no key, no wallet: `proofline verify examples/bundles/bonk-2026-12-05.json --cluster mainnet-beta` prints `VERIFIED`. Artifact: captured output above; `pytest` 298 passed
 4. **Solana.** Bundle hash in a mainnet Memo; `/proof` reads it back this run. Artifact: Solscan `pzCgvz85…`; ten anchored mints
@@ -98,7 +98,7 @@ $env:PROOFLINE_ENABLE_TAMPER_DEMO = "true"
 proofline serve
 ```
 
-Open http://127.0.0.1:8000. Use **Replay recorded data** with mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Open `/r/hand-built` for the published Bonk memo. Click any number. Click **Try it: change one digit**. Open `/proof`.
+Open http://127.0.0.1:8000. Use **Replay recorded data** with mint `DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263`. Open `/r/bonk-2026-12-05` for the published Bonk memo. Click any number. Click **Try it: change one digit**. Open `/proof`.
 
 Live generation on the web is rate-limited (5/hour/IP). A live run on one of the 10 recorded mints needs no passcode; a live run on any other mint needs `PROOFLINE_JUDGE_PASSCODE`. A recorded ticker resolves to its recorded mint, so the live run is on one explicit token. Replay of the 10 recorded mints stays public, needs no passcode and no CoinGecko key, and is rate-limited at 10/minute/IP. The web endpoint never overwrites an existing bundle. Mainnet anchoring stays on the CLI so visitors cannot burn SOL.
 
@@ -195,7 +195,7 @@ On the recorded Bonk mint with model `openai/gpt-oss-120b`:
 Screenshots from the local Next.js judge UI on this branch (13 Dec 2026). Tamper is a live `POST /api/demo/tamper` on the recorded Bonk memo. Reduced-motion is `prefers-reduced-motion: reduce` on `/`.
 
 - `/` — [1440](docs/media/landing-1440.png) · [375](docs/media/landing-375.png)
-- `/r/hand-built` — [1440](docs/media/report-1440.png) · [375](docs/media/report-375.png)
+- `/r/bonk-2026-12-05` — [1440](docs/media/report-1440.png) · [375](docs/media/report-375.png)
 - `/proof` — [1440](docs/media/proof-1440.png) · [375](docs/media/proof-375.png)
 - `/compare` — [1440](docs/media/compare-1440.png) · [375](docs/media/compare-375.png)
 - `/blocks` — [1440](docs/media/blocks-1440.png) · [375](docs/media/blocks-375.png)

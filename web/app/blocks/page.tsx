@@ -161,7 +161,7 @@ export default async function BlocksPage() {
                 </div>
               </div>
               <p className="hint">
-                <Link href="/r/hand-built">See the recorded Bonk memo</Link> — the
+                <Link href="/r/bonk-2026-12-05">See the recorded Bonk memo</Link> — the
                 fail-closed memo that did pass.
               </p>
             </>

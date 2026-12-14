@@ -254,7 +254,7 @@ export default async function HomePage() {
                   verifier reports memo mismatch instead of a number.
                 </p>
                 <div className="btn-row">
-                  <Link className="btn btn-secondary" href="/r/hand-built">
+                  <Link className="btn btn-secondary" href="/r/bonk-2026-12-05">
                     Try it on Bonk
                   </Link>
                 </div>

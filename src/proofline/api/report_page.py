@@ -214,6 +214,9 @@ def load_blocked(report_id: str, directory: Path) -> BlockedView:
     )
 
 
+REPORT_ID_ALIASES = {"bonk-2026-12-05": "hand-built"}
+
+
 def find_bundle_path(report_id: str, directory: Path) -> Path:
     """Return the JSON file whose ``bundle_id`` is ``report_id``.
 
@@ -222,13 +225,15 @@ def find_bundle_path(report_id: str, directory: Path) -> Path:
     """
     if not directory.is_dir():
         raise ReportNotFound(report_id)
+    # Public alias for the recorded Bonk memo; the bundle id itself stays "hand-built".
+    lookup_id = REPORT_ID_ALIASES.get(report_id, report_id)
     found: Path | None = None
     for path in sorted(directory.glob("*.json")):
         try:
             parsed = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError):
             raise ReportPageError("bundle file is not JSON") from None
-        if not isinstance(parsed, dict) or parsed.get("bundle_id") != report_id:
+        if not isinstance(parsed, dict) or parsed.get("bundle_id") != lookup_id:
             continue
         if found is not None:
             raise ReportPageError("more than one bundle uses this report id")
