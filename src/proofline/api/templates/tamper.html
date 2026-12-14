@@ -1,3 +1,12 @@
+{% if status == "TAMPERED" %}
+<span class="stamp stamp--tampered stamp--play" role="img" aria-label="State: tampered — the file no longer matches the on-chain hash" hx-swap-oob="outerHTML:.memo-head .stamp">TAMPERED</span>
+<div class="verdict-block" hx-swap-oob='outerHTML:p.meta-line[style*="max-width:78ch"]'>
+  <p class="verdict-block__lead">The file was edited after it was anchored.</p>
+  <p class="verdict-block__detail">V5 fail — memo mismatch. The hash on Solana commits a different bundle.</p>
+  <p class="verdict-block__note">TAMPERED means the bundle hash no longer matches the memo on Solana. None of the figures below are verified.</p>
+</div>
+<span hx-swap-oob="delete:.foot .verdict-copy"></span>
+{% endif %}
 <section class="receipt-panel" aria-live="polite">
   <p>{{ status }}</p>
   {% if status == "VERIFIED" %}

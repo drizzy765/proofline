@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { Mark } from "./Mark";
+import { useTamperState } from "./TamperState";
 
 const LINKS = [
   { href: "/", label: "Memo", external: false },
@@ -103,14 +104,19 @@ export function SiteHeader({ current }: { current: string }) {
 }
 
 export function SiteFooter({ text, href }: { text: string; href: string }) {
+  const { tampered } = useTamperState();
   return (
     <footer className="foot">
       <div className="page">
-        <p className="verdict-copy">
-          <b>VERIFIED</b> means the cited CoinGecko fields, the receipt chain, and the
-          on-chain hash all match. It does not mean the full response was republished or
-          that the price is still current. Freshness is a separate refetch check.
-        </p>
+        {tampered ? (
+          <span />
+        ) : (
+          <p className="verdict-copy">
+            <b>VERIFIED</b> means the cited CoinGecko fields, the receipt chain, and the
+            on-chain hash all match. It does not mean the full response was republished or
+            that the price is still current. Freshness is a separate refetch check.
+          </p>
+        )}
         <div className="attrib">
           <Link className="brand" href="/" aria-label="Proofline home">
             <Mark />

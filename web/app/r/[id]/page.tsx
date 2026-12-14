@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { BlockedView } from "@/components/BlockedView";
 import { MemoInteractive } from "@/components/MemoInteractive";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { TamperProvider } from "@/components/TamperState";
 import { apiGet } from "@/lib/api";
 import { reportTitle } from "@/lib/saved";
 import type { ReportGet } from "@/lib/types";
@@ -45,8 +46,9 @@ export default async function ReportPage({ params, searchParams }: PageProps) {
   return (
     <>
       <SiteHeader current="/" />
-      <main id="main">
-        <div className="page">
+      <TamperProvider key={id}>
+        <main id="main">
+          <div className="page">
           {apiError ? (
             <p className="err-line" role="alert">
               <span className="glyph" aria-hidden="true">
@@ -99,9 +101,10 @@ export default async function ReportPage({ params, searchParams }: PageProps) {
               <p className="meta-line">{payload.error}</p>
             </article>
           ) : null}
-        </div>
-      </main>
-      <SiteFooter text={attributionText} href={attributionUrl} />
+          </div>
+        </main>
+        <SiteFooter text={attributionText} href={attributionUrl} />
+      </TamperProvider>
     </>
   );
 }
